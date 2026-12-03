@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-6c8cff?style=for-the-badge&labelColor=0b0a14&logo=nodedotjs&logoColor=white" alt="node 20+">
   <img src="https://img.shields.io/badge/mysql-8-38bdf8?style=for-the-badge&labelColor=0b0a14&logo=mysql&logoColor=white" alt="mysql">
   <img src="https://img.shields.io/badge/panel-express%20%2B%20ejs-a78bfa?style=for-the-badge&labelColor=0b0a14" alt="express + ejs">
-  <img src="https://img.shields.io/badge/licencja-MIT-c084fc?style=for-the-badge&labelColor=0b0a14" alt="MIT">
+  <img src="https://img.shields.io/badge/kod-MIT-c084fc?style=for-the-badge&labelColor=0b0a14" alt="MIT">
 </p>
 
 <p align="center">
@@ -155,6 +155,10 @@ Treści odpowiedzi komend są w [`config/command-messages.json`](config/command-
 
 Emoji w plikach to custom emoji z oryginalnego serwera. Na swoim bocie wgraj własne (np. jako emoji aplikacji) i podmień ID w `command-emojis.json`, inaczej Discord pokaże sam tekst `:nazwa:`.
 
+### Logo i grafiki
+
+Logo i maskotka nie są objęte licencją MIT (zobacz [LICENSE-ASSETS.md](LICENSE-ASSETS.md)). Jeśli stawiasz bota u siebie, podmień `views/Ptak.png`, `views/Ptaszunio.gif`, `views/Ptaszunio.ico` i oba pliki `banner.png` na własne. Ustaw też własne `PREMIUM_AVATAR_URL` i `PREMIUM_BANNER_URL` oraz obrazek `heroImageUrl` w `config/command-messages.json`.
+
 ### Regulamin i polityka prywatności
 
 `views/terms.ejs` i `views/privacy.ejs` to dokumenty oryginalnej usługi. Jeśli wystawiasz bota publicznie, przepisz je pod siebie.
@@ -196,7 +200,9 @@ W `commands/nsfw/` są komendy 18+. Działają tylko na kanałach oznaczonych ja
 
 ## 📜 Licencja
 
-[MIT](LICENSE). Rób z tym kodem co chcesz, tylko zostaw plik licencji.
+**Kod** jest na licencji [MIT](LICENSE). Rób z nim co chcesz, tylko zostaw plik licencji.
+
+**Grafiki nie są na MIT.** Logo, maskotka i pozostałe grafiki Ptaszunia są autorstwa [K1ch00](https://github.com/K1ch00), z zastrzeżonymi prawami. Nie wolno ich używać we własnych projektach bez jej zgody. Szczegóły i lista plików są w [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
 
 <br>
 
