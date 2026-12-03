@@ -189,6 +189,7 @@ W `commands/nsfw/` są komendy 18+. Działają tylko na kanałach oznaczonych ja
   <tr>
     <td align="center"><a href="https://github.com/milkylena"><img src="https://github.com/milkylena.png" width="80" alt="milkylena"><br><sub><b>milkylena</b></sub></a></td>
     <td align="center"><a href="https://github.com/patYczakus"><img src="https://github.com/patYczakus.png" width="80" alt="patYczakus"><br><sub><b>patYczakus</b></sub></a></td>
+    <td align="center"><a href="https://github.com/K1ch00"><img src="https://github.com/K1ch00.png" width="80" alt="K1ch00"><br><sub><b>K1ch00</b></sub></a><br><sub>grafiki</sub></td>
   </tr>
 </table>
 
