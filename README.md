@@ -78,7 +78,7 @@ sudo apt install build-essential python3 libcairo2-dev libpango1.0-dev libjpeg-d
 ### Instalacja
 
 ```bash
-git clone https://github.com/<twoj-nick>/ptaszunio-bot.git
+git clone https://github.com/milkylena/ptaszunio-bot.git
 cd ptaszunio-bot
 npm ci
 cp .env.example .env
