@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dodaj Reklamę Serwera — Ptaszunio</title>
+    <meta name="description" content="Dodaj reklamę swojego serwera Discord na platformę Ptaszunio i zwiększ widoczność społeczności.">
+    <link rel="canonical" href="<%= instance.siteUrl %>/add-server-ad">
+    <link rel="icon" type="image/png" href="<%= favicon %>">
+    <meta name="theme-color" content="#8b5cf6">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css">
+    <link rel="stylesheet" href="/web/site.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #0f0f1a;
+            --dark-card: #171a2b;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2a2a3a;
+            --primary-color: #5b7cfa;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 10% -10%, rgba(91, 124, 250, 0.22), transparent 34%),
+                radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.2), transparent 30%),
+                var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: linear-gradient(170deg, rgba(27, 30, 48, 0.96), rgba(18, 20, 34, 0.98));
+            border: 1px solid rgba(93, 109, 165, 0.32);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 14px 28px rgba(8, 10, 18, 0.34);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(110, 137, 255, 0.82);
+            box-shadow: 0 18px 32px rgba(58, 79, 177, 0.28);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #1e1e2a;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #5b7cfa, #4f46e5);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: #1e1e2a;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #2a2a3a;
+        }
+
+        .category-checkbox {
+            display: none;
+        }
+
+        .category-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: #1e1e2a;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-checkbox:checked + .category-label {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .category-label:hover {
+            border-color: var(--primary-color);
+        }
+
+        .guild-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #1e1e2a;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .guild-option input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .guild-option:has(input[type="radio"]:checked) {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .guild-option:hover {
+            border-color: var(--primary-color);
+        }
+
+        @media (max-width: 640px) {
+            .guild-option {
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .guild-option .premium-badge {
+                margin-left: auto;
+            }
+        }
+
+        .guild-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            object-fit: cover;
+        }
+
+        .guild-icon-placeholder {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            border: 2px solid var(--border-color);
+        }
+
+        .muted {
+            color: var(--text-muted);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #000;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .form-actions {
+                flex-direction: row;
+            }
+
+            .form-actions .btn {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+    <main class="flex-grow">
+        <div class="max-w-4xl mx-auto px-4 py-10">
+            <div class="mb-6">
+                <a href="/" class="text-purple-400 hover:underline text-sm">
+                    <i class="fas fa-arrow-left"></i> Powrót na stronę główną
+                </a>
+                <h1 class="text-3xl font-bold mt-3">Dodaj reklamę serwera</h1>
+                <p class="text-gray-400 mt-2">Promuj swój serwer Discord na Ptaszunio</p>
+            </div>
+
+            <% if (message) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> <%= message %>
+            </div>
+            <% } %>
+
+            <% if (error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
+            </div>
+            <% } %>
+
+            <% if (userGuilds.length === 0) { %>
+            <div class="card">
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox text-4xl text-gray-600 mb-4"></i>
+                    <p class="text-gray-400 mb-2">Brak dostępnych serwerów</p>
+                    <p class="text-gray-500 text-sm">Wszystkie Twoje serwery mają już reklamy lub nie jesteś ich właścicielem.</p>
+                    <a href="/" class="btn btn-primary mt-4">
+                        <i class="fas fa-arrow-left"></i> Wróć na stronę główną
+                    </a>
+                </div>
+            </div>
+            <% } else { %>
+
+            <form method="POST" action="/add-server-ad" class="space-y-6">
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">
+                        <i class="fas fa-server"></i> Wybierz serwer
+                    </h2>
+                    <p class="muted text-sm mb-4">Wybierz serwer, dla którego chcesz dodać reklamę</p>
+                    
+                    <div class="space-y-3">
+                        <% userGuilds.forEach((guild, idx) => { %>
+                        <label class="guild-option">
+                            <input type="radio" name="guildId" value="<%= guild.id %>" required <%= idx === 0 ? 'checked' : '' %>>
+                            <% if (guild.icon) { %>
+                                <img src="<%= guild.icon %>" alt="<%= guild.name %>" class="guild-icon" onerror="this.onerror=null; this.style.display='none'; this.parentElement.querySelector('.guild-icon-placeholder').style.display='flex';">
+                                <div class="guild-icon-placeholder" style="display: none;">
+                                    <%= guild.name.charAt(0).toUpperCase() %>
+                                </div>
+                            <% } else { %>
+                                <div class="guild-icon-placeholder">
+                                    <%= guild.name.charAt(0).toUpperCase() %>
+                                </div>
+                            <% } %>
+                            <div class="flex-grow">
+                                <div class="font-semibold"><%= guild.name %></div>
+                                <div class="text-sm text-gray-400"><%= guild.memberCount %> członków</div>
+                            </div>
+                            <% if (guild.isPremium) { %>
+                            <span class="premium-badge">
+                                <i class="fas fa-crown"></i> Premium
+                            </span>
+                            <% } %>
+                        </label>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">
+                        <i class="fas fa-tags"></i> Kategorie serwera
+                    </h2>
+                    <p class="muted text-sm mb-4">Wybierz kategorie, które najlepiej opisują Twój serwer (min. 1)</p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <% 
+                        const categoryIcons = {
+                            'Gaming': 'fa-gamepad',
+                            'Społeczność': 'fa-users',
+                            'Muzyka': 'fa-music',
+                            'Technologia': 'fa-laptop-code',
+                            'Edukacja': 'fa-book',
+                            'Rozrywka': 'fa-film',
+                            'Sport': 'fa-futbol',
+                            'Anime/Manga': 'fa-dragon',
+                            'Roleplaying': 'fa-dungeon',
+                            'Wirtual': 'fa-vr-cardboard',
+                            'Inne': 'fa-star'
+                        };
+                        categories.forEach((cat, idx) => {
+                            const icon = categoryIcons[cat] || 'fa-tag';
+                        %>
+                        <div>
+                            <input type="checkbox" 
+                                   name="tags" 
+                                   value="<%= cat %>" 
+                                   id="cat-<%= idx %>" 
+                                   class="category-checkbox">
+                            <label for="cat-<%= idx %>" class="category-label">
+                                <i class="fas <%= icon %>"></i>
+                                <span><%= cat %></span>
+                            </label>
+                        </div>
+                        <% }) %>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-xl font-semibold mb-4">
+                        <i class="fas fa-align-left"></i> Opisy serwera
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                Krótki opis <span class="text-red-400">*</span>
+                            </label>
+                            <input type="text" 
+                                   name="short_description" 
+                                   class="form-input" 
+                                   placeholder="Zwięzły opis serwera (10-132 znaki)" 
+                                   maxlength="132"
+                                   required>
+                            <p class="muted text-xs mt-1">Ten opis pojawi się na kartach serwera w katalogu</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                Długi opis <span class="text-red-400">*</span>
+                            </label>
+                            <textarea name="content" 
+                                      class="form-textarea" 
+                                      placeholder="Szczegółowy opis serwera (30-1000 znaków). Możesz używać Markdown!"
+                                      maxlength="1000"
+                                      rows="8"
+                                      required></textarea>
+                            <p class="muted text-xs mt-1">Obsługuje Markdown: **pogrubienie**, *kursywa*, [link](url)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="premiumSettings" style="display: none;">
+                    <h2 class="text-xl font-semibold mb-4">
+                        <i class="fas fa-crown text-yellow-400"></i> Ustawienia Premium
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                Kolor embedu
+                            </label>
+                            <div class="flex gap-3">
+                                <input type="text" 
+                                       name="color" 
+                                       class="form-input" 
+                                       placeholder="#8b5cf6 lub 8b5cf6" 
+                                       pattern="^#?[0-9A-Fa-f]{6}$">
+                                <input type="color" 
+                                       class="w-16 h-10 rounded border border-gray-600 cursor-pointer"
+                                        onchange="document.querySelector('input[name=color]').value = this.value">
+                            </div>
+                            <p class="muted text-xs mt-1">Kolor tła karty w reklamach</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                URL własnego banneru
+                            </label>
+                            <input type="url" 
+                                   name="image" 
+                                   class="form-input" 
+                                placeholder="https://example.com/banner.png">
+                            <p class="muted text-xs mt-1">Link do grafiki banneru (PNG, JPG, GIF, WEBP)</p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Dodaj reklamę
+                    </button>
+                    <a href="/" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Anuluj
+                    </a>
+                </div>
+            </form>
+
+            <% } %>
+        </div>
+    </main>
+
+    <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+    <script>
+        const guildRadios = document.querySelectorAll('input[name="guildId"]');
+        const premiumSettings = document.getElementById('premiumSettings');
+
+        function checkPremiumGuild() {
+            const selectedGuild = document.querySelector('input[name="guildId"]:checked');
+            const selectedLabel = selectedGuild?.closest('.guild-option');
+            const hasPremium = selectedLabel?.querySelector('.premium-badge') !== null;
+            
+            if (premiumSettings) {
+                premiumSettings.style.display = hasPremium ? 'block' : 'none';
+            }
+        }
+
+        guildRadios.forEach(radio => {
+            radio.addEventListener('change', checkPremiumGuild);
+        });
+        checkPremiumGuild();
+        const colorInput = document.querySelector('input[name=color]');
+        const colorPicker = document.querySelector('input[type=color]');
+        
+        if (colorInput) {
+            colorInput.addEventListener('input', function() {
+                let val = this.value.trim();
+                if (!val.startsWith('#') && val.length >= 6) val = '#' + val;
+                if (/^#[0-9A-Fa-f]{6}$/.test(val) && colorPicker) {
+                    colorPicker.value = val;
+                }
+            });
+        }
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const checkedTags = document.querySelectorAll('input[name="tags"]:checked');
+            if (checkedTags.length === 0) {
+                e.preventDefault();
+                alert('Wybierz co najmniej jedną kategorię!');
+                return false;
+            }
+        });
+    </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    const consentState = localStorage.getItem('cookiesAccepted');
+    const grantedConsent = {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+    const deniedConsent = {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+
+    gtag('consent', 'default', {
+        ...deniedConsent,
+        wait_for_update: 500
+    });
+
+    if (consentState === 'true') {
+        gtag('consent', 'update', grantedConsent);
+    } else if (consentState === 'false') {
+        gtag('consent', 'update', deniedConsent);
+    }
+
+    window.updateGoogleConsent = function(accepted) {
+        gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+    };
+
+    gtag('js', new Date());
+    gtag('config', 'G-PDG576CEKL');
+</script>
+</body>
+</html>

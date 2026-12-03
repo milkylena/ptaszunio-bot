@@ -1,0 +1,4 @@
+{
+    "context": ["BotDM", "Guild", "PrivateChannel"],
+    "integration_type": ["Guild", "User"]
+}

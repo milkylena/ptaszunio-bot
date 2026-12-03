@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="icon" href="<%= favicon %>" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/web/site.css" />
+    <link rel="stylesheet" href="/web/bio.css?v=20260405-56" />
+    <link rel="stylesheet" href="/responsive-global.css" />
+</head>
+<body class="bio-page">
+    <%- include('partials/header') %>
+
+    <main class="bio-page-main">
+        <section class="bio-hero">
+            <div class="bio-card">
+                <h1>Ptaszunio BIO</h1>
+                <p class="bio-muted">
+                    Ustaw kolekcje, linki społecznościowe.
+                    Publiczny profil pokaże też status, Spotify, lajki, licznik wejść i komentarze.
+                </p>
+                <% if (easterBioEventActive) { %>
+                <div class="bio-alert" style="margin-top: 16px; border-color: rgba(255, 182, 193, 0.32); background: linear-gradient(135deg, rgba(255, 182, 193, 0.12), rgba(255, 255, 255, 0.04));">
+                    <strong>Event Wielkanocny 2026</strong><br />
+                    Tylko dziś za skonfigurowanie i zapisanie swojego profilu BIO dostajesz odznakę <strong>Króliczek Wielkanocny 2026</strong>.
+                </div>
+                <% } %>
+                <% if (!allowed) { %>
+                <div class="bio-alert" style="margin-top: 16px;">
+                    Aby aktywować bio, musisz być na serwerze wsparcia. Bez tego API nie może Cię monitorować.
+                    <div style="margin-top: 12px;">
+                        <a class="bio-button secondary" href="<%= supportInvite %>" target="_blank" rel="noopener">
+                            Dołącz do serwera wsparcia
+                        </a>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+
+            <div class="bio-card">
+                <h2 style="font-size: 20px; margin-bottom: 8px;">Twój link</h2>
+                <p class="bio-muted">Docelowy adres bio:</p>
+                <div style="margin-top: 12px; font-size: 16px;">
+                    <strong><%= instance.siteHost %>/<span id="previewSlug"><%= profile.slug %></span></strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="bio-panel">
+            <div class="bio-card">
+                <h2 style="font-size: 22px; margin-bottom: 12px;">Ustawienia profilu</h2>
+                <form id="bioForm" class="bio-form">
+                    <input type="hidden" name="isPublic" value="1" />
+
+                    <div class="bio-form-block">
+                        <div class="bio-panel-title">Podstawy</div>
+                        <div class="bio-grid">
+                            <div>
+                                <label class="bio-muted">Link</label>
+                                <input class="bio-input" name="slug" value="<%= profile.slug %>" maxlength="32" />
+                            </div>
+                            <div>
+                                <label class="bio-muted">Kolor akcentu</label>
+                                <div class="bio-input-group bio-color-group">
+                                    <input class="bio-input bio-input--with-prefix" id="accentColorText" name="accentColor" value="<%= profile.accentColor %>" />
+                                    <input class="bio-color-picker" id="accentColorPicker" type="color" value="<%= profile.accentColor %>" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bio-form-block">
+                        <div class="bio-panel-title">Podstawowe</div>
+                        <div class="bio-grid">
+                            <div>
+                                <label class="bio-muted">Cytat</label>
+                                <input class="bio-input" name="quote" value="<%= profile.extras.quote || '' %>" maxlength="180" placeholder="Krótki cytat w hero" />
+                            </div>
+                            <div>
+                                <label class="bio-muted">Tło Discordowe (Te które normalnie ma sie z nitro)</label>
+                                <input class="bio-input" name="backgroundUrl" value="<%= profile.backgroundUrl || '' %>" maxlength="255" placeholder="https://..." />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bio-form-block">
+                        <div class="bio-panel-title">Opis i szybkie info</div>
+                        <div>
+                            <label class="bio-muted">Opis</label>
+                            <textarea class="bio-textarea" name="about"><%= profile.about %></textarea>
+                        </div>
+                        <div class="bio-grid">
+                            <div>
+                                <label class="bio-muted">Zaimki</label>
+                                <input class="bio-input" name="pronouns" value="<%= profile.extras.pronouns || '' %>" placeholder="she / her" />
+                            </div>
+                            <div>
+                                <label class="bio-muted">Wiek</label>
+                                <input class="bio-input" name="age" value="<%= profile.extras.age || '' %>" placeholder="17" />
+                            </div>
+                            <div>
+                                <label class="bio-muted">Kraj</label>
+                                <input class="bio-input" name="country" value="<%= profile.extras.country || '' %>" placeholder="Poland" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bio-form-block">
+                        <div class="bio-panel-title">Kolejkcja</div>
+                        <div class="bio-grid bio-socials-grid">
+                            <div>
+                                <div
+                                    class="bio-collection-picker"
+                                    data-picker="games"
+                                    data-limit="3"
+                                    data-placeholder="Wyszukaj grę..."
+                                    data-empty="Nie wybrano jeszcze gier."
+                                    data-initial='<%= JSON.stringify(profile.extras.favoriteGames || []) %>'
+                                >
+                                    <div class="bio-picker-topline"><span>Katalog gier</span><span class="bio-picker-counter">0/3</span></div>
+                                    <input type="hidden" name="favoriteGamesData" />
+                                    <input class="bio-input bio-picker-search" type="text" autocomplete="off" placeholder="Wyszukaj grę..." />
+                                    <div class="bio-picker-results" hidden></div>
+                                    <div class="bio-picker-selected"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    class="bio-collection-picker"
+                                    data-picker="anime"
+                                    data-limit="3"
+                                    data-placeholder="Wyszukaj anime z MyAnimeList..."
+                                    data-empty="Nie wybrano jeszcze anime."
+                                    data-initial='<%= JSON.stringify(profile.extras.favoriteAnime || []) %>'
+                                >
+                                    <div class="bio-picker-topline"><span>Katalog anime</span><span class="bio-picker-counter">0/3</span></div>
+                                    <input type="hidden" name="favoriteAnimeData" />
+                                    <input class="bio-input bio-picker-search" type="text" autocomplete="off" placeholder="Wyszukaj anime z MyAnimeList..." />
+                                    <div class="bio-picker-results" hidden></div>
+                                    <div class="bio-picker-selected"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    class="bio-collection-picker"
+                                    data-picker="songs"
+                                    data-limit="3"
+                                    data-placeholder="Wyszukaj utwór..."
+                                    data-empty="Nie wybrano jeszcze piosenek."
+                                    data-initial='<%= JSON.stringify(profile.extras.favoriteSongs || []) %>'
+                                >
+                                    <div class="bio-picker-topline"><span>Katalog muzyki</span><span class="bio-picker-counter">0/3</span></div>
+                                    <input type="hidden" name="favoriteSongsData" />
+                                    <input class="bio-input bio-picker-search" type="text" autocomplete="off" placeholder="Wyszukaj utwór..." />
+                                    <div class="bio-picker-results" hidden></div>
+                                    <div class="bio-picker-selected"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    class="bio-collection-picker"
+                                    data-picker="artists"
+                                    data-limit="3"
+                                    data-placeholder="Wyszukaj artystę..."
+                                    data-empty="Nie wybrano jeszcze artystów."
+                                    data-initial='<%= JSON.stringify(profile.extras.favoriteArtists || []) %>'
+                                >
+                                    <div class="bio-picker-topline"><span>Katalog artystów</span><span class="bio-picker-counter">0/3</span></div>
+                                    <input type="hidden" name="favoriteArtistsData" />
+                                    <input class="bio-input bio-picker-search" type="text" autocomplete="off" placeholder="Wyszukaj artystę..." />
+                                    <div class="bio-picker-results" hidden></div>
+                                    <div class="bio-picker-selected"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div
+                                    class="bio-collection-picker"
+                                    data-picker="gear"
+                                    data-limit="3"
+                                    data-placeholder="Wyszukaj sprzęt..."
+                                    data-empty="Nie wybrano jeszcze sprzętu."
+                                    data-initial='<%= JSON.stringify(profile.extras.setup || []) %>'
+                                >
+                                    <div class="bio-picker-topline"><span>Katalog sprzętu</span><span class="bio-picker-counter">0/3</span></div>
+                                    <input type="hidden" name="setupData" />
+                                    <input class="bio-input bio-picker-search" type="text" autocomplete="off" placeholder="Wyszukaj sprzęt..." />
+                                    <div class="bio-picker-results" hidden></div>
+                                    <div class="bio-picker-selected"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bio-form-block">
+                        <div class="bio-panel-title">Sociale</div>
+                        <div class="bio-grid bio-socials-grid">
+                            <div>
+                                <input class="bio-input" name="social_website" value="<%= profile.socials.website || '' %>" />
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">instagram.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_instagram" value="<%= profile.socials.instagram || '' %>" placeholder="nick" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">tiktok.com/@</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_tiktok" value="<%= profile.socials.tiktok || '' %>" placeholder="nick" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">youtube.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_youtube" value="<%= profile.socials.youtube || '' %>" placeholder="bkanał" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">twitch.tv/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_twitch" value="<%= profile.socials.twitch || '' %>" placeholder="nick" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">x.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_twitter" value="<%= profile.socials.twitter || '' %>" placeholder="nick" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">github.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_github" value="<%= profile.socials.github || '' %>" placeholder="username" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">steamcommunity.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_steam" value="<%= profile.socials.steam || '' %>" placeholder="profiles/7656119... lub id/nick" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bio-input-group bio-input-social">
+                                    <span class="bio-prefix">open.spotify.com/</span>
+                                    <input class="bio-input bio-input--with-prefix" name="social_spotify" value="<%= profile.socials.spotify || '' %>" placeholder="user/..." />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                        <button class="bio-button" type="submit" <%= !allowed ? 'disabled' : '' %>>
+                            Zapisz zmiany
+                        </button>
+                        <a class="bio-button secondary" href="/<%= profile.slug %>" target="_blank" rel="noopener">
+                            Podgląd publiczny
+                        </a>
+                        <a class="bio-button secondary" href="/bio/discover/random" target="_blank" rel="noopener">
+                            Losowy profil
+                        </a>
+                    </div>
+                    <div id="bioStatus" class="bio-muted"></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <%- include('partials/footer') %>
+
+    <script>
+        (function () {
+            const text = document.getElementById('accentColorText');
+            const picker = document.getElementById('accentColorPicker');
+            if (!text || !picker) return;
+            const syncToPicker = () => {
+                const val = text.value.trim();
+                if (/^#([0-9a-fA-F]{6})$/.test(val)) picker.value = val;
+            };
+            const syncToText = () => {
+                text.value = picker.value;
+            };
+            text.addEventListener('input', syncToPicker);
+            picker.addEventListener('input', syncToText);
+            syncToPicker();
+        })();
+    </script>
+
+    <script>
+        const form = document.getElementById('bioForm');
+        const statusEl = document.getElementById('bioStatus');
+        const slugInput = form.querySelector('[name="slug"]');
+        const previewSlug = document.getElementById('previewSlug');
+
+        slugInput.addEventListener('input', () => {
+            previewSlug.textContent = slugInput.value.trim().toLowerCase().replace(/\s+/g, '-');
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            statusEl.textContent = 'Zapisywanie...';
+
+            const formData = new FormData(form);
+            const response = await fetch('/bio/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                },
+                body: new URLSearchParams(formData),
+            });
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok || !data?.success) {
+                statusEl.textContent = data?.message || 'Nie udało się zapisać.';
+                return;
+            }
+
+            statusEl.textContent = data.badgeAwarded
+                ? 'Zapisano! Otrzymano odznakę Króliczek Wielkanocny 2026.'
+                : 'Zapisano!';
+            if (data.slug) {
+                previewSlug.textContent = data.slug;
+            }
+        });
+
+        document.querySelectorAll('.bio-collection-picker').forEach((picker) => {
+            const type = picker.dataset.picker;
+            const limit = Number(picker.dataset.limit || 8);
+            const hiddenInput = picker.querySelector('input[type="hidden"]');
+            const searchInput = picker.querySelector('.bio-picker-search');
+            const resultsEl = picker.querySelector('.bio-picker-results');
+            const selectedEl = picker.querySelector('.bio-picker-selected');
+            const counterEl = picker.querySelector('.bio-picker-counter');
+            const emptyText = picker.dataset.empty || 'Brak elementów.';
+            let items = [];
+            let abortController = null;
+            let lastQuery = '';
+            let timer = null;
+
+            try {
+                const initial = JSON.parse(picker.dataset.initial || '[]');
+                if (Array.isArray(initial)) items = initial;
+            } catch {
+                items = [];
+            }
+
+            function escapeHtml(value) {
+                return String(value || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function syncValue() {
+                hiddenInput.value = JSON.stringify(items);
+                if (counterEl) counterEl.textContent = `${items.length}/${limit}`;
+                searchInput.disabled = items.length >= limit;
+                if (items.length >= limit) {
+                    searchInput.placeholder = `Limit ${limit}/${limit}`;
+                    hideResults();
+                } else {
+                    searchInput.placeholder = picker.dataset.placeholder || '';
+                }
+            }
+
+            function renderSelected() {
+                syncValue();
+                if (!items.length) {
+                    selectedEl.innerHTML = `<div class="bio-picker-empty">${escapeHtml(emptyText)}</div>`;
+                    return;
+                }
+                selectedEl.innerHTML = items.map((item, index) => `
+                    <div class="bio-picker-selected-item">
+                        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="">` : '<span class="bio-picker-selected-fallback"><i class="fa-solid fa-star"></i></span>'}
+                        <div class="bio-picker-selected-copy">
+                            <strong>${escapeHtml(item.title)}</strong>
+                            ${item.subtitle ? `<small>${escapeHtml(item.subtitle)}</small>` : ''}
+                        </div>
+                        <button type="button" class="bio-picker-remove" data-index="${index}" aria-label="Usuń">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            function hideResults() {
+                resultsEl.hidden = true;
+                resultsEl.innerHTML = '';
+            }
+
+            function renderResults(found) {
+                if (!found.length) {
+                    resultsEl.hidden = false;
+                    resultsEl.innerHTML = '<div class="bio-picker-result-empty">Nic nie znaleziono.</div>';
+                    return;
+                }
+                resultsEl.hidden = false;
+                resultsEl.innerHTML = found.map((item) => `
+                    <button type="button" class="bio-picker-result" data-item='${escapeHtml(JSON.stringify(item))}'>
+                        ${item.image ? `<img src="${escapeHtml(item.image)}" alt="">` : '<span class="bio-picker-result-fallback"><i class="fa-solid fa-magnifying-glass"></i></span>'}
+                        <span class="bio-picker-result-copy">
+                            <strong>${escapeHtml(item.title)}</strong>
+                            ${item.subtitle ? `<small>${escapeHtml(item.subtitle)}</small>` : ''}
+                        </span>
+                    </button>
+                `).join('');
+            }
+
+            async function search() {
+                const query = searchInput.value.trim();
+                if (items.length >= limit) {
+                    hideResults();
+                    return;
+                }
+                if (query.length < 2) {
+                    hideResults();
+                    return;
+                }
+                if (query === lastQuery) return;
+                lastQuery = query;
+                if (abortController) abortController.abort();
+                abortController = new AbortController();
+                resultsEl.hidden = false;
+                resultsEl.innerHTML = '<div class="bio-picker-result-empty">Szukam...</div>';
+                try {
+                    const response = await fetch(`/bio/catalog/search?type=${encodeURIComponent(type)}&q=${encodeURIComponent(query)}`, {
+                        signal: abortController.signal,
+                    });
+                    const data = await response.json().catch(() => null);
+                    if (!response.ok || !data?.success) {
+                        throw new Error(data?.message || 'Błąd wyszukiwania');
+                    }
+                    renderResults((data.items || []).filter((item) => !items.some((selected) => selected.id === item.id)));
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+                    resultsEl.hidden = false;
+                    resultsEl.innerHTML = '<div class="bio-picker-result-empty">Nie udało się pobrać wyników.</div>';
+                }
+            }
+
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(timer);
+                timer = window.setTimeout(search, 220);
+            });
+
+            searchInput.addEventListener('focus', () => {
+                if (searchInput.value.trim().length >= 2) search();
+            });
+
+            resultsEl.addEventListener('click', (event) => {
+                const button = event.target.closest('.bio-picker-result');
+                if (!button) return;
+                try {
+                    const item = JSON.parse(button.dataset.item || '{}');
+                    if (!item?.id || items.some((selected) => selected.id === item.id) || items.length >= limit) return;
+                    items.push(item);
+                    renderSelected();
+                    searchInput.value = '';
+                    lastQuery = '';
+                    hideResults();
+                } catch {}
+            });
+
+            selectedEl.addEventListener('click', (event) => {
+                const button = event.target.closest('.bio-picker-remove');
+                if (!button) return;
+                const index = Number(button.dataset.index);
+                if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+                items.splice(index, 1);
+                renderSelected();
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!picker.contains(event.target)) hideResults();
+            });
+
+            renderSelected();
+        });
+    </script>
+</body>
+</html>

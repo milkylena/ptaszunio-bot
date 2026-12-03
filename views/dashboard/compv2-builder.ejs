@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= guild.name %> – Kreator CompV2 | Dashboard</title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=gg+sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <link rel="stylesheet" href="/discord-message.css?v=<%= Date.now() %>" />
+
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            discord: ['"gg sans"', 'sans-serif'],
+                        },
+                        colors: {
+                            razor: '#6C53FF',
+                            discordBg: '#313338',
+                            discordDark: '#2b2d31',
+                            discordInput: '#1e1f22',
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <style>
+            ::-webkit-scrollbar { width: 8px; }
+            ::-webkit-scrollbar-track { background: #0b0b14; }
+            ::-webkit-scrollbar-thumb { background: #2d2d3d; border-radius: 4px; }
+            ::-webkit-scrollbar-thumb:hover { background: #6c53ff; }
+
+            .block-card {
+                background: rgba(255, 255, 255, 0.02);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+            }
+
+            .block-card:focus-within {
+                border-color: rgba(108, 83, 255, 0.5);
+            }
+
+            .mini-label {
+                font-size: 0.72rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: rgba(156, 163, 175, 0.9);
+                font-weight: 700;
+            }
+
+            .divider-3gKybi {
+                border: 0;
+                height: 1px;
+                background: rgba(255, 255, 255, 0.08);
+                margin: 10px 0;
+            }
+
+            .cv2-section {
+                display: flex;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .cv2-section-accessory {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .cv2-thumb {
+                width: 56px;
+                height: 56px;
+                border-radius: 10px;
+                object-fit: cover;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.04);
+            }
+
+            .cv2-gallery {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                margin-top: 10px;
+            }
+
+            .cv2-gallery img {
+                width: 100%;
+                height: 120px;
+                object-fit: cover;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: rgba(255, 255, 255, 0.03);
+            }
+
+            .cv2-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 10px;
+            }
+
+            .discord-button {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                padding: 10px 14px;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 13px;
+                color: #fff;
+                background: #5865f2;
+                text-decoration: none;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                cursor: pointer;
+                user-select: none;
+            }
+
+            .discord-button.secondary { background: #4e5058; }
+            .discord-button.success { background: #3ba55c; }
+            .discord-button.danger { background: #ed4245; }
+            .discord-button.link { background: rgba(255,255,255,0.08); }
+        </style>
+    </head>
+
+    <body class="dashboard font-sans">
+        <%- include('./partials/guild-nav', { guildId, guild, user, currentPage: 'compv2-builder', isAdmin }) %>
+
+        <div class="page-wrap">
+            <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight mb-1">Kreator CompV2</h1>
+                    <p class="text-gray-400 text-sm">Klikasz i uzupełniasz pola, nic skomplikowanego.</p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="resetAll()" class="flex items-center gap-2 px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl text-sm font-medium transition-all">
+                        <i class="fa-solid fa-trash-can"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                <div class="xl:col-span-7 space-y-4">
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <h2 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Gdzie wysłać</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="relative">
+                                <select id="channel" class="w-full appearance-none bg-[#14142b] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-razor transition-colors text-white">
+                                    <option>Ładowanie kanałów...</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-500">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </div>
+                            </div>
+                            <button type="button" onclick="sendMessage()" class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-razor hover:bg-razor/90 text-white rounded-xl font-semibold transition-all">
+                                Wyślij wiadomość
+                            </button>
+                        </div>
+                        <div class="mt-4">
+                            <input id="messageContent" class="w-full bg-[#14142b] border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-razor transition-colors text-white placeholder-gray-600" placeholder="Treść wiadomości (poza kontenerem)..." />
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                            <div>
+                                <div class="mini-label">Ustawienia kontenera</div>
+                                <div class="text-sm text-gray-400 mt-1">Accent po lewej (jak embed).</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <label class="text-xs text-gray-400 font-semibold">Kolor</label>
+                                <input id="accentColor" type="color" value="#6c53ff" class="w-11 h-10 rounded-xl border border-white/10 bg-[#14142b]" />
+                                <input id="accentColorText" type="text" value="#6c53ff" class="w-28 bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" />
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="addBlock('text')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-font text-indigo-300 mr-2"></i>Tekst</div>
+                                <div class="text-xs text-gray-500 mt-1">Zwykła treść wiadomości.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('separator')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-grip-lines text-gray-300 mr-2"></i>Separator</div>
+                                <div class="text-xs text-gray-500 mt-1">Linia + odstęp.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('section')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-columns text-cyan-300 mr-2"></i>Sekcja</div>
+                                <div class="text-xs text-gray-500 mt-1">Tekst + przycisk lub miniaturka.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('row')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-grip text-emerald-300 mr-2"></i>Rząd przycisków</div>
+                                <div class="text-xs text-gray-500 mt-1">Do 5 przycisków (link).</div>
+                            </button>
+                            <button type="button" onclick="addBlock('gallery')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-regular fa-images text-amber-300 mr-2"></i>Galeria</div>
+                                <div class="text-xs text-gray-500 mt-1">1–10 obrazków.</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <div class="mini-label">Bloki</div>
+                                <div class="text-xs text-gray-500 mt-1">Możesz je przestawiać.</div>
+                            </div>
+                            <button type="button" onclick="addStarter()" class="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm text-gray-200 transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles text-razor mr-2"></i>Starter
+                            </button>
+                        </div>
+                        <div id="blocks" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-5">
+                    <div class="sticky top-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">Podgląd</h3>
+                        </div>
+
+                        <div class="bg-[#313338] rounded-xl overflow-hidden shadow-2xl border border-[#1e1f22] font-discord">
+                            <div class="h-12 bg-[#2b2d31] border-b border-[#1f2023] flex items-center px-4 shadow-sm">
+                                <div class="w-6 h-6 text-gray-400 mr-2">#</div>
+                                <span id="previewChannelName" class="font-bold text-white text-sm">kanał</span>
+                            </div>
+
+                            <div class="p-4 group">
+                                <div class="flex gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-razor flex-shrink-0 cursor-pointer overflow-hidden">
+                                        <img src="<%= previewAvatar %>" class="w-full h-full object-cover" alt="Avatar" />
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+	                                        <div class="flex items-center gap-2 mb-1">
+	                                            <span class="text-white font-semibold text-sm"><%= previewName %></span>
+	                                            <span class="px-1.5 py-0.5 bg-[#5865f2] text-white text-[10px] font-bold rounded">BOT</span>
+	                                            <span class="text-gray-400 text-xs">dzisiaj o <span id="previewTime"></span></span>
+	                                        </div>
+                                        <div id="previewBody" class="discord-content"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-xs text-gray-500">
+                            Wysyłka tworzy prawdziwe Components V2 (Container/Section/Buttons/Gallery), bez składni.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const guildId = '<%= guildId %>';
+            const els = {
+                channel: document.getElementById('channel'),
+                blocks: document.getElementById('blocks'),
+                accentColor: document.getElementById('accentColor'),
+                accentColorText: document.getElementById('accentColorText'),
+                messageContent: document.getElementById('messageContent'),
+                previewBody: document.getElementById('previewBody'),
+                previewChannelName: document.getElementById('previewChannelName'),
+                previewTime: document.getElementById('previewTime'),
+            };
+
+            const state = {
+                blocks: [],
+            };
+
+            function toast(msg, type = 'info') {
+                if (typeof window.showToast === 'function') return window.showToast(msg, type);
+                alert(msg);
+            }
+
+            function escapeHtml(input) {
+                return String(input || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function normHex(hex) {
+                const raw = String(hex || '').trim();
+                const m = raw.match(/^#([0-9a-f]{6})$/i);
+                if (m) return '#' + m[1].toLowerCase();
+                return null;
+            }
+
+            function syncAccentInputs(from) {
+                const v = from === 'text' ? normHex(els.accentColorText.value) : normHex(els.accentColor.value);
+                if (!v) return;
+                els.accentColor.value = v;
+                els.accentColorText.value = v;
+                updatePreview();
+            }
+
+            els.accentColor.addEventListener('input', () => syncAccentInputs('picker'));
+            els.accentColorText.addEventListener('input', () => syncAccentInputs('text'));
+
+            function uid() {
+                return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            }
+
+            function addBlock(type, initial = {}) {
+                const id = uid();
+                const base = { id, type };
+                if (type === 'text') base.content = initial.content || '';
+                if (type === 'separator') {
+                    base.divider = initial.divider ?? true;
+                    base.spacing = initial.spacing || 'small';
+                }
+                if (type === 'section') {
+                    base.content = initial.content || '';
+                    base.accessoryType = initial.accessoryType || 'button';
+                    base.button = initial.button || { label: 'Otwórz', url: '<%= instance.siteUrl %>', emoji: '' };
+                    base.thumbnail = initial.thumbnail || { url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false };
+                }
+                if (type === 'row') {
+                    base.buttons = Array.isArray(initial.buttons) && initial.buttons.length
+                        ? initial.buttons
+                        : [{ label: 'Link', url: '<%= instance.siteUrl %>', emoji: '' }];
+                }
+                if (type === 'gallery') {
+                    base.items = Array.isArray(initial.items) && initial.items.length
+                        ? initial.items
+                        : [{ url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false }];
+                }
+
+                state.blocks.push(base);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function addStarter() {
+                state.blocks = [];
+                addBlock('text', { content: '# Witaj!\nTo jest wiadomość zbudowana w kreatorze CompV2.' });
+                addBlock('separator', { divider: true, spacing: 'small' });
+                addBlock('section', {
+                    content: 'Kliknij przycisk, aby przejść dalej.',
+                    accessoryType: 'button',
+                    button: { label: 'Otwórz panel', url: '<%= instance.siteUrl %>', emoji: '🚀' },
+                });
+                addBlock('gallery', { items: [{ url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false }] });
+            }
+
+            function removeBlock(id) {
+                state.blocks = state.blocks.filter((b) => b.id !== id);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function moveBlock(id, dir) {
+                const idx = state.blocks.findIndex((b) => b.id === id);
+                if (idx < 0) return;
+                const next = idx + dir;
+                if (next < 0 || next >= state.blocks.length) return;
+                const tmp = state.blocks[idx];
+                state.blocks[idx] = state.blocks[next];
+                state.blocks[next] = tmp;
+                renderBlocks();
+                updatePreview();
+            }
+
+            function renderBlocks() {
+                if (!state.blocks.length) {
+                    els.blocks.innerHTML = `<div class="text-gray-500 text-sm italic">Dodaj pierwszy blok powyżej.</div>`;
+                    return;
+                }
+
+                els.blocks.innerHTML = state.blocks.map((b, i) => {
+                    const head = `
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-300">
+                                    <span class="text-xs font-bold">${i + 1}</span>
+                                </div>
+                                <div class="text-sm font-semibold text-gray-100">${({
+                                    text: 'Tekst',
+                                    separator: 'Separator',
+                                    section: 'Sekcja',
+                                    row: 'Rząd przycisków',
+                                    gallery: 'Galeria',
+                                }[b.type] || b.type)}</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="moveBlock('${b.id}', -1)" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 text-xs hover:bg-white/10">↑</button>
+                                <button type="button" onclick="moveBlock('${b.id}', 1)" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 text-xs hover:bg-white/10">↓</button>
+                                <button type="button" onclick="removeBlock('${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs hover:bg-red-500/20"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                    `;
+
+                    const input = (label, html) => `
+                        <div class="mb-3">
+                            <div class="text-xs font-semibold text-gray-400 mb-1">${label}</div>
+                            ${html}
+                        </div>
+                    `;
+
+                    let body = '';
+                    if (b.type === 'text') {
+                        body += input('Treść', `<textarea class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" rows="4" placeholder="Tekst..." oninput="updateBlock('${b.id}','content', this.value)">${escapeHtml(b.content)}</textarea>`);
+                    }
+                    if (b.type === 'separator') {
+                        body += `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${input('Linia', `
+                                    <label class="flex items-center gap-2 text-sm text-gray-300">
+                                        <input type="checkbox" class="w-4 h-4 accent-razor" ${b.divider ? 'checked' : ''} onchange="updateBlock('${b.id}','divider', this.checked)">
+                                        Pokaż linię
+                                    </label>
+                                `)}
+                                ${input('Odstęp', `
+                                    <select class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" onchange="updateBlock('${b.id}','spacing', this.value)">
+                                        <option value="small" ${b.spacing === 'small' ? 'selected' : ''}>Mały</option>
+                                        <option value="large" ${b.spacing === 'large' ? 'selected' : ''}>Duży</option>
+                                    </select>
+                                `)}
+                            </div>
+                        `;
+                    }
+                    if (b.type === 'section') {
+                        body += input('Treść', `<textarea class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" rows="3" placeholder="Tekst w sekcji..." oninput="updateBlock('${b.id}','content', this.value)">${escapeHtml(b.content)}</textarea>`);
+                        body += input('Accessory', `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button type="button" class="px-4 py-2 rounded-xl border ${b.accessoryType === 'button' ? 'border-razor bg-white/5 text-white' : 'border-white/10 bg-[#14142b] text-gray-300'}" onclick="updateBlock('${b.id}','accessoryType','button')">Przycisk</button>
+                                <button type="button" class="px-4 py-2 rounded-xl border ${b.accessoryType === 'thumbnail' ? 'border-razor bg-white/5 text-white' : 'border-white/10 bg-[#14142b] text-gray-300'}" onclick="updateBlock('${b.id}','accessoryType','thumbnail')">Miniaturka</button>
+                            </div>
+                        `);
+
+                        if (b.accessoryType === 'button') {
+                            body += `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('Etykieta', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.label)}" oninput="updateBlockNested('${b.id}','button','label', this.value)" maxlength="80">`)}
+                                    ${input('Link', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.url)}" oninput="updateBlockNested('${b.id}','button','url', this.value)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Emoji (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.emoji || '')}" oninput="updateBlockNested('${b.id}','button','emoji', this.value)" placeholder="🚀 lub <:nazwa:id>" maxlength="64">`)}
+                                </div>
+                            `;
+                        } else {
+                            body += `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('URL obrazka', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.thumbnail.url)}" oninput="updateBlockNested('${b.id}','thumbnail','url', this.value)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Spoiler', `
+                                        <label class="flex items-center gap-2 text-sm text-gray-300">
+                                            <input type="checkbox" class="w-4 h-4 accent-razor" ${b.thumbnail.spoiler ? 'checked' : ''} onchange="updateBlockNested('${b.id}','thumbnail','spoiler', this.checked)">
+                                            Ukryj jako spoiler
+                                        </label>
+                                    `)}
+                                </div>
+                                ${input('Opis (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.thumbnail.description || '')}" oninput="updateBlockNested('${b.id}','thumbnail','description', this.value)" maxlength="200">`)}
+                            `;
+                        }
+                    }
+                    if (b.type === 'row') {
+                        const btns = (b.buttons || []).map((btn, idx) => `
+                            <div class="block-card rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-xs font-semibold text-gray-300">Przycisk ${idx + 1}</div>
+                                    <button type="button" class="text-xs text-red-300 hover:text-red-200" onclick="removeRowButton('${b.id}', ${idx})">Usuń</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('Etykieta', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.label)}" oninput="updateRowButton('${b.id}', ${idx}, 'label', this.value)" maxlength="80">`)}
+                                    ${input('Link', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.url)}" oninput="updateRowButton('${b.id}', ${idx}, 'url', this.value)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Emoji (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.emoji || '')}" oninput="updateRowButton('${b.id}', ${idx}, 'emoji', this.value)" placeholder="🚀 lub <:nazwa:id>" maxlength="64">`)}
+                                </div>
+                            </div>
+                        `).join('');
+
+                        body += `${btns}
+                            <button type="button" class="mt-2 w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 border-dashed rounded-xl text-sm text-gray-300 transition-all" onclick="addRowButton('${b.id}')">
+                                <i class="fa-solid fa-plus mr-2"></i>Dodaj przycisk
+                            </button>`;
+                    }
+                    if (b.type === 'gallery') {
+                        const items = (b.items || []).map((it, idx) => `
+                            <div class="block-card rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-xs font-semibold text-gray-300">Obrazek ${idx + 1}</div>
+                                    <button type="button" class="text-xs text-red-300 hover:text-red-200" onclick="removeGalleryItem('${b.id}', ${idx})">Usuń</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('URL', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(it.url)}" oninput="updateGalleryItem('${b.id}', ${idx}, 'url', this.value)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Spoiler', `
+                                        <label class="flex items-center gap-2 text-sm text-gray-300">
+                                            <input type="checkbox" class="w-4 h-4 accent-razor" ${it.spoiler ? 'checked' : ''} onchange="updateGalleryItem('${b.id}', ${idx}, 'spoiler', this.checked)">
+                                            Ukryj jako spoiler
+                                        </label>
+                                    `)}
+                                </div>
+                                ${input('Opis (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(it.description || '')}" oninput="updateGalleryItem('${b.id}', ${idx}, 'description', this.value)" maxlength="200">`)}
+                            </div>
+                        `).join('');
+
+                        body += `${items}
+                            <button type="button" class="mt-2 w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 border-dashed rounded-xl text-sm text-gray-300 transition-all" onclick="addGalleryItem('${b.id}')">
+                                <i class="fa-solid fa-plus mr-2"></i>Dodaj obrazek
+                            </button>`;
+                    }
+
+                    return `
+                        <div class="block-card rounded-2xl p-4">
+                            ${head}
+                            ${body}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function updateBlock(id, key, value) {
+                const b = state.blocks.find((x) => x.id === id);
+                if (!b) return;
+                b[key] = value;
+                updatePreview();
+            }
+
+            function updateBlockNested(id, objKey, key, value) {
+                const b = state.blocks.find((x) => x.id === id);
+                if (!b || !b[objKey]) return;
+                b[objKey][key] = value;
+                updatePreview();
+            }
+
+            function addRowButton(blockId) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if ((b.buttons || []).length >= 5) return toast('Maks 5 przycisków w rzędzie.', 'warn');
+                b.buttons.push({ label: 'Link', url: '<%= instance.siteUrl %>', emoji: '' });
+                renderBlocks();
+                updatePreview();
+            }
+
+            function removeRowButton(blockId, index) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                b.buttons.splice(index, 1);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function updateRowButton(blockId, index, key, value) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if (!b.buttons[index]) return;
+                b.buttons[index][key] = value;
+                updatePreview();
+            }
+
+            function addGalleryItem(blockId) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if ((b.items || []).length >= 10) return toast('Maks 10 obrazków w galerii.', 'warn');
+                b.items.push({ url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false });
+                renderBlocks();
+                updatePreview();
+            }
+
+            function removeGalleryItem(blockId, index) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                b.items.splice(index, 1);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function updateGalleryItem(blockId, index, key, value) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if (!b.items[index]) return;
+                b.items[index][key] = value;
+                updatePreview();
+            }
+
+            function buildPayload() {
+                return {
+                    channelId: els.channel.value,
+                    content: String(els.messageContent?.value || ''),
+                    container: {
+                        accentColor: normHex(els.accentColor.value) || '#6c53ff',
+                    },
+                    blocks: state.blocks.map((b) => JSON.parse(JSON.stringify(b))),
+                };
+            }
+
+            function blocksToPreviewHtml(payload) {
+                const color = payload.container?.accentColor || '#6c53ff';
+                const inner = [];
+
+                const mdToHtml = (text) => escapeHtml(text).replace(/\\n/g, '<br>');
+
+                for (const b of payload.blocks || []) {
+                    if (b.type === 'text') {
+                        if (String(b.content || '').trim()) inner.push(`<div>${mdToHtml(b.content)}</div>`);
+                    } else if (b.type === 'separator') {
+                        const spacer = b.spacing === 'large' ? 16 : 8;
+                        inner.push(b.divider ? `<hr class="divider-3gKybi" style="margin:${spacer}px 0;">` : `<div style="height:${spacer}px;"></div>`);
+                    } else if (b.type === 'section') {
+                        const content = mdToHtml(b.content || '');
+                        let accessory = '';
+                        if (b.accessoryType === 'thumbnail') {
+                            const url = escapeHtml(b.thumbnail?.url || '');
+                            accessory = url ? `<div class="cv2-section-accessory"><img class="cv2-thumb" src="${url}" alt="" onerror="this.style.display='none'"></div>` : '';
+                        } else {
+                            const label = escapeHtml(b.button?.label || '');
+                            const url = escapeHtml(b.button?.url || '');
+                            const emoji = escapeHtml(b.button?.emoji || '').trim();
+                            if (label && url) {
+                                accessory = `<div class="cv2-section-accessory"><a class="discord-button link" href="${url}" target="_blank" rel="noreferrer">${emoji ? `${emoji} ` : ''}${label}</a></div>`;
+                            }
+                        }
+                        inner.push(`<div class="cv2-section"><div style="flex:1;min-width:0;">${content || '<span style=\"color:rgba(156,163,175,.8)\">Sekcja bez tekstu</span>'}</div>${accessory}</div>`);
+                    } else if (b.type === 'row') {
+                        const btns = (b.buttons || []).filter(Boolean).slice(0, 5).map((btn) => {
+                            const label = escapeHtml(btn.label || '');
+                            const url = escapeHtml(btn.url || '');
+                            const emoji = escapeHtml(btn.emoji || '').trim();
+                            if (!label || !url) return '';
+                            return `<a class="discord-button link" href="${url}" target="_blank" rel="noreferrer">${emoji ? `${emoji} ` : ''}${label}</a>`;
+                        }).filter(Boolean);
+                        if (btns.length) inner.push(`<div class="cv2-row">${btns.join('')}</div>`);
+                    } else if (b.type === 'gallery') {
+                        const items = (b.items || []).filter(Boolean).slice(0, 10).map((it) => escapeHtml(it.url || '')).filter(Boolean);
+                        if (items.length) {
+                            const imgs = items.map((u) => `<img src="${u}" alt="" onerror="this.style.display='none'">`).join('');
+                            inner.push(`<div class="cv2-gallery" style="grid-template-columns: repeat(${items.length === 1 ? 1 : 2}, minmax(0, 1fr));">${imgs}</div>`);
+                        }
+                    }
+                }
+
+                if (!inner.length) {
+                    return '<div style="color: rgba(156,163,175,.85); font-style: italic;">Dodaj bloki, aby zobaczyć podgląd.</div>';
+                }
+
+                return `
+                    <div class="discord-embed" style="background: rgba(17,17,34,0.65); border-left: 4px solid ${color}; padding: 12px 14px; border-radius: 12px;">
+                        ${inner.join('')}
+                    </div>
+                `;
+            }
+
+            function updatePreview() {
+                const payload = buildPayload();
+                els.previewTime.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+                els.previewChannelName.textContent = els.channel?.selectedOptions?.[0]?.textContent?.replace(/^#/, '') || 'kanał';
+                const content = String(payload.content || '').trim();
+                const contentHtml = content ? `<div style="margin-bottom: 10px;">${escapeHtml(content).replace(/\\n/g, '<br>')}</div>` : '';
+                els.previewBody.innerHTML = contentHtml + blocksToPreviewHtml(payload);
+            }
+
+            async function sendMessage() {
+                if (!els.channel.value) return toast('Wybierz kanał.', 'error');
+                const payload = buildPayload();
+                const hasContent = String(payload.content || '').trim().length > 0;
+                if (!payload.blocks.length && !hasContent) return toast('Dodaj treść lub chociaż jeden blok.', 'error');
+
+                try {
+                    const res = await fetch(`/dashboard/${guildId}/compv2-builder/send`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.success) toast('Wiadomość wysłana!', 'success');
+                    else toast(data.error || 'Nie udało się wysłać wiadomości.', 'error');
+                } catch (e) {
+                    toast('Błąd połączenia.', 'error');
+                }
+            }
+
+            async function copyJSON() {
+                const payload = buildPayload();
+                const json = JSON.stringify(payload, null, 2);
+                try {
+                    await navigator.clipboard.writeText(json);
+                    toast('Skopiowano JSON do schowka.', 'success');
+                } catch {
+                    toast('Nie udało się skopiować JSON (brak uprawnień przeglądarki).', 'error');
+                }
+            }
+
+            function resetAll() {
+                if (confirm('Zresetować kreator?')) {
+                    state.blocks = [];
+                    renderBlocks();
+                    updatePreview();
+                }
+            }
+
+            fetch(`/dashboard/${guildId}/compv2-builder/channels`)
+                .then((r) => r.json())
+                .then((data) => {
+                    els.channel.innerHTML = data.length
+                        ? data.map((c) => `<option value="${c.id}">#${escapeHtml(c.name)}</option>`).join('')
+                        : `<option value="">Brak kanałów tekstowych</option>`;
+                    updatePreview();
+                })
+                .catch(() => {
+                    els.channel.innerHTML = `<option value="">Nie udało się pobrać kanałów</option>`;
+                    updatePreview();
+                });
+
+            renderBlocks();
+            updatePreview();
+
+            els.messageContent?.addEventListener('input', updatePreview);
+        </script>
+    </body>
+</html>

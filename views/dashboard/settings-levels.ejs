@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= guild.name %> – Leveling | Dashboard</title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <style>
+            :root {
+                --bg: #0a0a0f;
+                --card: #14141f;
+                --card2: #1a1a2e;
+                --border: #2a2a3a;
+                --text: #f3f4f6;
+                --muted: #9ca3af;
+                --accent: #8b5cf6;
+                --accent2: #5865f2;
+                --ok: #10b981;
+                --bad: #ef4444;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body.dashboard {
+                margin: 0;
+                min-height: 100vh;
+                color: var(--text);
+                font-family: 'Space Grotesk', system-ui, sans-serif;
+            }
+
+            .page-wrap {
+                max-width: 1280px;
+                margin: 0 auto;
+                padding: 1.5rem 1rem 3rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .page-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+            }
+
+            .back-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.55rem;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: linear-gradient(180deg, rgba(20, 20, 31, 0.92), rgba(15, 15, 25, 0.92));
+                color: var(--text);
+                border-radius: 999px;
+                padding: 0.55rem 0.9rem;
+                text-decoration: none;
+                font-weight: 700;
+                font-size: 0.9rem;
+                transition: transform 0.15s ease, border-color 0.15s ease;
+                white-space: nowrap;
+            }
+
+            .back-btn:hover {
+                transform: translateY(-1px);
+                border-color: rgba(139, 92, 246, 0.35);
+            }
+
+            .title h1 {
+                margin: 0;
+                font-size: 1.55rem;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            }
+
+            .title h1 i {
+                color: var(--accent);
+            }
+
+            .title p {
+                margin: 0.3rem 0 0;
+                color: var(--muted);
+                font-size: 0.92rem;
+            }
+
+            .status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.4rem 0.65rem;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                background: rgba(20, 20, 31, 0.72);
+                color: var(--muted);
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                font-size: 0.72rem;
+                white-space: nowrap;
+            }
+
+            .status-dot {
+                width: 0.55rem;
+                height: 0.55rem;
+                border-radius: 999px;
+                background: rgba(156, 163, 175, 0.6);
+                box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+                transition: background 0.15s ease, box-shadow 0.15s ease;
+            }
+
+            .status-pill.is-on {
+                color: rgba(16, 185, 129, 0.95);
+                border-color: rgba(16, 185, 129, 0.22);
+                background: rgba(16, 185, 129, 0.08);
+            }
+
+            .status-pill.is-on .status-dot {
+                background: rgba(16, 185, 129, 0.95);
+                box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
+            }
+
+            .surface {
+                background: linear-gradient(145deg, rgba(20, 20, 31, 0.96), rgba(15, 15, 25, 0.92));
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 1.25rem;
+                box-shadow: 0 18px 52px rgba(0, 0, 0, 0.24);
+                overflow: hidden;
+                position: relative;
+            }
+
+            .surface::before {
+                content: "";
+                position: absolute;
+                inset: -40% -30% auto auto;
+                width: 360px;
+                height: 360px;
+                background: radial-gradient(circle, rgba(108, 83, 255, 0.22), transparent 66%);
+                pointer-events: none;
+                z-index: 0;
+            }
+
+            .surface-head {
+                padding: 1.1rem 1.1rem 0.9rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                flex-wrap: wrap;
+                position: relative;
+                z-index: 1;
+            }
+
+            .surface-head h2 {
+                margin: 0;
+                font-size: 1.05rem;
+                font-weight: 900;
+                letter-spacing: -0.01em;
+            }
+
+            .surface-body {
+                padding: 1.1rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .row {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            @media (min-width: 1100px) {
+                .row {
+                    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+                    align-items: start;
+                }
+            }
+
+            .field-label {
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 900;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: rgba(156, 163, 175, 0.92);
+                margin: 0 0 0.5rem;
+            }
+
+            .help {
+                color: rgba(156, 163, 175, 0.9);
+                font-size: 0.78rem;
+                margin: 0.45rem 0 0;
+                line-height: 1.45;
+            }
+
+            .control {
+                width: 100%;
+                appearance: none;
+                border-radius: 0.95rem;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(11, 11, 20, 0.72);
+                color: var(--text);
+                padding: 0.8rem 0.95rem;
+                outline: none;
+                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                font-weight: 600;
+            }
+
+            .control:focus {
+                border-color: rgba(139, 92, 246, 0.5);
+                box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+            }
+
+            .mono {
+                font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+                    'Courier New', monospace;
+            }
+
+            .toggle {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 0.95rem 1rem;
+                border-radius: 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: rgba(255, 255, 255, 0.03);
+            }
+
+            .toggle-left {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem;
+                min-width: 0;
+            }
+
+            .toggle-icon {
+                width: 2.65rem;
+                height: 2.65rem;
+                border-radius: 1rem;
+                background: rgba(108, 83, 255, 0.16);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                display: grid;
+                place-items: center;
+                color: rgba(108, 83, 255, 0.95);
+                flex: 0 0 auto;
+            }
+
+            .toggle-icon svg {
+                width: 1.25rem;
+                height: 1.25rem;
+            }
+
+            .toggle h3 {
+                margin: 0;
+                font-size: 0.98rem;
+                font-weight: 900;
+            }
+
+            .toggle p {
+                margin: 0.22rem 0 0;
+                color: rgba(156, 163, 175, 0.92);
+                font-size: 0.78rem;
+                line-height: 1.4;
+            }
+
+            .switch {
+                position: relative;
+                width: 46px;
+                height: 26px;
+                flex: 0 0 auto;
+            }
+
+            .switch input {
+                position: absolute;
+                inset: 0;
+                opacity: 0;
+                cursor: pointer;
+            }
+
+            .track {
+                position: absolute;
+                inset: 0;
+                border-radius: 999px;
+                background: rgba(43, 43, 64, 0.95);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+            }
+
+            .thumb {
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                width: 20px;
+                height: 20px;
+                border-radius: 999px;
+                background: #fff;
+                transform: translateX(0);
+                transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            .switch input:checked ~ .track {
+                background: rgba(139, 92, 246, 0.9);
+                border-color: rgba(139, 92, 246, 0.5);
+                box-shadow: 0 0 16px rgba(139, 92, 246, 0.18);
+            }
+
+            .switch input:checked ~ .thumb {
+                transform: translateX(20px);
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.55rem;
+                border-radius: 0.95rem;
+                padding: 0.78rem 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.03);
+                color: var(--text);
+                font-weight: 900;
+                cursor: pointer;
+                transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+                white-space: nowrap;
+            }
+
+            .btn:hover {
+                transform: translateY(-1px);
+                border-color: rgba(139, 92, 246, 0.35);
+                background: rgba(139, 92, 246, 0.08);
+            }
+
+            .btn.primary {
+                background: linear-gradient(135deg, #5865f2, #4752c4);
+                border-color: rgba(88, 101, 242, 0.42);
+            }
+
+            .btn.primary:hover {
+                border-color: rgba(88, 101, 242, 0.62);
+                background: linear-gradient(135deg, #5f6cf6, #4a55cc);
+            }
+
+            .watermark {
+                position: absolute;
+                right: 1rem;
+                top: 1rem;
+                width: 140px;
+                height: 140px;
+                opacity: 0.08;
+                pointer-events: none;
+                z-index: 0;
+                filter: blur(0.2px);
+            }
+
+            .watermark svg {
+                width: 100%;
+                height: 100%;
+                stroke: rgba(255, 255, 255, 0.9);
+            }
+
+            .btn.danger:hover {
+                border-color: rgba(239, 68, 68, 0.45);
+                background: rgba(239, 68, 68, 0.08);
+            }
+
+            .btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            .btn-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.75rem;
+            }
+
+            .preview-box {
+                border-radius: 1.05rem;
+                border: 1px dashed rgba(255, 255, 255, 0.14);
+                background: rgba(11, 11, 20, 0.45);
+                padding: 0.85rem;
+                overflow: hidden;
+            }
+
+            .preview-img {
+                width: 100%;
+                height: 190px;
+                border-radius: 0.85rem;
+                object-fit: cover;
+                background: rgba(255, 255, 255, 0.04);
+                display: block;
+            }
+
+            .toast {
+                position: fixed;
+                top: 1rem;
+                right: 1rem;
+                z-index: 1000;
+                transform: translateX(420px);
+                transition: transform 0.25s ease;
+                border-radius: 0.95rem;
+                padding: 0.8rem 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(20, 20, 31, 0.92);
+                box-shadow: 0 16px 48px rgba(0, 0, 0, 0.28);
+                max-width: min(520px, calc(100vw - 2rem));
+            }
+
+            .toast.show {
+                transform: translateX(0);
+            }
+
+            .toast.ok {
+                border-color: rgba(16, 185, 129, 0.35);
+                background: rgba(16, 185, 129, 0.1);
+            }
+
+            .toast.bad {
+                border-color: rgba(239, 68, 68, 0.35);
+                background: rgba(239, 68, 68, 0.1);
+            }
+
+            .reward-row {
+                display: grid;
+                grid-template-columns: 92px 1fr 44px;
+                gap: 0.75rem;
+                align-items: center;
+            }
+
+            .reward-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.9rem;
+                padding: 0.8rem 0.95rem;
+                border-radius: 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: rgba(255, 255, 255, 0.03);
+            }
+
+            .reward-item strong {
+                font-weight: 900;
+            }
+
+            .reward-item .meta {
+                color: rgba(156, 163, 175, 0.92);
+                font-size: 0.78rem;
+                margin-top: 0.15rem;
+            }
+
+            .icon-btn {
+                width: 40px;
+                height: 40px;
+                border-radius: 0.95rem;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.03);
+                color: var(--text);
+                cursor: pointer;
+                transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            }
+
+            .icon-btn:hover {
+                transform: translateY(-1px);
+                border-color: rgba(239, 68, 68, 0.45);
+                background: rgba(239, 68, 68, 0.08);
+            }
+
+            .empty {
+                text-align: center;
+                padding: 2.2rem 1rem;
+                color: rgba(156, 163, 175, 0.9);
+                border-radius: 1rem;
+                border: 1px dashed rgba(255, 255, 255, 0.14);
+                background: rgba(11, 11, 20, 0.35);
+            }
+        </style>
+    </head>
+
+    <body class="dashboard">
+
+        <%- include('./partials/guild-nav', { guildId, guild, user, currentPage: 'settings', isAdmin }) %>
+
+        <main class="page-wrap">
+            <div class="page-head">
+
+                <div class="title" style="flex: 1; min-width: 240px;">
+                    <h1>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="color: var(--accent); flex: 0 0 auto;">
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        System leveli
+                    </h1>
+                    <p>Konfigurujesz kanał, treść, tło, grafikę i rangi za poziomy. XP i cooldown są domyślne.</p>
+                </div>
+
+                <div id="statusPill" class="status-pill">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Wyłączony</span>
+                </div>
+            </div>
+
+            <div class="row">
+                <section class="surface">
+                    <header class="surface-head">
+                        <h2>Konfiguracja</h2>
+                        <button id="saveBtnTop" class="btn primary" type="button">
+                            <i class="fas fa-save"></i>
+                            Zapisz
+                        </button>
+                    </header>
+                    <div class="surface-body space-y-4">
+                        <div class="watermark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </div>
+
+                        <div class="toggle">
+                            <div class="toggle-left">
+                                <div class="toggle-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M12 2v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M12 20v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M4.93 4.93l1.41 1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M17.66 17.66l1.41 1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M2 12h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M20 12h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M4.93 19.07l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                    </svg>
+                                </div>
+                                <div style="min-width: 0;">
+                                    <h3>Włącz system leveli</h3>
+                                    <p>Gdy wyłączone, bot nie nalicza XP i nie nadaje rang.</p>
+                                </div>
+                            </div>
+                            <label class="switch" aria-label="Włącz system leveli">
+                                <input id="levels_enabled" type="checkbox" />
+                                <span class="track"></span>
+                                <span class="thumb"></span>
+                            </label>
+                        </div>
+
+                        <div class="toggle">
+                            <div class="toggle-left">
+                                <div class="toggle-icon" aria-hidden="true" style="background: rgba(34, 211, 238, 0.12); color: rgba(34, 211, 238, 0.95);">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <path d="M14.5 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L14.5 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M14 3v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                        <path d="M8 13h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                        <path d="M8 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                    </svg>
+                                </div>
+                                <div style="min-width: 0;">
+                                    <h3>Dołącz grafikę do wiadomości</h3>
+                                    <p>Możesz wyłączyć sam obrazek, a zostawić tekst wiadomości.</p>
+                                </div>
+                            </div>
+                            <label class="switch" aria-label="Dołącz grafikę do wiadomości">
+                                <input id="levels_send_level_image" type="checkbox" checked />
+                                <span class="track"></span>
+                                <span class="thumb"></span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="field-label" for="levels_channel">Kanał wiadomości level-up</label>
+                            <select id="levels_channel" class="control">
+                                <option value="">-- Wyłącz wiadomości o levelu --</option>
+                                <% (textChannels || []).forEach((channel) => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                            <p class="help">Jeśli wybierzesz kanał, bot będzie tam wysyłał wiadomość o nowym poziomie.</p>
+                        </div>
+
+                        <div>
+                            <label class="field-label" for="levels_template">Treść wiadomości</label>
+                            <textarea
+                                id="levels_template"
+                                class="control"
+                                rows="4"
+                                maxlength="1500"
+                                placeholder="🎉 {user} awansował na poziom **{level}**!"
+                                style="resize: vertical;"
+                            ></textarea>
+                            <p class="help">
+                                Zmienne:
+                                <span class="mono">{user}</span>, <span class="mono">{user_tag}</span>, <span class="mono">{user_name}</span>,
+                                <span class="mono">{level}</span>, <span class="mono">{old_level}</span>, <span class="mono">{xp_gained}</span>,
+                                <span class="mono">{server}</span>
+                            </p>
+                        </div>
+
+                        <div id="imageBlock" class="space-y-3">
+                            <div>
+                                <label class="field-label">Tło grafiki</label>
+                                <div class="btn-row">
+                                    <input
+                                        type="file"
+                                        id="bgFile"
+                                        accept="image/png,image/jpeg,image/gif"
+                                        style="display: none;"
+                                    />
+                                    <button id="bgUploadBtn" class="btn" type="button">
+                                        <i class="fas fa-upload"></i>
+                                        Prześlij tło
+                                    </button>
+                                    <button id="bgClearBtn" class="btn danger" type="button">
+                                        <i class="fas fa-eraser"></i>
+                                        Wyczyść
+                                    </button>
+                                </div>
+                                <p id="bgHint" class="help">Nie wybrano pliku.</p>
+                            </div>
+
+                            <div class="preview-box">
+                                <img id="bgPreview" class="preview-img" alt="Podgląd tła" />
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <section class="surface">
+                    <header class="surface-head">
+                        <h2>Rangi za poziomy</h2>
+                    </header>
+                    <div class="surface-body space-y-4">
+                        <div class="watermark" aria-hidden="true" style="right: 0.4rem; top: 0.9rem; opacity: 0.075;">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M7.21 15.89A4 4 0 0 1 6 13V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a4 4 0 0 1-1.21 2.89L12 21l-4.79-5.11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M9 9h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                <path d="M9 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                            </svg>
+                        </div>
+                        <div class="reward-row">
+                            <input
+                                id="rewardLevel"
+                                type="number"
+                                min="1"
+                                max="500"
+                                placeholder="Lvl"
+                                class="control mono"
+                                style="text-align: center;"
+                            />
+                            <select id="rewardRole" class="control">
+                                <option value="">-- Wybierz rolę --</option>
+                                <% (roles || []).forEach((role) => { %>
+                                    <% if (role.id !== guild.id) { %>
+                                        <option value="<%= role.id %>">@<%= role.name %></option>
+                                    <% } %>
+                                <% }) %>
+                            </select>
+                            <button id="addRewardBtn" class="btn primary" type="button" style="padding: 0.78rem 0; justify-content: center;">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+
+                        <div id="rewardList" class="space-y-3"></div>
+
+                        <div id="rewardEmpty" class="empty" style="display: none;">
+                            Brak nagród. Dodaj poziom i wybierz rolę powyżej.
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <script>
+            const guildId = '<%= guildId %>';
+
+            const state = {
+                enabled: false,
+                send_level_image: true,
+                announce_channel_id: '',
+                message_template: '',
+                image_background_url: '',
+                roleRewards: [],
+            };
+
+            const elEnabled = document.getElementById('levels_enabled');
+            const elSendImg = document.getElementById('levels_send_level_image');
+            const elChannel = document.getElementById('levels_channel');
+            const elTemplate = document.getElementById('levels_template');
+            const elStatus = document.getElementById('statusPill');
+            const elStatusText = document.getElementById('statusText');
+            const elImageBlock = document.getElementById('imageBlock');
+            const elBgFile = document.getElementById('bgFile');
+            const elBgUploadBtn = document.getElementById('bgUploadBtn');
+            const elBgClearBtn = document.getElementById('bgClearBtn');
+            const elBgHint = document.getElementById('bgHint');
+            const elBgPreview = document.getElementById('bgPreview');
+            const elSaveTop = document.getElementById('saveBtnTop');
+
+            const elRewardLevel = document.getElementById('rewardLevel');
+            const elRewardRole = document.getElementById('rewardRole');
+            const elAddRewardBtn = document.getElementById('addRewardBtn');
+            const elRewardList = document.getElementById('rewardList');
+            const elRewardEmpty = document.getElementById('rewardEmpty');
+
+            function showToast(message, type = 'ok') {
+                const mapped = type === 'bad' ? 'error' : 'success';
+                if (typeof window.showToast === 'function') return window.showToast(message, mapped);
+                alert(message);
+            }
+
+            function syncStatus() {
+                const on = !!state.enabled;
+                elStatus.classList.toggle('is-on', on);
+                elStatusText.textContent = on ? 'Włączony' : 'Wyłączony';
+            }
+
+            function syncImageBlock() {
+                const show = !!state.send_level_image;
+                elImageBlock.style.display = show ? '' : 'none';
+            }
+
+            function setBgPreview() {
+                if (state.image_background_url) {
+                    elBgPreview.src = state.image_background_url;
+                } else {
+                    elBgPreview.src =
+                        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/axu6iMAAAAASUVORK5CYII=';
+                }
+            }
+
+            function normalizeRewards(list) {
+                const clean = [];
+                const seenLevels = new Set();
+                const seenRoles = new Set();
+                (Array.isArray(list) ? list : []).forEach((item) => {
+                    const level = Number.parseInt(item?.level, 10);
+                    const roleId = String(item?.roleId || '').trim();
+                    if (!Number.isFinite(level) || level < 1 || level > 500) return;
+                    if (!/^[0-9]{17,20}$/.test(roleId)) return;
+                    if (seenLevels.has(level)) return;
+                    if (seenRoles.has(roleId)) return;
+                    seenLevels.add(level);
+                    seenRoles.add(roleId);
+                    clean.push({ level, roleId });
+                });
+                clean.sort((a, b) => a.level - b.level);
+                return clean;
+            }
+
+            function renderRewards() {
+                const list = state.roleRewards;
+                elRewardList.innerHTML = '';
+                elRewardEmpty.style.display = list.length ? 'none' : '';
+
+                list.forEach((item) => {
+                    const roleOpt = elRewardRole.querySelector(`option[value="${item.roleId}"]`);
+                    const roleName = roleOpt ? roleOpt.textContent : `@${item.roleId}`;
+
+                    const row = document.createElement('div');
+                    row.className = 'reward-item';
+
+                    const left = document.createElement('div');
+                    left.innerHTML = `<strong>Poziom ${item.level}</strong><div class="meta">${roleName}</div>`;
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'icon-btn';
+                    remove.innerHTML = '<i class="fas fa-trash"></i>';
+                    remove.addEventListener('click', () => {
+                        state.roleRewards = state.roleRewards.filter((r) => !(r.level === item.level && r.roleId === item.roleId));
+                        renderRewards();
+                    });
+
+                    row.appendChild(left);
+                    row.appendChild(remove);
+                    elRewardList.appendChild(row);
+                });
+            }
+
+            function applyData(data) {
+                state.enabled = !!data.enabled;
+                state.send_level_image = data.send_level_image !== false;
+                state.announce_channel_id = data.announce_channel_id || '';
+                state.message_template = data.message_template || '';
+                state.image_background_url = data.image_background_url || '';
+
+                let rewards = [];
+                try {
+                    rewards = data.roleRewardsJson ? JSON.parse(data.roleRewardsJson) : [];
+                } catch {}
+                state.roleRewards = normalizeRewards(rewards);
+
+                elEnabled.checked = state.enabled;
+                elSendImg.checked = state.send_level_image;
+                elChannel.value = state.announce_channel_id;
+                elTemplate.value = state.message_template;
+                elBgHint.textContent = state.image_background_url ? 'Tło ustawione.' : 'Nie wybrano pliku.';
+                syncStatus();
+                syncImageBlock();
+                setBgPreview();
+                renderRewards();
+            }
+
+            async function load() {
+                try {
+                    const res = await fetch(`/api/dashboard/${guildId}/settings/levels`, { method: 'GET' });
+                    const json = await res.json();
+                    if (!json?.success) throw new Error(json?.error || 'Nie udało się pobrać ustawień.');
+                    applyData(json.data || {});
+                } catch (err) {
+                    showToast(err.message || 'Błąd ładowania ustawień.', 'bad');
+                }
+            }
+
+            async function save() {
+                const payload = {
+                    enabled: !!elEnabled.checked,
+                    send_level_image: !!elSendImg.checked,
+                    announce_channel_id: elChannel.value || null,
+                    message_template: String(elTemplate.value || ''),
+                    image_background_url: state.image_background_url || null,
+                    roleRewardsJson: JSON.stringify(normalizeRewards(state.roleRewards)),
+                };
+
+                elSaveTop.disabled = true;
+                try {
+                    const res = await fetch(`/api/dashboard/${guildId}/settings/levels`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const json = await res.json();
+                    if (!json?.success) throw new Error(json?.error || 'Nie udało się zapisać.');
+                    state.enabled = payload.enabled;
+                    syncStatus();
+                    showToast('Zapisano ustawienia leveli.', 'ok');
+                } catch (err) {
+                    showToast(err.message || 'Błąd zapisu.', 'bad');
+                } finally {
+                    elSaveTop.disabled = false;
+                }
+            }
+
+            elEnabled.addEventListener('change', () => {
+                state.enabled = !!elEnabled.checked;
+                syncStatus();
+            });
+
+            elSendImg.addEventListener('change', () => {
+                state.send_level_image = !!elSendImg.checked;
+                syncImageBlock();
+            });
+
+            elSaveTop.addEventListener('click', save);
+
+            elBgUploadBtn.addEventListener('click', () => elBgFile.click());
+            elBgClearBtn.addEventListener('click', () => {
+                state.image_background_url = '';
+                elBgFile.value = '';
+                elBgHint.textContent = 'Nie wybrano pliku.';
+                setBgPreview();
+            });
+
+            elBgFile.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Plik jest zbyt duży (maks. 5MB).', 'bad');
+                    elBgFile.value = '';
+                    return;
+                }
+                elBgHint.textContent = `Wybrano: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    state.image_background_url = String(event.target.result || '');
+                    setBgPreview();
+                };
+                reader.onerror = () => {
+                    showToast('Błąd wczytywania pliku.', 'bad');
+                    elBgFile.value = '';
+                };
+                reader.readAsDataURL(file);
+            });
+
+            elAddRewardBtn.addEventListener('click', () => {
+                const level = Number.parseInt(elRewardLevel.value, 10);
+                const roleId = String(elRewardRole.value || '').trim();
+                if (!Number.isFinite(level) || level < 1 || level > 500) {
+                    showToast('Podaj poprawny poziom (1-500).', 'bad');
+                    return;
+                }
+                if (!roleId) {
+                    showToast('Wybierz rolę.', 'bad');
+                    return;
+                }
+                const next = normalizeRewards([...state.roleRewards, { level, roleId }]);
+                if (next.length === state.roleRewards.length) {
+                    showToast('Ten poziom lub rola już istnieje na liście.', 'bad');
+                    return;
+                }
+                state.roleRewards = next;
+                elRewardLevel.value = '';
+                elRewardRole.value = '';
+                renderRewards();
+            });
+
+            load();
+        </script>
+    </body>
+</html>

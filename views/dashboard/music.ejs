@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= guild.name %> – Muzyka | Dashboard</title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <style>
+            :root {
+                --panel-bg: #1a1a2e;
+                --panel-bg-soft: #1f1f36;
+                --panel-border: rgba(255, 255, 255, 0.07);
+                --panel-border-strong: rgba(108, 83, 255, 0.35);
+                --text-main: #f8f8fc;
+                --text-muted: #9a9cb1;
+                --accent: #6c53ff;
+                --accent-dark: #4b3aff;
+            }
+
+            body {
+                background: transparent;
+                color: var(--text-main);
+                min-height: 100vh;
+                margin: 0;
+                font-family: 'Plus Jakarta Sans', sans-serif;
+            }
+
+            .music-page {
+                max-width: 1480px;
+                margin: 0 auto;
+                padding: 1.9rem 1.25rem 3rem;
+            }
+
+            .music-header {
+                margin-bottom: 1.8rem;
+            }
+
+            .music-header h1 {
+                margin: 0;
+                font-size: 2.05rem;
+                line-height: 1.05;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+            }
+
+            .music-header p {
+                margin: 0.45rem 0 0;
+                color: var(--text-muted);
+                font-size: 0.98rem;
+            }
+
+            .music-alert {
+                display: none;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1rem;
+                padding: 1rem 1.15rem;
+                border-radius: 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: rgba(255, 255, 255, 0.04);
+            }
+
+            .music-alert.is-visible {
+                display: flex;
+            }
+
+            .music-alert.is-success {
+                border-color: rgba(34, 197, 94, 0.28);
+                background: rgba(34, 197, 94, 0.12);
+                color: #d8ffe7;
+            }
+
+            .music-alert.is-error {
+                border-color: rgba(255, 90, 118, 0.28);
+                background: rgba(255, 90, 118, 0.12);
+                color: #ffe2e7;
+            }
+
+            .music-layout {
+                display: grid;
+                grid-template-columns: minmax(360px, 500px) minmax(0, 1fr);
+                gap: 2rem;
+                align-items: start;
+            }
+
+            @media (max-width: 1260px) {
+                .music-layout {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .music-left-stack {
+                display: grid;
+                gap: 1.35rem;
+            }
+
+            .music-card {
+                position: relative;
+                overflow: hidden;
+                border-radius: 2rem;
+                border: 1px solid var(--panel-border);
+                background: linear-gradient(180deg, rgba(26, 26, 46, 0.98), rgba(14, 14, 24, 0.98));
+            }
+
+            .music-player-card {
+                padding: 2rem 1.9rem 1.85rem;
+            }
+
+            .music-player-glow {
+                position: absolute;
+                inset: 0;
+                background-position: center;
+                background-size: cover;
+                opacity: 0.04;
+                transform: scale(1.02);
+            }
+
+            .music-player-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(180deg, rgba(26, 26, 46, 0.18), rgba(11, 11, 20, 0.84) 40%, rgba(11, 11, 20, 0.98));
+            }
+
+            .music-player-content {
+                position: relative;
+                z-index: 1;
+            }
+
+            .music-cover {
+                width: min(100%, 232px);
+                aspect-ratio: 1 / 1;
+                margin: 0 auto 2rem;
+                border-radius: 1.5rem;
+                object-fit: cover;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.04);
+            }
+
+            .music-track-title {
+                margin: 0;
+                text-align: center;
+                font-size: 1.85rem;
+                font-weight: 800;
+                line-height: 1.2;
+                letter-spacing: -0.03em;
+                max-width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .music-track-author {
+                margin-top: 0.45rem;
+                text-align: center;
+                color: var(--text-muted);
+                font-size: 0.88rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.45rem;
+            }
+
+            .music-track-author::before {
+                content: '';
+                width: 0.35rem;
+                height: 0.35rem;
+                border-radius: 50%;
+                background: var(--accent);
+            }
+
+            .music-requester {
+                margin-top: 0.75rem;
+                text-align: center;
+                color: #c9cbe0;
+                font-size: 0.8rem;
+            }
+
+            .music-requester strong {
+                color: #f2f2fc;
+                font-weight: 700;
+            }
+
+            .music-progress {
+                margin-top: 1.95rem;
+            }
+
+            .music-progress-bar {
+                width: 100%;
+                height: 0.28rem;
+                position: relative;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.11);
+                overflow: visible;
+            }
+
+            .music-progress-fill {
+                position: relative;
+                height: 100%;
+                width: 0%;
+                border-radius: inherit;
+                background: linear-gradient(90deg, #8f7bff, var(--accent));
+            }
+
+            .music-progress-fill::after {
+                content: '';
+                position: absolute;
+                right: -0.35rem;
+                top: 50%;
+                width: 0.82rem;
+                height: 0.82rem;
+                border-radius: 50%;
+                background: #fff;
+                transform: translateY(-50%);
+            }
+
+            .music-progress-times {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 0.85rem;
+                color: #a9acbf;
+                font-size: 0.76rem;
+                font-family: 'JetBrains Mono', monospace;
+            }
+
+            .music-controls {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 1.45rem;
+                margin-top: 2.15rem;
+            }
+
+            .music-control-btn {
+                width: 2.95rem;
+                height: 2.95rem;
+                border-radius: 999px;
+                border: 1px solid transparent;
+                background: transparent;
+                color: #8e92a8;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1rem;
+                transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .music-control-btn:hover {
+                transform: translateY(-1px);
+                color: #fff;
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .music-control-btn.is-primary {
+                width: 4.15rem;
+                height: 4.15rem;
+                border-radius: 50%;
+                background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+                color: #fff;
+                font-size: 1.2rem;
+                border-color: rgba(148, 129, 255, 0.35);
+            }
+
+            .music-control-btn.is-active {
+                background: rgba(108, 83, 255, 0.12);
+                color: #fff;
+            }
+
+            .music-control-btn.is-loop-active {
+                color: #8f7fff;
+                background: rgba(108, 83, 255, 0.1);
+            }
+
+            .music-loop-indicator {
+                position: absolute;
+                top: 0.45rem;
+                right: 0.45rem;
+                width: 0.35rem;
+                height: 0.35rem;
+                border-radius: 50%;
+                background: var(--accent);
+                display: none;
+            }
+
+            .music-control-btn.is-loop-active .music-loop-indicator {
+                display: block;
+            }
+
+            .music-control-btn:disabled {
+                opacity: 0.55;
+                cursor: not-allowed;
+            }
+
+            .music-subcard {
+                margin-top: 1rem;
+                padding: 1rem 1.15rem;
+                border-radius: 1.2rem;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                background: rgba(255, 255, 255, 0.03);
+            }
+
+            .music-subcard-title {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 800;
+            }
+
+            .music-subcard-desc {
+                margin-top: 0.25rem;
+                color: var(--text-muted);
+                font-size: 0.83rem;
+            }
+
+            .music-volume-row,
+            .music-toggle-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+
+            .music-volume-stack {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                margin-top: 0.9rem;
+            }
+
+            .music-range {
+                width: 100%;
+                accent-color: #8f7bff;
+            }
+
+            .music-range::-webkit-slider-runnable-track {
+                height: 0.28rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.14);
+            }
+
+            .music-range::-webkit-slider-thumb {
+                -webkit-appearance: none;
+                appearance: none;
+                width: 0.95rem;
+                height: 0.95rem;
+                border-radius: 50%;
+                background: #ffffff;
+                margin-top: -0.34rem;
+            }
+
+            .music-range::-moz-range-track {
+                height: 0.28rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.14);
+            }
+
+            .music-range::-moz-range-thumb {
+                width: 0.95rem;
+                height: 0.95rem;
+                border: none;
+                border-radius: 50%;
+                background: #ffffff;
+            }
+
+            .music-volume-value {
+                min-width: 3rem;
+                text-align: right;
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: #f0f1fb;
+                font-family: 'JetBrains Mono', monospace;
+            }
+
+            .music-toggle {
+                position: relative;
+                width: 2.75rem;
+                height: 1.55rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                transition: background 0.2s ease, border-color 0.2s ease;
+            }
+
+            .music-toggle::before {
+                content: '';
+                position: absolute;
+                top: 0.11rem;
+                left: 0.11rem;
+                width: 1.1rem;
+                height: 1.1rem;
+                border-radius: 50%;
+                background: white;
+                transition: transform 0.22s ease;
+            }
+
+            .music-toggle.is-on {
+                background: rgba(108, 83, 255, 0.26);
+                border-color: rgba(148, 129, 255, 0.42);
+            }
+
+            .music-toggle.is-on::before {
+                transform: translateX(1.18rem);
+            }
+
+            .music-right-stack {
+                display: grid;
+                gap: 1.35rem;
+            }
+
+            .music-tabs {
+                display: inline-flex;
+                gap: 0.4rem;
+                padding: 0.28rem;
+                width: fit-content;
+                border-radius: 1rem;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .music-tab-btn {
+                min-width: 8rem;
+                padding: 0.76rem 1.05rem;
+                border-radius: 0.85rem;
+                color: #b0b3c8;
+                font-size: 0.88rem;
+                font-weight: 700;
+                transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            }
+
+            .music-tab-btn.is-active {
+                background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+                color: #fff;
+                box-shadow: 0 12px 24px rgba(108, 83, 255, 0.24);
+            }
+
+            .music-panel-card {
+                min-height: 31.5rem;
+            }
+
+            .music-panel-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 1.4rem 1.6rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+                background: rgba(255, 255, 255, 0.02);
+            }
+
+            .music-panel-title {
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 0.7rem;
+                font-size: 1rem;
+                font-weight: 800;
+            }
+
+            .music-panel-title i {
+                color: #8f7fff;
+            }
+
+            .music-panel-pill {
+                padding: 0.45rem 0.85rem;
+                border-radius: 999px;
+                font-size: 0.76rem;
+                font-weight: 700;
+                color: #dfe1f4;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+            }
+
+            .music-panel-body {
+                padding: 0.9rem 0.95rem 1.1rem;
+            }
+
+            .music-queue-item {
+                display: grid;
+                grid-template-columns: auto 40px minmax(0, 1fr) auto;
+                gap: 0.9rem;
+                align-items: center;
+                padding: 0.75rem 0.85rem;
+                border-radius: 1rem;
+                border: 1px solid transparent;
+                background: transparent;
+                transition: background 0.2s ease, border-color 0.2s ease;
+            }
+
+            .music-queue-item + .music-queue-item {
+                margin-top: 0.2rem;
+            }
+
+            .music-queue-item:hover {
+                background: rgba(255, 255, 255, 0.04);
+                border-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .music-queue-index {
+                color: #9a9cb1;
+                font-size: 0.82rem;
+                font-weight: 700;
+                font-family: 'JetBrains Mono', monospace;
+            }
+
+            .music-queue-art {
+                width: 40px;
+                height: 40px;
+                border-radius: 0.7rem;
+                object-fit: cover;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: rgba(255, 255, 255, 0.05);
+            }
+
+            .music-queue-title {
+                color: #fff;
+                font-weight: 700;
+                line-height: 1.2;
+            }
+
+            .music-queue-author {
+                margin-top: 0.28rem;
+                color: var(--text-muted);
+                font-size: 0.81rem;
+            }
+
+            .music-queue-duration {
+                color: #d6d8ec;
+                font-size: 0.82rem;
+                font-weight: 700;
+                font-family: 'JetBrains Mono', monospace;
+            }
+
+            .music-empty {
+                min-height: 20rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.8rem;
+                text-align: center;
+                color: #8f92a8;
+            }
+
+            .music-empty i {
+                font-size: 2rem;
+                color: rgba(255, 255, 255, 0.12);
+            }
+
+            .music-lyrics-grid {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 1rem;
+            }
+
+            @media (max-width: 1100px) {
+                .music-lyrics-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .music-lyrics-col {
+                min-height: 18rem;
+                padding: 1rem 1.05rem;
+                border-radius: 1rem;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                background: rgba(255, 255, 255, 0.03);
+            }
+
+            .music-lyrics-col p {
+                margin: 0;
+                color: #ececfa;
+                line-height: 1.85;
+                white-space: pre-line;
+            }
+
+            .music-filter-card {
+                padding: 1.3rem 1.45rem;
+            }
+
+            .music-filter-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .music-filter-title {
+                margin: 0;
+                display: flex;
+                align-items: center;
+                gap: 0.7rem;
+                font-size: 1rem;
+                font-weight: 800;
+            }
+
+            .music-filter-title i {
+                color: #8f7fff;
+            }
+
+            .music-filter-reset {
+                padding: 0.42rem 0.8rem;
+                border-radius: 0.85rem;
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                background: rgba(255, 255, 255, 0.04);
+                color: #e4e5f2;
+                font-size: 0.76rem;
+                font-weight: 700;
+            }
+
+            .music-filter-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.65rem;
+            }
+
+            .music-filter-btn {
+                padding: 0.68rem 0.9rem;
+                border-radius: 0.95rem;
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                background: rgba(255, 255, 255, 0.03);
+                color: #b8bbcf;
+                font-size: 0.82rem;
+                font-weight: 700;
+                transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            }
+
+            .music-filter-btn:hover {
+                transform: translateY(-1px);
+                background: rgba(255, 255, 255, 0.06);
+                color: #fff;
+            }
+
+            .music-filter-btn.is-active {
+                background: rgba(108, 83, 255, 0.16);
+                border-color: rgba(148, 129, 255, 0.44);
+                color: #fff;
+                box-shadow: 0 12px 24px rgba(108, 83, 255, 0.14);
+            }
+
+            .music-filter-btn[data-filter="off"] {
+                text-transform: none;
+            }
+
+            .music-no-player {
+                display: none;
+                align-items: center;
+                justify-content: center;
+                min-height: 34rem;
+            }
+
+            .music-no-player.is-visible {
+                display: flex;
+            }
+
+            .music-no-player-card {
+                width: min(100%, 44rem);
+                padding: 2.7rem 2rem;
+                text-align: center;
+                border-radius: 2rem;
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                background: linear-gradient(180deg, rgba(20, 21, 38, 0.96), rgba(12, 12, 22, 0.98));
+                box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            }
+
+            .music-no-player-icon {
+                width: 5rem;
+                height: 5rem;
+                margin: 0 auto 1rem;
+                display: grid;
+                place-items: center;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.05);
+                color: #8f93ad;
+                font-size: 1.8rem;
+            }
+
+            .music-link-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.55rem;
+                margin-top: 1.3rem;
+                padding: 0.85rem 1.1rem;
+                border-radius: 1rem;
+                color: #fff;
+                text-decoration: none;
+                font-weight: 700;
+                background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+                box-shadow: 0 16px 34px rgba(108, 83, 255, 0.18);
+            }
+
+            @media (max-width: 640px) {
+                .music-player-card {
+                    padding: 1.6rem 1.2rem 1.4rem;
+                }
+
+                .music-track-title {
+                    font-size: 1.35rem;
+                }
+
+                .music-controls {
+                    gap: 1rem;
+                }
+
+                .music-control-btn {
+                    width: 2.8rem;
+                    height: 2.8rem;
+                }
+
+                .music-control-btn.is-primary {
+                    width: 3.6rem;
+                    height: 3.6rem;
+                }
+
+                .music-panel-head {
+                    padding: 1.1rem 1.15rem;
+                }
+            }
+        </style>
+    </head>
+    <body class="dashboard has-rz-shell">
+        <%- include('./partials/guild-nav', { guildId, guild, user, currentPage: 'music', isAdmin }) %>
+
+        <main class="music-page">
+            <header class="music-header">
+                <h1>Kontrola muzyki</h1>
+                <p>Sterowanie odtwarzaczem i kolejką w czasie rzeczywistym.</p>
+            </header>
+
+            <div id="musicAlert" class="music-alert">
+                <span id="musicAlertText">Status</span>
+                <button type="button" id="musicAlertClose" aria-label="Zamknij">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <section id="musicNoPlayer" class="music-no-player is-visible">
+                <div class="music-no-player-card">
+                    <div class="music-no-player-icon"><i class="fas fa-music"></i></div>
+                    <h2 class="text-3xl font-extrabold tracking-tight">Nic teraz nie gra</h2>
+                    <p class="mx-auto mt-4 max-w-xl text-[0.98rem] leading-7 text-[#9b9eb4]">
+                        Uruchom muzykę komendą Discord i wróć tutaj. Gdy player będzie aktywny, panel pokaże pełne sterowanie, kolejkę i tekst utworu.
+                    </p>
+                    <a href="/dashboard/<%= guildId %>" class="music-link-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        Wróć do przeglądu serwera
+                    </a>
+                </div>
+            </section>
+
+            <section id="musicShell" class="music-layout" style="display:none;">
+                <div class="music-left-stack">
+                    <div class="music-card music-player-card">
+                        <div id="musicBackground" class="music-player-glow"></div>
+                        <div class="music-player-overlay"></div>
+
+                        <div class="music-player-content">
+                            <img id="musicArt" class="music-cover" src="" alt="Okładka utworu" />
+
+                            <h2 id="musicTrackTitle" class="music-track-title">Ładowanie utworu...</h2>
+                            <p id="musicTrackAuthor" class="music-track-author">Autor utworu</p>
+                            <p class="music-requester">Dodał(a): <strong id="musicMetaRequester">-</strong></p>
+
+                            <div class="music-progress">
+                                <div class="music-progress-bar">
+                                    <div id="musicProgressFill" class="music-progress-fill"></div>
+                                </div>
+                                <div class="music-progress-times">
+                                    <span id="musicCurrentTime">00:00</span>
+                                    <span id="musicTotalTime">00:00</span>
+                                </div>
+                            </div>
+
+                            <div class="music-controls">
+                                <button type="button" class="music-control-btn" id="musicShuffleBtn" title="Losowo">
+                                    <i class="fas fa-shuffle"></i>
+                                </button>
+                                <button type="button" class="music-control-btn" id="musicPreviousBtn" title="Poprzedni">
+                                    <i class="fas fa-backward-step"></i>
+                                </button>
+                                <button type="button" class="music-control-btn is-primary" id="musicPauseBtn" title="Pauza / Wznów">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <button type="button" class="music-control-btn" id="musicSkipBtn" title="Pomiń">
+                                    <i class="fas fa-forward"></i>
+                                </button>
+                                <button type="button" class="music-control-btn" id="musicLoopBtn" title="Pętla">
+                                    <i class="fas fa-rotate-right"></i>
+                                    <span class="music-loop-indicator"></span>
+                                </button>
+                            </div>
+
+                            <div class="music-subcard">
+                                <div class="music-volume-row">
+                                    <div>
+                                        <h3 class="music-subcard-title">Głośność</h3>
+                                        <div class="music-subcard-desc">Płynna kontrola poziomu odtwarzania.</div>
+                                    </div>
+                                </div>
+                                <div class="music-volume-stack">
+                                    <i class="fas fa-volume-high text-[#b5b7ca]"></i>
+                                    <input id="musicVolume" class="music-range" type="range" min="0" max="150" step="1" value="100" />
+                                    <span id="musicVolumeValue" class="music-volume-value">100%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="music-card music-filter-card">
+                        <div class="music-toggle-row">
+                            <div>
+                                <h3 class="music-subcard-title">Tryb zostania</h3>
+                                <div class="music-subcard-desc">Bot zostaje na kanale po końcu kolejki.</div>
+                            </div>
+                            <button type="button" id="musicStayToggle" class="music-toggle" aria-label="Przełącz tryb zostania"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="music-right-stack">
+                    <div class="music-tabs">
+                        <button type="button" id="musicTabQueue" class="music-tab-btn is-active">Kolejka</button>
+                        <button type="button" id="musicTabLyrics" class="music-tab-btn">Tekst</button>
+                    </div>
+
+                    <div class="music-card music-panel-card">
+                        <div id="musicQueuePanel">
+                            <div class="music-panel-head">
+                            <h3 class="music-panel-title"><i class="fas fa-list"></i> Następne</h3>
+                                <span id="musicQueueCount" class="music-panel-pill">0 utworów</span>
+                            </div>
+                            <div id="musicQueueList" class="music-panel-body"></div>
+                        </div>
+
+                        <div id="musicLyricsPanel" style="display:none;">
+                            <div class="music-panel-head">
+                            <h3 class="music-panel-title"><i class="fas fa-microphone-lines"></i> Tekst</h3>
+                                <span id="musicLyricsStatus" class="music-panel-pill">Czekam na dane</span>
+                            </div>
+                            <div id="musicLyricsWrap" class="music-panel-body"></div>
+                        </div>
+                    </div>
+
+                    <div class="music-card music-filter-card">
+                        <div class="music-filter-head">
+                            <h3 class="music-filter-title"><i class="fas fa-sliders"></i> Filtry audio</h3>
+                            <button type="button" id="musicResetFilters" class="music-filter-reset">Reset</button>
+                        </div>
+                        <div id="musicFilterGrid" class="music-filter-grid"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            const guildId = <%- JSON.stringify(guildId) %>;
+            const FILTER_CHOICES = {
+                off: 'Wyłączone',
+                nightcore: 'Nightcore',
+                vaporwave: 'Vaporwave',
+                karaoke: 'Karaoke',
+                tremolo: 'Tremolo',
+                vibrato: 'Vibrato',
+                rotation: '8D',
+                bassboost: 'Bassboost',
+                lowpass: 'Low Pass',
+            };
+
+            const state = {
+                active: false,
+                tab: 'queue',
+                trackKey: null,
+                lyricsKey: null,
+                pollTimer: null,
+                volumeTimer: null,
+            };
+
+            const elements = {
+                alert: document.getElementById('musicAlert'),
+                alertText: document.getElementById('musicAlertText'),
+                alertClose: document.getElementById('musicAlertClose'),
+                shell: document.getElementById('musicShell'),
+                noPlayer: document.getElementById('musicNoPlayer'),
+                background: document.getElementById('musicBackground'),
+                art: document.getElementById('musicArt'),
+                trackTitle: document.getElementById('musicTrackTitle'),
+                trackAuthor: document.getElementById('musicTrackAuthor'),
+                requester: document.getElementById('musicMetaRequester'),
+                progressFill: document.getElementById('musicProgressFill'),
+                currentTime: document.getElementById('musicCurrentTime'),
+                totalTime: document.getElementById('musicTotalTime'),
+                queueCount: document.getElementById('musicQueueCount'),
+                queueList: document.getElementById('musicQueueList'),
+                lyricsWrap: document.getElementById('musicLyricsWrap'),
+                lyricsStatus: document.getElementById('musicLyricsStatus'),
+                volume: document.getElementById('musicVolume'),
+                volumeValue: document.getElementById('musicVolumeValue'),
+                stayToggle: document.getElementById('musicStayToggle'),
+                pauseBtn: document.getElementById('musicPauseBtn'),
+                shuffleBtn: document.getElementById('musicShuffleBtn'),
+                previousBtn: document.getElementById('musicPreviousBtn'),
+                skipBtn: document.getElementById('musicSkipBtn'),
+                loopBtn: document.getElementById('musicLoopBtn'),
+                resetFilters: document.getElementById('musicResetFilters'),
+                filterGrid: document.getElementById('musicFilterGrid'),
+                queuePanel: document.getElementById('musicQueuePanel'),
+                lyricsPanel: document.getElementById('musicLyricsPanel'),
+                tabQueue: document.getElementById('musicTabQueue'),
+                tabLyrics: document.getElementById('musicTabLyrics'),
+            };
+
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatDuration(ms) {
+                if (!Number.isFinite(ms) || ms <= 0) return 'LIVE';
+                const totalSeconds = Math.floor(ms / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                if (hours > 0) {
+                    return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+                }
+                return [minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+            }
+
+            function showAlert(message, type = 'success') {
+                elements.alert.className = `music-alert is-visible ${type === 'error' ? 'is-error' : 'is-success'}`;
+                elements.alertText.textContent = message;
+            }
+
+            function hideAlert() {
+                elements.alert.className = 'music-alert';
+            }
+
+            function setActiveTab(tab) {
+                state.tab = tab;
+                const isQueue = tab === 'queue';
+                elements.tabQueue.classList.toggle('is-active', isQueue);
+                elements.tabLyrics.classList.toggle('is-active', !isQueue);
+                elements.queuePanel.style.display = isQueue ? '' : 'none';
+                elements.lyricsPanel.style.display = isQueue ? 'none' : '';
+            }
+
+            function renderFilters(activeFilters = []) {
+                const activeSet = new Set(activeFilters);
+                elements.filterGrid.innerHTML = Object.entries(FILTER_CHOICES)
+                    .map(
+                        ([key, label]) => `
+                            <button type="button" class="music-filter-btn ${activeSet.has(key) ? 'is-active' : ''}" data-filter="${key}">
+                                ${escapeHtml(label)}
+                            </button>
+                        `,
+                    )
+                    .join('');
+            }
+
+            function renderQueue(queue = []) {
+                elements.queueCount.textContent = `${queue.length} ${queue.length === 1 ? 'utwór' : queue.length >= 2 && queue.length <= 4 ? 'utwory' : 'utworów'}`;
+
+                if (!queue.length) {
+                    elements.queueList.innerHTML = `
+                        <div class="music-empty">
+                            <i class="fas fa-box-open"></i>
+                            <div>
+                                <div class="font-bold text-white">Kolejka jest pusta</div>
+                                <div class="mt-2 text-sm text-[#9b9eb4]">Po tym utworze nie ma jeszcze nic zaplanowanego.</div>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                elements.queueList.innerHTML = queue
+                    .map(
+                        (track, index) => `
+                            <div class="music-queue-item">
+                                <div class="music-queue-index">#${index + 1}</div>
+                                <img class="music-queue-art" src="${escapeHtml(track.artwork || '')}" alt="">
+                                <div>
+                                    <div class="music-queue-title">${escapeHtml(track.title || 'Nieznany utwór')}</div>
+                                    <div class="music-queue-author">${escapeHtml(track.author || 'Nieznany autor')}</div>
+                                </div>
+                                <div class="music-queue-duration">${escapeHtml(track.durationLabel || formatDuration(track.duration))}</div>
+                            </div>
+                        `,
+                    )
+                    .join('');
+            }
+
+            function splitLyricsColumns(lines) {
+                const columns = [[], [], []];
+                lines.forEach((line, index) => columns[index % 3].push(line));
+                return columns;
+            }
+
+            async function fetchLyrics(trackKey) {
+                if (!trackKey) return;
+                elements.lyricsStatus.textContent = 'Pobieranie tekstu';
+                elements.lyricsWrap.innerHTML = `
+                    <div class="music-empty">
+                        <i class="fas fa-file-waveform"></i>
+                        <div>
+                            <div class="font-bold text-white">Pobieram tekst utworu</div>
+                            <div class="mt-2 text-sm text-[#9b9eb4]">To może potrwać chwilę.</div>
+                        </div>
+                    </div>
+                `;
+
+                try {
+                    const response = await fetch(`/api/dashboard/${guildId}/music/lyrics`);
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.error || 'Nie udało się pobrać tekstu.');
+                    }
+
+                    if (state.trackKey !== trackKey) {
+                        return;
+                    }
+
+                    if (!data.lyrics) {
+                        elements.lyricsStatus.textContent = 'Brak tekstu';
+                        elements.lyricsWrap.innerHTML = `
+                            <div class="music-empty">
+                                <i class="fas fa-file-circle-xmark"></i>
+                                <div>
+                                    <div class="font-bold text-white">Nie znaleziono tekstu</div>
+                                    <div class="mt-2 text-sm text-[#9b9eb4]">Dla tego utworu nie udało się pobrać tekstu z dostępnych źródeł.</div>
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    state.lyricsKey = trackKey;
+                    elements.lyricsStatus.textContent = data.source ? `Źródło: ${data.source}` : 'Tekst gotowy';
+
+                    const lines = String(data.lyrics)
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean);
+                    const columns = splitLyricsColumns(lines);
+
+                    elements.lyricsWrap.innerHTML = `
+                        <div class="music-lyrics-grid">
+                            ${columns
+                                .map(
+                                    (column) => `
+                                        <div class="music-lyrics-col">
+                                            <p>${escapeHtml(column.join('\n'))}</p>
+                                        </div>
+                                    `,
+                                )
+                                .join('')}
+                        </div>
+                    `;
+                } catch (error) {
+                    elements.lyricsStatus.textContent = 'Błąd tekstu';
+                    elements.lyricsWrap.innerHTML = `
+                        <div class="music-empty">
+                            <i class="fas fa-triangle-exclamation"></i>
+                            <div>
+                                <div class="font-bold text-white">Nie udało się pobrać tekstu</div>
+                                <div class="mt-2 text-sm text-[#9b9eb4]">${escapeHtml(error.message || 'Wystąpił błąd.')}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            function updatePlayerUi(data) {
+                state.active = Boolean(data.active);
+                elements.noPlayer.classList.toggle('is-visible', !state.active);
+                elements.shell.style.display = state.active ? 'grid' : 'none';
+
+                if (!state.active) {
+                    return;
+                }
+
+                const track = data.track || {};
+                const artwork = track.artwork || '';
+                const title = track.title || 'Nieznany utwór';
+                const author = track.author || 'Nieznany autor';
+                const requester = track.requester || 'Nieznany użytkownik';
+                const durationLabel = track.durationLabel || formatDuration(track.duration);
+                const positionLabel = data.positionLabel || formatDuration(data.position);
+
+                state.trackKey = track.key || `${title}-${author}-${track.duration || 0}`;
+                elements.background.style.backgroundImage = artwork ? `url('${artwork.replace(/'/g, "\\'")}')` : 'none';
+                elements.art.src = artwork;
+                elements.trackTitle.textContent = title;
+                elements.trackAuthor.textContent = author;
+                elements.requester.textContent = requester;
+                elements.currentTime.textContent = positionLabel;
+                elements.totalTime.textContent = durationLabel;
+                elements.progressFill.style.width = `${Math.max(0, Math.min(100, data.progressPercent || 0))}%`;
+                elements.volume.value = Number(data.volume || 100);
+                elements.volumeValue.textContent = `${Number(data.volume || 100)}%`;
+                elements.stayToggle.classList.toggle('is-on', Boolean(data.stayInChannel));
+                elements.loopBtn.classList.toggle('is-loop-active', data.repeatMode && data.repeatMode !== 'off');
+                elements.pauseBtn.innerHTML = data.paused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
+                renderQueue(data.queue || []);
+                renderFilters(data.filters?.activeRaw || []);
+
+                if (state.tab === 'lyrics' && state.lyricsKey !== state.trackKey) {
+                    fetchLyrics(state.trackKey);
+                }
+            }
+
+            async function fetchStatus() {
+                try {
+                    const response = await fetch(`/api/dashboard/${guildId}/music`);
+                    const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.error || 'Nie udało się pobrać stanu muzyki.');
+                    }
+
+                    updatePlayerUi(data);
+                } catch (error) {
+                    showAlert(error.message || 'Nie udało się pobrać stanu muzyki.', 'error');
+                }
+            }
+
+            async function sendAction(action, body = {}) {
+                const response = await fetch(`/api/dashboard/${guildId}/music/control`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action, ...body }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Akcja nie powiodła się.');
+                }
+                await fetchStatus();
+                return data;
+            }
+
+            async function setVolume(value) {
+                const response = await fetch(`/api/dashboard/${guildId}/music/volume`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ volume: value }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Nie udało się zmienić głośności.');
+                }
+                elements.volumeValue.textContent = `${Number(value)}%`;
+            }
+
+            async function setFilter(filter) {
+                const response = await fetch(`/api/dashboard/${guildId}/music/filter`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filter }),
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Nie udało się ustawić filtra.');
+                }
+                await fetchStatus();
+            }
+
+            elements.alertClose.addEventListener('click', hideAlert);
+            elements.tabQueue.addEventListener('click', () => setActiveTab('queue'));
+            elements.tabLyrics.addEventListener('click', () => {
+                setActiveTab('lyrics');
+                if (state.trackKey && state.lyricsKey !== state.trackKey) {
+                    fetchLyrics(state.trackKey);
+                }
+            });
+            elements.shuffleBtn.addEventListener('click', () => sendAction('shuffle').catch((error) => showAlert(error.message, 'error')));
+            elements.previousBtn.addEventListener('click', () => sendAction('previous').catch((error) => showAlert(error.message, 'error')));
+            elements.skipBtn.addEventListener('click', () => sendAction('skip').catch((error) => showAlert(error.message, 'error')));
+            elements.pauseBtn.addEventListener('click', () => sendAction('pause-toggle').catch((error) => showAlert(error.message, 'error')));
+            elements.loopBtn.addEventListener('click', () => sendAction('loop').catch((error) => showAlert(error.message, 'error')));
+            elements.stayToggle.addEventListener('click', () => sendAction('stay-toggle').catch((error) => showAlert(error.message, 'error')));
+            elements.resetFilters.addEventListener('click', () => setFilter('off').catch((error) => showAlert(error.message, 'error')));
+            elements.filterGrid.addEventListener('click', (event) => {
+                const button = event.target.closest('[data-filter]');
+                if (!button) return;
+                setFilter(button.dataset.filter).catch((error) => showAlert(error.message, 'error'));
+            });
+            elements.volume.addEventListener('input', (event) => {
+                elements.volumeValue.textContent = `${Number(event.target.value)}%`;
+            });
+            elements.volume.addEventListener('change', (event) => {
+                clearTimeout(state.volumeTimer);
+                state.volumeTimer = setTimeout(() => {
+                    setVolume(event.target.value).catch((error) => showAlert(error.message, 'error'));
+                }, 80);
+            });
+
+            setActiveTab('queue');
+            fetchStatus();
+            state.pollTimer = setInterval(fetchStatus, 5000);
+        </script>
+    </body>
+</html>

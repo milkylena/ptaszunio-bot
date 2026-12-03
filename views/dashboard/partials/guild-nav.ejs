@@ -1,0 +1,617 @@
+<%
+const _navGuildId = guildId || '';
+const _navCurrentPage = currentPage || '';
+const _guildIconUrl = guild && guild.iconURL ? guild.iconURL({ size: 64, extension: 'png' }) : '';
+const _userAvatar = user?.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
+const _isAdmin = typeof isAdmin !== 'undefined' ? isAdmin : false;
+const _pageLabels = {
+    overview: 'Przegląd',
+    stats: 'Statystyki',
+    members: 'Członkowie',
+    music: 'Muzyka',
+    'embed-builder': 'Kreator embedów',
+    'compv2-builder': 'Kreator CompV2',
+    settings: 'Ustawienia',
+    changes: 'Zmiany',
+};
+const _menuGroups = [
+    {
+        title: 'Ogólne',
+        items: [
+            { key: 'overview', label: 'Przegląd', icon: 'fas fa-chart-pie', href: `/dashboard/${_navGuildId}` },
+            { key: 'stats', label: 'Statystyki', icon: 'fas fa-chart-line', href: `/dashboard/${_navGuildId}/stats` },
+            { key: 'members', label: 'Członkowie', icon: 'fas fa-users', href: `/dashboard/${_navGuildId}/members` },
+            { key: 'music', label: 'Muzyka', icon: 'fas fa-music', href: `/dashboard/${_navGuildId}/music` },
+        ],
+    },
+    {
+        title: 'Zarządzanie',
+        items: [
+            { key: 'settings', label: 'Ustawienia', icon: 'fas fa-sliders-h', href: `/dashboard/${_navGuildId}/settings` },
+            { key: 'embed-builder', label: 'Kreator embedów', icon: 'fas fa-message', href: `/dashboard/${_navGuildId}/embed-builder` },
+            { key: 'compv2-builder', label: 'Kreator CompV2', icon: 'fas fa-layer-group', href: `/dashboard/${_navGuildId}/compv2-builder` },
+            { key: 'changes', label: 'Zmiany', icon: 'fas fa-clock-rotate-left', href: `/dashboard/${_navGuildId}/changes` },
+        ],
+    },
+];
+%>
+
+<style>
+    body.dashboard.has-rz-shell {
+        padding-left: 288px;
+        padding-top: 78px;
+    }
+
+    .rz-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 288px;
+        background: linear-gradient(180deg, rgba(13, 14, 29, 0.98), rgba(9, 10, 20, 0.98));
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        z-index: 60;
+    }
+
+    .rz-sidebar-head {
+        padding: 1.25rem 1.15rem 0.75rem;
+    }
+
+    .rz-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 0.85rem 0.9rem;
+        border-radius: 1rem;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.2s ease, border-color 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+    .rz-brand:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(108, 83, 255, 0.3);
+    }
+
+    .rz-brand-icon {
+        width: 2.6rem;
+        height: 2.6rem;
+        border-radius: 0.9rem;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(108, 83, 255, 0.22), rgba(108, 83, 255, 0.08));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #e5e7ff;
+        flex-shrink: 0;
+    }
+
+    .rz-brand-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.1;
+    }
+
+    .rz-brand-sub {
+        margin-top: 0.12rem;
+        font-size: 0.72rem;
+        color: #8a8fab;
+    }
+
+    .rz-guild-card {
+        margin: 0 1.15rem 1rem;
+        padding: 1rem;
+        border-radius: 1.1rem;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.025));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .rz-guild-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 1rem;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .rz-guild-icon-fallback {
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #6c53ff, #5338ff);
+        color: #fff;
+        font-weight: 700;
+    }
+
+    .rz-guild-name {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.2;
+        word-break: break-word;
+    }
+
+    .rz-guild-sub {
+        margin-top: 0.2rem;
+        font-size: 0.76rem;
+        color: #979cb7;
+    }
+
+    .rz-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.25rem 0.85rem 1rem;
+    }
+
+    .rz-nav-group-title {
+        padding: 0.65rem 0.8rem 0.5rem;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #5f637d;
+    }
+
+    .rz-nav-divider {
+        margin: 0.65rem 0.8rem;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
+    }
+
+    .rz-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0.2rem 0;
+        padding: 0.9rem 0.95rem;
+        border-radius: 1rem;
+        color: #b1b6cf;
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        border: 1px solid transparent;
+    }
+
+    .rz-nav-link:hover {
+        background: rgba(255, 255, 255, 0.055);
+        color: #fff;
+        transform: translateX(4px);
+    }
+
+    .rz-nav-link.is-active {
+        background: linear-gradient(90deg, rgba(108, 83, 255, 0.2), rgba(108, 83, 255, 0.38));
+        border-color: rgba(148, 129, 255, 0.3);
+        color: #fff;
+        transform: translateX(4px);
+    }
+
+    .rz-nav-icon {
+        width: 1.1rem;
+        text-align: center;
+        color: inherit;
+        opacity: 0.95;
+    }
+
+    .rz-nav-dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 999px;
+        margin-left: auto;
+        background: #fff;
+    }
+
+    .rz-sidebar-foot {
+        padding: 1rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .rz-foot-stack {
+        display: grid;
+        gap: 0.8rem;
+    }
+
+    .rz-admin-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(108, 83, 255, 0.18), rgba(39, 177, 255, 0.08));
+        border: 1px solid rgba(108, 83, 255, 0.28);
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rz-admin-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(148, 129, 255, 0.42);
+    }
+
+    .rz-admin-copy {
+        min-width: 0;
+    }
+
+    .rz-admin-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #c4b5fd;
+        font-weight: 700;
+    }
+
+    .rz-admin-title {
+        margin-top: 0.22rem;
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.15;
+    }
+
+    .rz-admin-sub {
+        margin-top: 0.18rem;
+        color: #a8adc8;
+        font-size: 0.74rem;
+        line-height: 1.4;
+    }
+
+    .rz-admin-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.9rem;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.08);
+        color: #efe9ff;
+        flex-shrink: 0;
+    }
+
+    .rz-support-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.035), rgba(108, 83, 255, 0.12));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .rz-support-title {
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .rz-support-sub {
+        margin-top: 0.2rem;
+        color: #888da9;
+        font-size: 0.74rem;
+    }
+
+    .rz-support-icon {
+        width: 2.3rem;
+        height: 2.3rem;
+        border-radius: 0.8rem;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.06);
+        color: #d7d9e8;
+    }
+
+    .rz-topbar {
+        position: fixed;
+        top: 0;
+        left: 288px;
+        right: 0;
+        height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.4rem;
+        background: rgba(11, 12, 22, 0.76);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        z-index: 55;
+    }
+
+    .rz-topbar-title {
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+    }
+
+    .rz-topbar-sub {
+        color: #7f849f;
+        font-size: 0.78rem;
+    }
+
+    .rz-user-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.45rem 0.8rem 0.45rem 0.45rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .rz-user-chip img {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .rz-user-name {
+        color: #fff;
+        font-size: 0.84rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .rz-user-sub {
+        color: #7f849f;
+        font-size: 0.72rem;
+        line-height: 1.1;
+    }
+
+    .rz-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-left: auto;
+    }
+
+    .rz-topbar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 0.95rem;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .rz-topbar-link:hover {
+        transform: translateY(-1px);
+    }
+
+    .rz-topbar-link.admin {
+        background: rgba(108, 83, 255, 0.12);
+        color: #d8cbff;
+    }
+
+    .rz-topbar-link.admin:hover {
+        background: rgba(108, 83, 255, 0.2);
+        border-color: rgba(148, 129, 255, 0.28);
+        color: #fff;
+    }
+
+    .rz-topbar-link.logout {
+        background: rgba(255, 255, 255, 0.04);
+        color: #c8cee7;
+    }
+
+    .rz-topbar-link.logout:hover {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.24);
+        color: #fff;
+    }
+
+    .rz-mobile-toggle,
+    .rz-sidebar-backdrop {
+        display: none;
+    }
+
+    body.dashboard.has-rz-shell .page-wrap {
+        max-width: none;
+        margin: 0;
+        padding: 1.5rem;
+    }
+
+    @media (max-width: 1024px) {
+        body.dashboard.has-rz-shell {
+            padding-left: 0;
+        }
+
+        .rz-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+        }
+
+        body.rz-sidebar-open .rz-sidebar {
+            transform: translateX(0);
+        }
+
+        .rz-topbar {
+            left: 0;
+            padding: 0.85rem 1rem;
+        }
+
+        .rz-mobile-toggle {
+            display: inline-flex;
+            width: 2.75rem;
+            height: 2.75rem;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+        }
+
+        .rz-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 4, 10, 0.6);
+            z-index: 50;
+        }
+
+        body.rz-sidebar-open .rz-sidebar-backdrop {
+            display: block;
+        }
+
+        body.dashboard.has-rz-shell .page-wrap {
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .rz-topbar-actions {
+            gap: 0.45rem;
+        }
+
+        .rz-topbar-link span {
+            display: none;
+        }
+
+        .rz-topbar-link {
+            padding: 0.75rem;
+        }
+
+        .rz-user-chip div {
+            display: none;
+        }
+
+        .rz-topbar-copy {
+            min-width: 0;
+        }
+
+        .rz-topbar-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+    }
+</style>
+
+<aside class="rz-sidebar" id="rz-sidebar">
+    <div class="rz-sidebar-head">
+        <a href="/dashboard" class="rz-brand">
+            <div class="rz-brand-icon">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="rz-brand-copy">
+                <div class="rz-brand-title">Ptaszunio</div>
+                <div class="rz-brand-sub">Powrót do listy serwerów</div>
+            </div>
+        </a>
+    </div>
+
+    <nav class="rz-nav">
+        <% _menuGroups.forEach((group, groupIndex) => { %>
+        <% if (groupIndex > 0) { %>
+        <div class="rz-nav-divider"></div>
+        <% } %>
+        <div class="rz-nav-group-title"><%= group.title %></div>
+        <% group.items.forEach((item) => { const isActive = _navCurrentPage === item.key; %>
+        <a href="<%= item.href %>" class="rz-nav-link <%= isActive ? 'is-active' : '' %>">
+            <span class="rz-nav-icon"><i class="<%= item.icon %>"></i></span>
+            <span class="rz-nav-label"><%= item.label %></span>
+            <% if (isActive) { %><span class="rz-nav-dot"></span><% } %>
+        </a>
+        <% }) %>
+        <% }) %>
+    </nav>
+
+    <div class="rz-sidebar-foot">
+        <div class="rz-foot-stack">
+            <a href="/discord" class="rz-support-card">
+                <div>
+                    <div class="rz-support-title">Potrzebujesz pomocy?</div>
+                    <div class="rz-support-sub">Dołącz na serwer wsparcia</div>
+                </div>
+                <span class="rz-support-icon"><i class="fas fa-arrow-up-right-from-square"></i></span>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<header class="rz-topbar">
+    <button type="button" class="rz-mobile-toggle" id="rz-mobile-toggle" aria-label="Otwórz nawigację">
+        <i class="fas fa-bars"></i>
+    </button>
+    <div class="rz-topbar-copy">
+        <div class="rz-topbar-title"><%= guild?.name || 'Serwer' %></div>
+        <div class="rz-topbar-sub"><%= _pageLabels[_navCurrentPage] || 'Dashboard' %></div>
+    </div>
+    <div class="rz-topbar-actions">
+        <% if (_isAdmin) { %>
+        <a href="/admin" class="rz-topbar-link admin" title="Panel administratora">
+            <i class="fas fa-shield-halved"></i>
+            <span>Admin Panel</span>
+        </a>
+        <% } %>
+        <a href="/logout" class="rz-topbar-link logout" title="Wyloguj">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Wyloguj</span>
+        </a>
+        <% if (user) { %>
+        <div class="rz-user-chip">
+            <img src="<%= _userAvatar %>" alt="<%= user.username %>" />
+            <div>
+                <div class="rz-user-name"><%= user.username %></div>
+                <div class="rz-user-sub"><%= _isAdmin ? 'Administrator' : 'Zalogowano' %></div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</header>
+
+<div class="rz-sidebar-backdrop" id="rz-sidebar-backdrop"></div>
+
+<script>
+    (() => {
+        const sidebar = document.getElementById('rz-sidebar');
+        const toggle = document.getElementById('rz-mobile-toggle');
+        const backdrop = document.getElementById('rz-sidebar-backdrop');
+        if (!sidebar || !toggle || !backdrop) return;
+
+        document.body.classList.add('has-rz-shell');
+
+        const closeSidebar = () => document.body.classList.remove('rz-sidebar-open');
+        const toggleSidebar = () => document.body.classList.toggle('rz-sidebar-open');
+
+        toggle.addEventListener('click', toggleSidebar);
+        backdrop.addEventListener('click', closeSidebar);
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) closeSidebar();
+        });
+    })();
+            function showConsoleArt() {
+            console.log('%c  _____  _                            _       %c\n%c |  __ \\| |                          (_)      %c\n%c | |__) | |_ __ _ ___ _____   _ _ __  _  ___  %c\n%c |  ___/| __/ _` / __|_  / | | | \'_ \\| |/ _ \\ %c\n%c | |    | || (_| \\__ \\/ /| |_| | | | | | (_) |%c\n%c |_|     \\__\\__,_|___/___|\\__,_|_| |_|_|\\___/ %c\n%c                                              %c\n%c                                              %c',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                ''
+            );
+        }
+
+        showConsoleArt();
+</script>
+
+<%- include('../../partials/toast') %>

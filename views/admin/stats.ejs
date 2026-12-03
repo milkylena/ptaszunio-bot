@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" href="<%= favicon %>" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+        <style>
+            body {
+                background:
+                    radial-gradient(circle at 10% -10%, rgba(255, 59, 92, 0.16), transparent 30%),
+                    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.04), transparent 24%),
+                    #000;
+                color: #f3f4f6;
+                font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+            }
+            .stat-card {
+                background: linear-gradient(180deg, rgba(20, 20, 20, 0.98), rgba(13, 13, 13, 0.98));
+                border: 1px solid #242424;
+                padding: 1.5rem;
+                border-radius: 16px;
+                box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+            }
+            .stat-value {
+                font-size: 2rem;
+                font-weight: 700;
+                color: #fff;
+                margin: 0.5rem 0;
+            }
+            .accent-value {
+                color: #ff8ca0;
+            }
+            .stat-label {
+                color: #98a0b3;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+            .stat-trend {
+                display: inline-block;
+                padding: 0.25rem 0.75rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                margin-top: 0.5rem;
+            }
+            .trend-up {
+                background: rgba(16, 185, 129, 0.2);
+                color: #6ee7b7;
+            }
+            .trend-down {
+                background: rgba(239, 68, 68, 0.2);
+                color: #fecaca;
+            }
+            .trend-neutral {
+                background: rgba(107, 114, 128, 0.2);
+                color: #d1d5db;
+            }
+            .chart-container {
+                position: relative;
+                background: linear-gradient(180deg, rgba(20, 20, 20, 0.98), rgba(13, 13, 13, 0.98));
+                border: 1px solid #242424;
+                padding: 1.5rem;
+                border-radius: 16px;
+                margin-top: 1.5rem;
+            }
+            .cache-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+            .cache-item {
+                background: #0a0a0a;
+                border: 1px solid #242424;
+                padding: 1rem;
+                border-radius: 8px;
+            }
+            .refresh-btn {
+                background: linear-gradient(135deg, #ff3b5c, #ff6b81);
+                color: white;
+                padding: 0.75rem 1.5rem;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background 0.3s;
+            }
+            .refresh-btn:hover {
+                background: linear-gradient(135deg, #ff234c, #ff5873);
+            }
+            .status-online {
+                color: #10b981;
+            }
+            .status-warning {
+                color: #f59e0b;
+            }
+            .status-error {
+                color: #ef4444;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen">
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'stats', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+        <main class="max-w-7xl mx-auto p-6">
+            <div class="flex justify-between items-center mb-8 gap-4 flex-wrap">
+                <div>
+                    <h1 class="text-3xl font-bold">Statystyki bota</h1>
+                    <p class="text-sm text-gray-400 mt-2">Najważniejsze dane runtime, cache i stanu shardów w jednym miejscu.</p>
+                </div>
+                <button id="refreshBtn" class="refresh-btn">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    Odśwież
+                </button>
+            </div>
+
+            <div class="stat-card mb-6">
+                <div class="flex justify-between items-center gap-6 flex-wrap">
+                    <div>
+                        <div class="stat-label">Status bota</div>
+                        <div class="flex items-center gap-3">
+                            <div class="stat-value">
+                                <i class="fas fa-circle status-<%= botStats.isReady ? 'online' : 'error' %>"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.25rem; font-weight: 600"><%= botStats.isReady ? 'ONLINE' : 'OFFLINE' %></div>
+                                <div style="color: #98a0b3; font-size: 0.9rem"><%= botStats.readyAt %></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: right">
+                        <div class="stat-label">Uptime</div>
+                        <div class="stat-value"><%= botStats.uptime %></div>
+                        <div style="color: #98a0b3; font-size: 0.85rem; margin-top: 0.25rem">Node.js: <%= botStats.nodeUptime %></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card">
+                    <div class="stat-label">
+                        <i class="fas fa-server mr-1"></i>
+                        Serwery
+                    </div>
+                    <div class="stat-value accent-value"><%= botStats.guildCount %></div>
+                    <div class="stat-trend trend-neutral">Dostępne: <%= botStats.availableGuilds %></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">
+                        <i class="fas fa-users mr-1"></i>
+                        Członkowie
+                    </div>
+                    <div class="stat-value accent-value"><%= botStats.totalMembers %></div>
+                    <div class="stat-trend trend-neutral">Online w cache: <%= botStats.onlineUsers %></div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">
+                        <i class="fas fa-bolt mr-1"></i>
+                        Ping
+                    </div>
+                    <div class="stat-value accent-value"><%= botStats.ping %> ms</div>
+                    <div class="stat-trend trend-<%= botStats.ping < 100 ? 'up' : botStats.ping < 200 ? 'neutral' : 'down' %>">Opóźnienie Discord API</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">
+                        <i class="fas fa-memory mr-1"></i>
+                        Pamięć
+                    </div>
+                    <div class="stat-value accent-value"><%= botStats.memoryUsage %></div>
+                    <div class="stat-trend trend-neutral">Proces Node.js</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="stat-card">
+                    <h2 class="text-lg font-semibold mb-4">
+                        <i class="fas fa-cube mr-2"></i>
+                        Cache
+                    </h2>
+                    <div class="cache-grid">
+                        <div class="cache-item">
+                            <div class="stat-label">Użytkownicy</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.users %></div>
+                        </div>
+                        <div class="cache-item">
+                            <div class="stat-label">Serwery</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.guilds %></div>
+                        </div>
+                        <div class="cache-item">
+                            <div class="stat-label">Kanały</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.channels %></div>
+                        </div>
+                        <div class="cache-item">
+                            <div class="stat-label">Role</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.roles %></div>
+                        </div>
+                        <div class="cache-item">
+                            <div class="stat-label">Emoji</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.emojis %></div>
+                        </div>
+                        <div class="cache-item">
+                            <div class="stat-label">Wiadomości</div>
+                            <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem"><%= botStats.cache.messages %></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <h2 class="text-lg font-semibold mb-4">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Informacje
+                    </h2>
+                    <div style="space-y: 1.5rem">
+                        <div style="margin-bottom: 1.5rem">
+                            <div class="stat-label">Bot ID</div>
+                            <div style="font-weight: 500; margin-top: 0.5rem">
+                                <code style="background: #0a0a0a; border: 1px solid #242424; padding: 0.5rem; border-radius: 8px"><%= botStats.botId %></code>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 1.5rem">
+                            <div class="stat-label">Nazwa bota</div>
+                            <div style="font-weight: 500; margin-top: 0.5rem">
+                                <%= botStats.botName %>
+                                <span style="color: #98a0b3; font-weight: 400">#<%= botStats.botDiscriminator %></span>
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 1.5rem">
+                            <div class="stat-label">Wersja</div>
+                            <div style="font-weight: 500; margin-top: 0.5rem">v<%= botStats.version %></div>
+                        </div>
+                        <div style="margin-bottom: 1.5rem">
+                            <div class="stat-label">Shardy</div>
+                            <div style="font-weight: 500; margin-top: 0.5rem">
+                                <%= botStats.shards.active.join(', ') %> / <%= botStats.shards.total %>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="stat-label">Biblioteka</div>
+                            <div style="font-weight: 500; margin-top: 0.5rem">Discord.js v<%= botStats.discordjsVersion %></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card mt-6">
+                <h2 class="text-lg font-semibold mb-4">
+                    <i class="fas fa-tachometer-alt mr-2"></i>
+                    Zasoby Systemowe
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <div class="stat-label">Pamięć używana</div>
+                        <div class="stat-value"><%= botStats.memory.used %></div>
+                        <div style="color: #98a0b3; font-size: 0.85rem; margin-top: 0.25rem">Przydzielona stercie: <%= botStats.memory.total %></div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Uptime Node.js</div>
+                        <div class="stat-value"><%= botStats.nodeUptime %></div>
+                        <div style="color: #98a0b3; font-size: 0.85rem; margin-top: 0.25rem">Czas działania procesu</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Zużycie CPU</div>
+                        <div class="stat-value"><%= botStats.cpuUsage %></div>
+                        <div style="color: #98a0b3; font-size: 0.85rem; margin-top: 0.25rem">Łączny czas CPU procesu</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card mt-6">
+                <h2 class="text-lg font-semibold mb-4">
+                    <i class="fas fa-layer-group mr-2"></i>
+                    Rozbicie kanałów
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div class="cache-item text-center">
+                        <div class="stat-label">Tekstowe</div>
+                        <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem; margin-top: 0.5rem"><%= botStats.channels.text %></div>
+                    </div>
+                    <div class="cache-item text-center">
+                        <div class="stat-label">Głosowe</div>
+                        <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem; margin-top: 0.5rem"><%= botStats.channels.voice %></div>
+                    </div>
+                    <div class="cache-item text-center">
+                        <div class="stat-label">Kategorie</div>
+                        <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem; margin-top: 0.5rem"><%= botStats.channels.category %></div>
+                    </div>
+                    <div class="cache-item text-center">
+                        <div class="stat-label">Prywatne DM</div>
+                        <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem; margin-top: 0.5rem"><%= botStats.channels.dm %></div>
+                    </div>
+                    <div class="cache-item text-center">
+                        <div class="stat-label">Pozostałe</div>
+                        <div style="font-weight: 700; color: #ff8ca0; font-size: 1.5rem; margin-top: 0.5rem"><%= botStats.channels.other %></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <script>
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                location.reload();
+            });
+            setTimeout(() => location.reload(), 30000);
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

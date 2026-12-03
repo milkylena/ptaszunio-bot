@@ -1,0 +1,109 @@
+<section id="section-customize-bot" class="card" style="position: relative; overflow: hidden;">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Customizacja Bota <span style="color: #fbbf24; font-size: 0.8em;">+</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="premium-lock-shell <%= !isPremium ? 'is-locked' : '' %>">
+                        <div class="premium-lock-content">
+                            <div id="discord-profile-preview" class="bg-[#2b2d31] border border-[#1e1f22] rounded-lg overflow-hidden mb-6 shadow-xl" style="max-width: 500px; margin: 0 auto;">
+                                <div id="banner-container" class="relative cursor-pointer group" style="padding-top: 20%; background-color: #1e1f22; transition: opacity 0.2s;">
+                                    <% if (customizations?.customBotBannerUrl) { %>
+                                        <div id="preview-banner" class="absolute inset-0 bg-cover bg-center" style="background-image: url('<%= customizations.customBotBannerUrl %>');"></div>
+                                    <% } else { %>
+                                        <div id="preview-banner" class="absolute inset-0 bg-gradient-to-r from-[#5865f2] to-[#404eed]"></div>
+                                    <% } %>
+                                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <div class="text-white text-center">
+                                            
+                                            <p class="text-xs">Kliknij aby zmienić banner</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="px-4 pb-4 relative">
+                                    <div class="flex items-end gap-4" style="margin-top: -2.5rem;">
+                                        <div class="relative group cursor-pointer" id="avatar-container">
+                                            <% if (customizations?.customBotAvatarUrl) { %>
+                                                <img id="preview-avatar" src="<%= customizations.customBotAvatarUrl %>" alt="Bot Avatar" class="w-20 h-20 rounded-full border-4 border-[#2b2d31] bg-[#313338] group-hover:opacity-75 transition-opacity" style="object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
+                                            <% } else if (bot.displayAvatarURL) { %>
+                                                <img id="preview-avatar" src="<%= bot.displayAvatarURL %>" alt="Bot Avatar" class="w-20 h-20 rounded-full border-4 border-[#2b2d31] bg-[#313338] group-hover:opacity-75 transition-opacity" style="object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
+                                            <% } else { %>
+                                                <div id="preview-avatar-placeholder" class="w-20 h-20 rounded-full border-4 border-[#2b2d31] bg-gradient-to-br from-[#5865f2] to-[#404eed] flex items-center justify-center shadow-lg group-hover:opacity-75 transition-opacity">
+                                                    <span class="text-white text-sm font-semibold tracking-[0.2em]">BOT</span>
+                                                </div>
+                                            <% } %>
+                                            <div class="absolute bottom-1 right-1 w-5 h-5 bg-green-500 rounded-full border-3 border-[#2b2d31]"></div>
+                                            <div class="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <span class="text-white text-xs font-medium">Zmień</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex-1 min-w-0 pb-1">
+                                            <div class="flex items-center gap-2 flex-wrap group cursor-text hover:bg-[#2c2f33]/50 px-2 py-1 rounded transition-colors" id="name-container">
+                                                <span id="preview-name" class="text-xl font-semibold text-white truncate max-w-[200px] group-hover:text-[#949ba4] transition-colors">
+                                                    <%= customizations?.customBotName || bot.username || 'Ptaszunio' %>
+                                                </span>
+                                                
+                                            </div>
+                                            <div class="text-xs text-[#949ba4] mt-1 flex items-center gap-2">
+                                                <span>Customizowany dla tego serwera</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="h-px bg-[#3c3f45] my-3"></div>
+                                    <div class="text-xs text-[#b5bac1] space-y-1.5">
+                                        <div class="flex items-center gap-2">
+                                            
+                                            <span><span class="text-[#dbdee1]">ID:</span> <%= guild.id %></span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            
+                                            <span><span class="text-[#dbdee1]">Serwer:</span> <%= guild.name %></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="file" id="hidden-avatar-input" accept="image/png,image/jpeg,image/gif" style="display: none;">
+                            <input type="file" id="hidden-banner-input" accept="image/png,image/jpeg,image/gif" style="display: none;">
+
+                            <form id="customize-bot-form" class="space-y-6">
+                                <input type="hidden" name="customBotName" value="<%= customizations?.customBotName || bot.username || '' %>">
+                                <input type="hidden" name="customBotAvatarUrl" value="<%= customizations?.customBotAvatarUrl || bot.displayAvatarURL || '' %>">
+                                <input type="hidden" name="customBotBannerUrl" value="<%= customizations?.customBotBannerUrl || '' %>">
+
+                                <div class="bg-[#1e1f22] border border-[#2b2d31] rounded-lg p-4">
+                                    <div class="flex items-center gap-3 text-sm text-[#b5bac1]">
+                                        
+                                        <span>Kliknij avatar, banner lub nazwę i zapisz zmiany.</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <button type="submit" class="btn btn-primary">Zapisz ustawienia</button>
+                                    <button type="button" onclick="resetCustomizationForm(event)" class="btn btn-secondary">Resetuj</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <% if (!isPremium) { %>
+                            <div class="premium-lock-overlay">
+                                <div>
+                                    <div class="text-4xl mb-3"></div>
+                                    <div class="premium-lock-title">Custom Branding w Premium</div>
+                                    <div class="premium-lock-text">Odblokuj własny wygląd bota na Twoim serwerze: nazwa, avatar i banner.</div>
+                                    <a href="/premium" class="btn btn-primary mt-5 inline-flex items-center gap-2">
+                                        
+                                        Odblokuj Premium
+                                    </a>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+
+        <title>Polityka prywatności — Ptaszunio</title>
+        <meta
+            name="description"
+            content="Polityka prywatności platformy Ptaszunio. Dowiedz się, jak przetwarzamy i chronimy Twoje dane na platformie do promowania serwerów Discord."
+        />
+        <meta name="keywords" content="polityka prywatności, ochrona danych, privacy policy, ptaszunio, discord" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <link rel="canonical" href="<%= instance.siteUrl %>/privacy" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            .content-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 2rem;
+                max-width: 850px;
+                margin: 2rem auto;
+            }
+
+            @media (min-width: 768px) {
+                .content-card {
+                    padding: 3rem;
+                }
+            }
+
+            .content-card h2 {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 0.5rem;
+                text-align: center;
+            }
+
+            @media (min-width: 768px) {
+                .content-card h2 {
+                    font-size: 2.5rem;
+                }
+            }
+
+            .last-updated {
+                font-size: 0.875rem;
+                color: var(--text-muted);
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+            .content-card h3 {
+                font-size: 1.25rem;
+                font-weight: 600;
+                color: var(--text-light);
+                margin: 2rem 0 1rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            @media (min-width: 768px) {
+                .content-card h3 {
+                    font-size: 1.5rem;
+                }
+            }
+
+            .content-card p {
+                color: var(--text-muted);
+                line-height: 1.7;
+                margin-bottom: 1rem;
+                font-size: 0.95rem;
+            }
+
+            @media (min-width: 768px) {
+                .content-card p {
+                    font-size: 1rem;
+                }
+            }
+
+            .content-card ul {
+                color: var(--text-muted);
+                margin-bottom: 1.5rem;
+                padding-left: 1.5rem;
+                list-style-type: disc;
+            }
+
+            .content-card li {
+                margin-bottom: 0.5rem;
+                line-height: 1.6;
+                font-size: 0.95rem;
+            }
+
+            @media (min-width: 768px) {
+                .content-card li {
+                    font-size: 1rem;
+                }
+            }
+
+            .content-card strong {
+                color: var(--text-light);
+            }
+
+            .content-card a {
+                color: var(--primary-color);
+                text-decoration: underline;
+                transition: opacity 0.2s;
+            }
+
+            .content-card a:hover {
+                opacity: 0.8;
+            }
+
+            .contact-list {
+                list-style: none !important;
+                padding-left: 0 !important;
+            }
+
+            .final-statement {
+                margin-top: 2rem;
+                font-style: italic;
+                color: var(--text-muted);
+                border-top: 1px solid var(--border-color);
+                padding-top: 1.5rem;
+            }
+
+            .container {
+                width: 100%;
+                max-width: 1280px;
+                margin-left: auto;
+                margin-right: auto;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .online-widget {
+                position: fixed;
+                bottom: 1rem;
+                right: 1rem;
+                background: var(--dark-card);
+                border: 1px solid var(--primary-color);
+                border-radius: 2rem;
+                padding: 0.5rem 1rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+                z-index: 40;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            @media (min-width: 768px) {
+                .online-widget {
+                    bottom: 2rem;
+                    right: 2rem;
+                }
+            }
+
+            .online-dot {
+                width: 0.5rem;
+                height: 0.5rem;
+                background: #10b981;
+                border-radius: 50%;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+                z-index: 100;
+                transition: width 0.1s;
+            }
+
+            .cookie-consent {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--dark-card);
+                border-top: 1px solid var(--border-color);
+                padding: 1rem;
+                z-index: 50;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.5rem 1rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                font-size: 0.875rem;
+                text-decoration: none;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .btn-secondary {
+                background: #1e1e2a;
+                color: var(--text-light);
+                border: 1px solid var(--border-color);
+            }
+
+            .btn-secondary:hover {
+                background: #2a2a3a;
+            }
+
+            .hidden {
+                display: none;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <div class="scroll-progress" id="scrollProgress"></div>
+
+        <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow">
+            <div class="container">
+                <div class="content-card">
+                    <h2>Polityka Prywatności Ptaszunio</h2>
+                    <p class="last-updated">Ostatnia aktualizacja: 21 marca 2026</p>
+
+                    <h3>§1. Informacje ogólne</h3>
+                    <p>
+                        Niniejsza Polityka Prywatności określa zasady przetwarzania danych użytkowników na serwerze Ptaszunio™・Serwer Wsparcia oraz bota Ptaszunio. Korzystając z bota  i dołączając do
+                        serwera, akceptujesz zasady opisane w tej wiadomości.
+                    </p>
+
+                    <h3>§2. Jakie dane są zbierane</h3>
+                    <p>Na serwerze mogą być przetwarzane następujące dane:</p>
+                    <p><strong>Dane zbierane automatycznie przez Discord</strong></p>
+                    <ul>
+                        <li>identyfikator użytkownika (ID),</li>
+                        <li>nazwa i tag konta,</li>
+                        <li>avatar,</li>
+                        <li>treść wysyłanych wiadomości,</li>
+                        <li>aktywność na serwerze (np. dołączanie, opuszczanie, reakcje).</li>
+                    </ul>
+                    <p><strong>Dane zbierane przez bota Ptaszunio</strong></p>
+                    <p>Bot może przetwarzać:</p>
+                    <ul>
+                        <li>ID użytkownika,</li>
+                        <li>ID serwera i kanałów,</li>
+                        <li>dane potrzebne do działania komend (np. konfiguracje, ustawienia, logi błędów),</li>
+                        <li>treści zgłoszeń, raportów lub formularzy (jeśli bot je obsługuje).</li>
+                    </ul>
+                    <p>
+                        Bot nie zbiera danych wrażliwych ani nie przetwarza informacji prywatnych poza tym, co jest niezbędne do jego
+                        funkcjonowania.
+                    </p>
+
+                    <h3>§3. Cel przetwarzania danych</h3>
+                    <p>Dane mogą być wykorzystywane w celu:</p>
+                    <ul>
+                        <li>prawidłowego działania bota Ptaszunio,</li>
+                        <li>zapewnienia bezpieczeństwa serwera,</li>
+                        <li>moderacji i zapobiegania nadużyciom,</li>
+                        <li>obsługi zgłoszeń użytkowników,</li>
+                        <li>ulepszania funkcjonalności bota.</li>
+                    </ul>
+
+                    <h3>§4. Przechowywanie danych</h3>
+                    <ul>
+                        <li>Dane są przechowywane wyłącznie tak długo, jak jest to konieczne do działania serwera i bota.</li>
+                        <li>Logi techniczne mogą być automatycznie usuwane po określonym czasie.</li>
+                        <li>Administracja nie udostępnia danych osobom trzecim.</li>
+                    </ul>
+
+                    <h3>§5. Dostęp do danych</h3>
+                    <p>Dostęp do danych mają:</p>
+                    <ul>
+                        <li>administracja serwera,</li>
+                        <li>właściciel bota Ptaszunio,</li>
+                        <li>
+                            Discord (zgodnie z ich własną polityką prywatności).
+                        </li>
+                    </ul>
+                    <p>Nikt poza wymienionymi podmiotami nie ma dostępu do danych użytkowników.</p>
+
+                    <h3>§6. Udostępnianie danych</h3>
+                    <p>Dane użytkowników nie są sprzedawane, przekazywane ani udostępniane innym podmiotom, chyba że:</p>
+                    <ul>
+                        <li>wymagają tego przepisy prawa,</li>
+                        <li>użytkownik sam udzieli zgody,</li>
+                        <li>jest to konieczne do obsługi funkcji bota.</li>
+                    </ul>
+
+                    <h3>§7. Usuwanie danych</h3>
+                    <p>Użytkownik może poprosić o:</p>
+                    <ul>
+                        <li>usunięcie danych zapisanych przez bota,</li>
+                        <li>usunięcie zgłoszeń lub konfiguracji powiązanych z jego kontem.</li>
+                    </ul>
+                    <p>W tym celu należy skontaktować się z administracją serwera.</p>
+
+                    <h3>§8. Bezpieczeństwo</h3>
+                    <ul>
+                        <li>Serwer stosuje standardowe środki bezpieczeństwa dostępne na Discordzie.</li>
+                        <li>Bot nie przechowuje haseł ani poufnych danych.</li>
+                        <li>Administracja dokłada starań, aby dane były chronione przed nadużyciami.</li>
+                    </ul>
+
+                    <h3>§9. Zmiany w Polityce Prywatności</h3>
+                    <ul>
+                        <li>Polityka może być aktualizowana.</li>
+                        <li>Użytkownik ma obowiązek zapoznać się z nową wersją po jej opublikowaniu.</li>
+                    </ul>
+
+                    <h3>§10. Kontakt</h3>
+                    <p>
+                        W sprawach dotyczących prywatności lub danych możesz kontaktować się z administracją serwera poprzez
+                        <a href="<%= instance.siteUrl %>/" target="_blank" rel="noopener noreferrer"><%= instance.siteUrl %>/</a>
+                        lub wiadomości prywatnej.
+                    </p>
+
+                    <p class="final-statement">Korzystając z Ptaszunio, potwierdzasz, że zapoznałeś się z niniejszą Polityką prywatności i akceptujesz jej zasady.</p>
+                </div>
+            </div>
+        </main>
+
+        <div id="cookieConsent" class="cookie-consent hidden">
+            <div class="container flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-400">
+                    Strona używa plików cookies.
+                    <a href="/privacy#cookies" class="text-purple-400 hover:underline">Więcej informacji</a>
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="acceptCookies()" class="btn btn-primary">Akceptuję</button>
+                    <button onclick="declineCookies()" class="btn btn-secondary">Odrzuć</button>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <script>
+            function checkCookies() {
+                if (!localStorage.getItem('cookiesAccepted')) {
+                    document.getElementById('cookieConsent').classList.remove('hidden');
+                }
+            }
+
+            function acceptCookies() {
+                localStorage.setItem('cookiesAccepted', 'true');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(true);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            function declineCookies() {
+                localStorage.setItem('cookiesAccepted', 'false');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(false);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                checkCookies();
+
+                window.addEventListener('scroll', function () {
+                    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const progress = (scrollTop / scrollHeight) * 100;
+                    document.getElementById('scrollProgress').style.width = progress + '%';
+                });
+
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', function () {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

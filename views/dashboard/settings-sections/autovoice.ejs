@@ -1,0 +1,29 @@
+<section id="section-autovoice" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Auto Voice
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="autovoice-form" data-api="autovoice" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał bazowy</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz --</option>
+                                <% voiceChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>"><%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Nazwa nowego kanału</label>
+                            <input type="text" name="name" class="form-input" value="{user}'s Room" placeholder="{user}'s Room">
+                            <p class="field-description">Użyj <code>{user}</code> dla nazwy użytkownika.</p>
+                        </div>
+
+                    </form>
+                </section>

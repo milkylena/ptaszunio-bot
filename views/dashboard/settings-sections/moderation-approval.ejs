@@ -1,0 +1,49 @@
+<section id="section-moderation-approval" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Weryfikacja Dwuetapowa
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="moderation-approval-form" class="section-form section-form-lg">
+                        <% [
+                            { key: 'kick', label: 'Wyrzuć (Kick)', colorClass: 'text-red-500' },
+                            { key: 'ban', label: 'Zbanuj (Ban)', colorClass: 'text-red-500' },
+                            { key: 'mute', label: 'Wycisz (Mute)', colorClass: 'text-amber-500' },
+                            { key: 'unban', label: 'Odbanuj (Unban)', colorClass: 'text-emerald-500' }
+                        ].forEach(act => { %>
+                        <div class="staff-role-card">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
+                                <span style="font-weight:600;display:flex;align-items:center;gap:.5rem;">
+                                    
+                                    <%= act.label %>
+                                </span>
+                                <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.85rem;color:#9ca3af;">
+                                    <input type="checkbox" name="approval_enabled_<%= act.key %>"
+                                           id="approval_enabled_<%= act.key %>"
+                                           data-switch="1">
+                                    Włącz weryfikację
+                                </label>
+                            </div>
+                            <div>
+                                <label class="field-label">Rangi zatwierdzające (otrzymują DM z panelem)</label>
+                                <select name="approval_roles_<%= act.key %>" class="form-input moderation-multi-select" multiple size="6">
+                                    <% roles?.forEach(role => { %>
+                                        <% if (role.id !== guild.id) { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% } %>
+                                    <% }) %>
+                                </select>
+                                <div class="multi-select-hint">Wybrane rangi dostaną wiadomość prywatną z przyciskami Zatwierdź / Odrzuć.</div>
+                            </div>
+                        </div>
+                        <% }) %>
+
+                        <div class="flex flex-wrap gap-2 mt-6">
+                            <button type="submit" class="btn btn-primary">Zapisz ustawienia</button>
+                        </div>
+                    </form>
+                </section>

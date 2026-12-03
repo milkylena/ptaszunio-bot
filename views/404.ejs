@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>404 | Nie znaleziono strony</title>
+        <link rel="icon" type="image/png" href="<%= favicon || '/favicon.png' %>" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            body {
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                background-color: #050508;
+                overflow: hidden;
+            }
+
+            .bg-grid {
+                background-size: 40px 40px;
+                background-image:
+                    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+                mask-image: radial-gradient(circle at center, black 38%, transparent 100%);
+            }
+
+            .text-glow {
+                text-shadow: 0 0 40px rgba(108, 83, 255, 0.5);
+            }
+        </style>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                        colors: {
+                            razor: '#6C53FF',
+                            dark: '#050508',
+                        },
+                        animation: {
+                            float: 'float 6s ease-in-out infinite',
+                            pulseGlow: 'pulseGlow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        },
+                        keyframes: {
+                            float: {
+                                '0%, 100%': { transform: 'translateY(0)' },
+                                '50%': { transform: 'translateY(-20px)' },
+                            },
+                            pulseGlow: {
+                                '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+                                '50%': { opacity: '0.82', transform: 'scale(1.08)' },
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+    </head>
+    <body class="relative flex min-h-screen items-center justify-center text-white">
+        <div class="fixed inset-0 bg-grid z-0"></div>
+        <div class="fixed left-1/4 top-1/4 h-96 w-96 rounded-full bg-razor/10 blur-[150px] animate-pulseGlow"></div>
+        <div class="fixed bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-[150px] animate-pulseGlow" style="animation-delay:2s;"></div>
+
+        <main class="relative z-10 px-6 text-center">
+            <h1 class="group relative mb-4 select-none text-[140px] font-black leading-none tracking-tighter md:text-[200px]">
+                <span class="absolute inset-0 text-glow text-razor blur-2xl opacity-50 transition-opacity duration-500 group-hover:opacity-80">404</span>
+                <span class="relative bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-transparent">404</span>
+            </h1>
+
+            <h2 class="mb-4 text-3xl font-bold text-white">Zgubiliśmy tę stronę</h2>
+            <p class="mx-auto mb-10 max-w-xl text-lg text-zinc-400">
+                <% if (typeof error !== 'undefined' && error) { %>
+                    <%= error %>
+                <% } else { %>
+                    Strona, której szukasz, nie istnieje, została przeniesiona albo wpadła w czarną dziurę.
+                <% } %>
+            </p>
+
+            <div class="flex flex-col justify-center gap-4 sm:flex-row">
+                <a href="/" class="group relative px-8 py-3.5 bg-white text-black rounded-xl font-bold transition-all hover:scale-105 active:scale-95">
+                    <div class="absolute inset-0 rounded-xl bg-razor blur-lg opacity-40 transition-opacity group-hover:opacity-60"></div>
+                    <span class="relative flex items-center gap-2">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Wróć na stronę główną
+                    </span>
+                </a>
+
+                <a href="<%= instance.helpdeskUrl %>" class="rounded-xl border border-white/10 bg-white/5 px-8 py-3.5 font-bold text-white transition-all hover:scale-105 hover:bg-white/10 active:scale-95">
+                    Skontaktuj się z supportem
+                </a>
+            </div>
+        </main>
+
+        <div class="absolute left-10 top-10 font-mono text-xs text-zinc-700 opacity-60">ERROR_CODE_404_PAGE_NOT_FOUND</div>
+        <div class="absolute bottom-10 right-10 font-mono text-xs text-zinc-700 opacity-60">SYSTEM_HALTED</div>
+        <%- include('partials/toast') %>
+    </body>
+</html>

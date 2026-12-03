@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+        <style>
+            body {
+                background-color: #1f2937;
+                color: #e5e7eb;
+                font-family: 'Montserrat', sans-serif;
+            }
+            .admin-card {
+                background-color: #374151;
+                border: 1px solid #4b5563;
+            }
+            .admin-link {
+                background-color: #4f46e5;
+            }
+            .admin-link:hover {
+                background-color: #4338ca;
+            }
+            .admin-link-green {
+                background-color: #059669;
+            }
+            .admin-link-green:hover {
+                background-color: #047857;
+            }
+            .admin-link-yellow {
+                background-color: #d97706;
+            }
+            .admin-link-yellow:hover {
+                background-color: #b45309;
+            }
+            .message {
+                padding: 0.75rem;
+                margin-bottom: 1rem;
+                border-radius: 0.25rem;
+                font-size: 0.9rem;
+            }
+            .message.success {
+                background-color: #10b981;
+                color: white;
+            }
+            .message.error {
+                background-color: #ef4444;
+                color: white;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen">
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'overview', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+        <main class="container mx-auto px-4 py-8">
+            <% if (locals.success_msg && locals.success_msg.length > 0) { %>
+            <div class="message success max-w-3xl mx-auto">
+                <i class="fas fa-check-circle mr-2"></i>
+                <%= locals.success_msg %>
+            </div>
+            <% } %> <% if (locals.error_msg && locals.error_msg.length > 0) { %>
+            <div class="message error max-w-3xl mx-auto">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <%= locals.error_msg %>
+            </div>
+            <% } %>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">📊 Real-time Stats</h3>
+                    <p class="text-4xl font-bold text-cyan-400"><i class="fas fa-chart-line"></i></p>
+                    <a href="/admin/stats" class="mt-4 inline-block admin-link text-white font-semibold py-2 px-4 rounded transition">Podgląd</a>
+                </div>
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">Oczekujące Reklamy Serwerów</h3>
+                    <p class="text-4xl font-bold text-indigo-400"><%= pendingServerAdsCount %></p>
+                    <a href="/admin/pending/servers" class="mt-4 inline-block admin-link text-white font-semibold py-2 px-4 rounded transition">Zarządzaj</a>
+                </div>
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">Oczekujące Reklamy Botów</h3>
+                    <p class="text-4xl font-bold text-purple-400"><%= pendingBotAdsCount %></p>
+                    <a href="/admin/pending/bots" class="mt-4 inline-block admin-link text-white font-semibold py-2 px-4 rounded transition">Zarządzaj</a>
+                </div>
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">Zarządzaj Premium</h3>
+                    <p class="text-4xl font-bold text-yellow-400"><i class="fas fa-star"></i></p>
+                    <a href="/admin/premium" class="mt-4 inline-block admin-link-yellow text-white font-semibold py-2 px-4 rounded transition">Zarządzaj</a>
+                </div>
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">Aktywne Reklamy Serwerów</h3>
+                    <p class="text-4xl font-bold text-green-400"><%= liveServerAdsCount %></p>
+                    <a href="/admin/live/servers" class="mt-4 inline-block admin-link-green text-white font-semibold py-2 px-4 rounded transition">
+                        Przeglądaj
+                    </a>
+                </div>
+                <div class="admin-card p-6 rounded-lg shadow-lg text-center">
+                    <h3 class="text-xl font-semibold mb-2">Aktywne Reklamy Botów</h3>
+                    <p class="text-4xl font-bold text-pink-400"><%= liveBotAdsCount %></p>
+                    <a
+                        href="/admin/live/bots"
+                        class="mt-4 inline-block admin-link-green text-white font-semibold py-2 px-4 rounded transition"
+                        style="background-color: #db2777; hover:background-color: #c21a68;"
+                    >
+                        Przeglądaj
+                    </a>
+                </div>
+            </div>
+        </main>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

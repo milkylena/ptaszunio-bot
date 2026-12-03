@@ -1,0 +1,34 @@
+<script src="/web/toast.js"></script>
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const successMessages = <%- JSON.stringify((typeof success_msg !== 'undefined' && success_msg) ? success_msg : []) %>;
+        const errorMessages = <%- JSON.stringify((typeof error_msg !== 'undefined' && error_msg) ? error_msg : []) %>;
+
+        const explicitMessage = <%- JSON.stringify((typeof message !== 'undefined' && message) ? message : null) %>;
+        const explicitError = <%- JSON.stringify((typeof error !== 'undefined' && error) ? error : null) %>;
+
+        const queue = [];
+
+        (Array.isArray(successMessages) ? successMessages : [successMessages]).forEach((m) => {
+            const t = String(m || '').trim();
+            if (t) queue.push({ type: 'success', message: t });
+        });
+        (Array.isArray(errorMessages) ? errorMessages : [errorMessages]).forEach((m) => {
+            const t = String(m || '').trim();
+            if (t) queue.push({ type: 'error', message: t });
+        });
+
+        if (explicitMessage) {
+            const t = String(explicitMessage || '').trim();
+            if (t) queue.push({ type: 'success', message: t });
+        }
+        if (explicitError) {
+            const t = String(explicitError || '').trim();
+            if (t) queue.push({ type: 'error', message: t });
+        }
+
+        if (!queue.length) return;
+        if (typeof window.showToast !== 'function') return;
+        queue.forEach((item) => window.showToast(item.message, item.type));
+    });
+</script>

@@ -1,0 +1,6 @@
+{
+    "serverAdIntervalMinutes": 10,
+    "botAdIntervalMinutes": 15,
+    "sendDelayMs": 500,
+    "sharedAdIntervalMinutes": 10
+}

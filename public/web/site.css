@@ -1,0 +1,55 @@
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        linear-gradient(rgba(5, 5, 10, 0.78), rgba(8, 8, 18, 0.9)),
+        url('/bannerPToka.png') center center / cover no-repeat;
+    transform: scale(1.05);
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: none;
+}
+
+.section-divider {
+    position: relative;
+    height: 72px;
+    margin: 0;
+    pointer-events: none;
+}
+
+.section-divider::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(820px, 92%);
+    height: 1px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(139, 92, 246, 0.00) 8%,
+        rgba(139, 92, 246, 0.20) 50%,
+        rgba(139, 92, 246, 0.00) 92%,
+        transparent 100%
+    );
+}
+
+.section-divider::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(420px, 65%);
+    height: 56px;
+    transform: translate(-50%, -50%);
+    background: none;
+}

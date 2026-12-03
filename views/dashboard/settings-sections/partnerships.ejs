@@ -1,0 +1,70 @@
+<section id="section-partnerships" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Partnerstwa
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="partnerships-form" data-api="partnerships" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał partnerstw</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz partnerstwa --</option>
+                                <% if (textChannels?.length) { %>
+                                <optgroup label="Kanały tekstowe">
+                                    <% textChannels.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </optgroup>
+                                <% } %>
+                                <% if (forumChannels?.length) { %>
+                                <optgroup label="Kanały forum">
+                                    <% forumChannels.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">Forum: <%= channel.name %></option>
+                                    <% }) %>
+                                </optgroup>
+                                <% } %>
+                            </select>
+                            <p class="field-description">Wybierz kanał tekstowy lub kanał forum poprzez który partnerstwa będą działać w postach tego forum.</p>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Rola dla partnerów</label>
+                            <select name="roleId" class="form-input">
+                                <option value="">-- Brak roli --</option>
+                                <% roles?.forEach(role => { %>
+                                    <% if(role.id !== guild.id) { %>
+                                        <option value="<%= role.id %>">@<%= role.name %></option>
+                                    <% } %>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Kanał głosowy z licznikami partnerstw</label>
+                            <select name="statsVoiceChannelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz liczniki --</option>
+                                <% voiceChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">Kanał: <%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Format nazwy kanału głosowego</label>
+                            <input type="text" name="statsVoiceFormat" class="form-input" placeholder="Kanał Partnerstwa: {{total}} (dzisiaj: {{today}})" maxlength="100">
+                            <p class="field-description">Dostępne placeholder'y: <code>{{total}}</code> całkowita liczba, <code>{{today}}</code> dzisiaj.</p>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Wiadomość dla partnera</label>
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/partnerships" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                        </div>
+
+                    </form>
+                </section>

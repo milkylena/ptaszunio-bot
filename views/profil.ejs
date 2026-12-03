@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <% const _profDesc = 'Profil użytkownika ' + profileUser.username + ' na platformie Ptaszunio. Poziom: ' + levelData.level + ', odznak: ' + (badges ?
+        badges.length : 0) + '. Miejsce w rankingu: #' + rank + '.'; %> <% const _profAvatar = profileUser.displayAvatarURL({ size: 256 }); %> <% const _profUrl
+        = instance.siteUrl + '/profil/' + profileUser.id; %>
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+        <title><%= profileUser.username %> Profil Discord | Ptaszunio</title>
+        <meta name="description" content="<%= _profDesc %>" />
+        <meta
+            name="keywords"
+            content="<%= profileUser.username %> discord, profil discord ptaszunio, ranking discord, odznaki discord, poziom discord, statystyki discord"
+        />
+        <meta name="revisit-after" content="7 days" />
+
+        <link rel="canonical" href="<%= _profUrl %>" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <meta property="og:type" content="profile" />
+        <meta property="og:url" content="<%= _profUrl %>" />
+        <meta property="og:site_name" content="Ptaszunio" />
+        <meta property="og:title" content="<%= profileUser.username %> Profil Discord" />
+        <meta property="og:description" content="<%= _profDesc %>" />
+        <meta property="og:image" content="<%= _profAvatar %>" />
+        <meta property="og:image:width" content="256" />
+        <meta property="og:image:height" content="256" />
+        <meta property="og:image:alt" content="Avatar <%= profileUser.username %>" />
+        <meta property="og:locale" content="pl_PL" />
+        <meta property="profile:username" content="<%= profileUser.username %>" />
+
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="<%= profileUser.username %> Profil Ptaszunio" />
+        <meta name="twitter:description" content="<%= _profDesc %>" />
+        <meta name="twitter:image" content="<%= _profAvatar %>" />
+        <meta name="twitter:image:alt" content="<%= profileUser.username %>" />
+
+        <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "Person",
+              "name": "<%= profileUser.username.replace(/"/g, '\\"') %>",
+              "description": "<%= _profDesc.replace(/"/g, '\\"') %>",
+              "url": "<%= _profUrl %>",
+              "image": "<%= _profAvatar %>",
+              "memberOf": { "@type": "WebSite", "name": "Ptaszunio", "url": "<%= instance.siteUrl %>" }
+            }
+        </script>
+
+        <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Ptaszunio",
+                  "item": "<%= instance.siteUrl %>"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Ranking",
+                  "item": "<%= instance.siteUrl %>/ranking"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "<%= profileUser.username.replace(/"/g, '\\"') %>",
+                  "item": "<%= _profUrl %>"
+                }
+              ]
+            }
+        </script>
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+                --warning: #f59e0b;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                transition: all 0.2s ease;
+                padding: 1.5rem;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                font-size: 1rem;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .btn-secondary {
+                background: #1e1e2a;
+                color: var(--text-light);
+                border: 1px solid var(--border-color);
+            }
+
+            .btn-secondary:hover {
+                background: #2a2a3a;
+            }
+
+            .btn-sm {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+
+            .profile-hero {
+                padding: 4rem 0 2rem;
+                border-bottom: 1px solid var(--border-color);
+                margin-bottom: 2rem;
+            }
+
+            @media (min-width: 768px) {
+                .profile-hero {
+                    padding: 5rem 0 3rem;
+                }
+            }
+
+            .profile-avatar {
+                width: 8rem;
+                height: 8rem;
+                border-radius: 50%;
+                border: 4px solid var(--primary-color);
+                object-fit: cover;
+                transition: transform 0.2s;
+            }
+
+            .profile-avatar:hover {
+                transform: scale(1.05);
+            }
+
+            @media (min-width: 768px) {
+                .profile-avatar {
+                    width: 10rem;
+                    height: 10rem;
+                }
+            }
+
+            .level-badge {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+                width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                border: 2px solid var(--text-light);
+                position: absolute;
+                bottom: -0.25rem;
+                right: -0.25rem;
+            }
+
+            @media (min-width: 768px) {
+                .level-badge {
+                    width: 3rem;
+                    height: 3rem;
+                    font-size: 1.25rem;
+                }
+            }
+
+            .info-badge {
+                background: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.5rem;
+                padding: 0.5rem 1rem;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin: 2rem 0;
+            }
+
+            @media (min-width: 640px) {
+                .stats-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+
+            .stat-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.5rem 1rem;
+                text-align: center;
+                transition: border-color 0.2s;
+            }
+
+            .stat-card:hover {
+                border-color: var(--primary-color);
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 0.25rem;
+            }
+
+            @media (min-width: 768px) {
+                .stat-number {
+                    font-size: 2rem;
+                }
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+            }
+
+            @media (min-width: 768px) {
+                .stat-label {
+                    font-size: 0.875rem;
+                }
+            }
+
+            .progress-bar {
+                width: 100%;
+                height: 0.75rem;
+                background: #1e1e2a;
+                border-radius: 0.5rem;
+                overflow: hidden;
+                margin: 1rem 0;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+                border-radius: 0.5rem;
+                transition: width 0.3s ease;
+            }
+
+            .badges-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            @media (min-width: 640px) {
+                .badges-grid {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+            }
+
+            @media (min-width: 1024px) {
+                .badges-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+
+            .badge-item {
+                background: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.75rem;
+                padding: 1.25rem 1rem;
+                text-align: center;
+                transition: all 0.2s;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                height: 100%;
+            }
+
+            .badge-item:hover {
+                border-color: var(--primary-color);
+                transform: translateY(-2px);
+            }
+
+            .badge-icon {
+                font-size: 2.5rem;
+                margin-bottom: 0.75rem;
+                color: var(--primary-color);
+            }
+
+            .badge-icon-img {
+                width: 3rem;
+                height: 3rem;
+                object-fit: contain;
+                margin-bottom: 0.75rem;
+            }
+
+            .badge-name {
+                font-size: 0.9rem;
+                font-weight: 600;
+                margin-bottom: 0.25rem;
+                color: var(--text-light);
+            }
+
+            .badge-description {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                line-height: 1.4;
+            }
+
+            .count-badge {
+                background: #1e1e2a;
+                border: 1px solid var(--primary-color);
+                color: var(--primary-color);
+                border-radius: 2rem;
+                padding: 0.25rem 1rem;
+                font-size: 0.875rem;
+                font-weight: 600;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 3rem 1rem;
+                color: var(--text-muted);
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+                color: var(--primary-color);
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+            section {
+                padding: 2rem 0;
+            }
+
+            @media (min-width: 768px) {
+                section {
+                    padding: 3rem 0;
+                }
+            }
+
+            .container {
+                width: 100%;
+                max-width: 1280px;
+                margin-left: auto;
+                margin-right: auto;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .online-widget {
+                position: fixed;
+                bottom: 1rem;
+                right: 1rem;
+                background: var(--dark-card);
+                border: 1px solid var(--primary-color);
+                border-radius: 2rem;
+                padding: 0.5rem 1rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+                z-index: 40;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            @media (min-width: 768px) {
+                .online-widget {
+                    bottom: 2rem;
+                    right: 2rem;
+                }
+            }
+
+            .online-dot {
+                width: 0.5rem;
+                height: 0.5rem;
+                background: var(--success-color);
+                border-radius: 50%;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+                z-index: 100;
+                transition: width 0.1s;
+            }
+
+            .cookie-consent {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--dark-card);
+                border-top: 1px solid var(--border-color);
+                padding: 1rem;
+                z-index: 50;
+            }
+
+            .truncate {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            .gradient-text {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <div class="scroll-progress" id="scrollProgress"></div>
+
+        <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <section class="profile-hero">
+            <div class="container">
+                <div class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
+                    <div class="relative">
+                        <img
+                            src="<%= profileUser.displayAvatarURL({ size: 256 }) %>"
+                            alt="Avatar <%= profileUser.username %>"
+                            class="profile-avatar"
+                            onerror="
+                                this.onerror = null;
+                                this.src =
+                                    'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%20viewBox%3D%220%200%20256%20256%22%3E%3Crect%20width%3D%22256%22%20height%3D%22256%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%22128%22%20y%3D%22160%22%20font-size%3D%22120%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%3E<%= profileUser.username.charAt(0).toUpperCase() %>%3C%2Ftext%3E%3C%2Fsvg%3E';
+                            "
+                        />
+                        <div class="level-badge"><%= levelData.level %></div>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h1 class="text-3xl md:text-4xl font-bold mb-2 gradient-text"><%= profileUser.username %></h1>
+                        <p class="text-lg text-gray-400 mb-3"><%= profileUser.globalName || profileUser.username %></p>
+                        <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+                            <div class="info-badge">
+                                <i class="fas fa-trophy text-[#8b5cf6]"></i>
+                                <span class="text-gray-400">Pozycja:</span>
+                                <span class="text-white font-bold">#<%= rank %></span>
+                            </div>
+                            <div class="info-badge">
+                                <i class="fas fa-star text-[#8b5cf6]"></i>
+                                <span class="text-gray-400">Doświadczenie:</span>
+                                <span class="text-white font-bold"><%= levelData.exp.toLocaleString('pl-PL') %> EXP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="container flex-grow">
+
+            <div class="card mb-8">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold mb-1 gradient-text">Poziom <%= levelData.level %></h2>
+                        <p class="text-sm text-gray-400">
+                            Do następnego poziomu:
+                            <span class="font-semibold text-white"><%= (neededExp - levelData.exp).toLocaleString('pl-PL') %> EXP</span>
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-semibold text-white"><%= levelData.exp.toLocaleString('pl-PL') %> / <%= neededExp.toLocaleString('pl-PL') %></p>
+                        <p class="text-sm text-gray-400"><%= progressPercent %>% ukończono</p>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: <%= progressPercent %>%;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold gradient-text">Zdobyte Odznaki</h2>
+                    <div class="flex items-center gap-2">
+                        <div class="count-badge"><%= badges ? badges.length : 0 %> odznak</div>
+                        <% if (isDeveloper) { %>
+                        <button id="assignBadgeBtn" class="btn btn-primary btn-sm" title="Nadaj odznakę">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <% } %>
+                    </div>
+                        <% if (isDeveloper) { %>
+                        <div id="assignBadgeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 hidden">
+                            <div class="bg-[#171725] text-white rounded-lg shadow-lg w-full max-w-md w-[95vw] p-4 md:p-6 relative max-h-[90vh] flex flex-col border border-[#2a2a3a]">
+                                <button id="closeAssignBadgeModal" class="absolute top-2 right-2 text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+                                <h3 class="text-xl font-bold mb-4 text-center gradient-text">Nadaj lub usuń odznakę</h3>
+                                <div id="badgeListContainer" class="overflow-y-auto max-h-60 md:max-h-72 border border-[#2a2a3a] rounded mb-3 p-2 bg-[#1e1e2a]">
+                                    <div class="text-center text-gray-400">Ładowanie odznak...</div>
+                                </div>
+                                <div id="badgePreview" class="mt-2 hidden"></div>
+                                <div class="flex gap-2 mt-4">
+                                    <button id="confirmAssignBadge" class="btn btn-primary flex-1 hidden"><i class="fas fa-plus"></i> Nadaj odznakę</button>
+                                    <button id="confirmRemoveBadge" class="btn btn-secondary flex-1 hidden"><i class="fas fa-trash"></i> Usuń odznakę</button>
+                                </div>
+                                <div id="assignBadgeMsg" class="mt-2 text-center text-sm"></div>
+                            </div>
+                        </div>
+                        <% } %>
+                </div>
+
+                <% if (badges && badges.length > 0) { %>
+                <div class="badges-grid">
+                    <% badges.forEach(badge => { %>
+                    <div class="badge-item" title="<%= badge.description %>">
+                        <% if (badge.isCustom) { %>
+                        <img
+                            src="<%= badge.imageUrl %>"
+                            alt="<%= badge.name %>"
+                            class="badge-icon-img"
+                            onerror="
+                                this.onerror = null;
+                                this.style.display = 'none';
+                                this.nextElementSibling.style.display = 'block';
+                            "
+                        />
+                        <span class="badge-icon" style="display: none">
+                            <i class="fas fa-trophy"></i>
+                        </span>
+                        <% } else { %>
+                        <span class="badge-icon"><%= badge.emoji || '🏆' %></span>
+                        <% } %>
+                        <h3 class="badge-name"><%= badge.name %></h3>
+                        <p class="badge-description"><%= badge.description %></p>
+                    </div>
+                    <% }); %>
+                </div>
+                <% } else { %>
+                <div class="empty-state">
+                    <i class="fas fa-trophy"></i>
+                    <h3 class="text-lg font-semibold mb-2">Brak odznak</h3>
+                    <p class="text-sm text-gray-400">Ten użytkownik nie zdobył jeszcze żadnych odznak.</p>
+                    <p class="text-xs text-gray-500 mt-2">Aktywność w społeczności pozwala zdobywać nowe odznaki!</p>
+                </div>
+                <% } %>
+            </div>
+        </main>
+
+        <div id="cookieConsent" class="cookie-consent hidden">
+            <div class="container flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-400">
+                    Strona używa plików cookies.
+                    <a href="/privacy#cookies" class="text-purple-400 hover:underline">Więcej info</a>
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="acceptCookies()" class="btn btn-primary btn-sm">Akceptuję</button>
+                    <button onclick="declineCookies()" class="btn btn-secondary btn-sm">Odrzuć</button>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <script>
+                    <% if (isDeveloper) { %>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const assignBtn = document.getElementById('assignBadgeBtn');
+                        const modal = document.getElementById('assignBadgeModal');
+                        const closeBtn = document.getElementById('closeAssignBadgeModal');
+                        const badgeListContainer = document.getElementById('badgeListContainer');
+                        const badgePreview = document.getElementById('badgePreview');
+                        const confirmBtn = document.getElementById('confirmAssignBadge');
+                        const removeBtn = document.getElementById('confirmRemoveBadge');
+                        const assignMsg = document.getElementById('assignBadgeMsg');
+                        let selectedBadgeId = null;
+                        if (assignBtn) {
+                            assignBtn.addEventListener('click', async function () {
+                                modal.classList.remove('hidden');
+                                assignMsg.textContent = '';
+                                badgePreview.classList.add('hidden');
+                                confirmBtn.classList.add('hidden');
+                                selectedBadgeId = null;
+                                badgeListContainer.innerHTML = '<div class="text-center text-gray-500">Ładowanie odznak...</div>';
+                                try {
+                                    const res = await fetch('/api/badges/all');
+                                    const data = await res.json();
+                                    if (data.success && Array.isArray(data.badges)) {
+                                        badgeListContainer.innerHTML = '<div class="grid grid-cols-2 gap-2">' +
+                                            data.badges.map(badge => {
+                                                let emojiHtml = '';
+                                                const match = badge.emoji && badge.emoji.match(/^<a?:(\w+):(\d+)>$/);
+                                                if (match) {
+                                                    const isAnimated = badge.emoji.startsWith('<a:');
+                                                    emojiHtml = `<img src='https://cdn.discordapp.com/emojis/${match[2]}.${isAnimated ? 'gif' : 'png'}' alt='${badge.name}' style='width:2.2em;height:2.2em;display:inline-block;vertical-align:middle;' />`;
+                                                } else if (badge.emoji) {
+                                                    emojiHtml = `<span class='text-2xl'>${badge.emoji}</span>`;
+                                                }
+                                                return `
+                                                    <button class="badge-item border border-[#2a2a3a] bg-[#23233a] p-2 rounded hover:border-purple-500 transition-all flex flex-col items-center" data-badge-id="${badge.badgeId}">
+                                                        ${emojiHtml}
+                                                        <div class="font-bold mt-1 text-white">${badge.name}</div>
+                                                    </button>
+                                                `;
+                                            }).join('') + '</div>';
+                                        badgeListContainer.querySelectorAll('.badge-item').forEach(btn => {
+                                            btn.addEventListener('click', function () {
+                                                badgeListContainer.querySelectorAll('.badge-item').forEach(b => b.classList.remove('border-purple-500'));
+                                                btn.classList.add('border-purple-500');
+                                                selectedBadgeId = btn.getAttribute('data-badge-id');
+                                                const badge = data.badges.find(b => b.badgeId == selectedBadgeId);
+                                                let emojiHtml = '';
+                                                const match = badge.emoji && badge.emoji.match(/^<a?:(\w+):(\d+)>$/);
+                                                if (match) {
+                                                    const isAnimated = badge.emoji.startsWith('<a:');
+                                                    emojiHtml = `<img src='https://cdn.discordapp.com/emojis/${match[2]}.${isAnimated ? 'gif' : 'png'}' alt='${badge.name}' style='width:3em;height:3em;display:inline-block;vertical-align:middle;' />`;
+                                                } else if (badge.emoji) {
+                                                    emojiHtml = `<span class='text-4xl'>${badge.emoji}</span>`;
+                                                }
+                                                badgePreview.innerHTML = `
+                                                    <div class='flex flex-col items-center'>
+                                                        <div class='mb-2'>${emojiHtml || '🏆'}</div>
+                                                        <div class='font-bold mb-1 text-white'>${badge.name}</div>
+                                                        <div class='text-gray-400 text-sm mb-1'>${badge.description || ''}</div>
+                                                        <div class='text-xs text-gray-500'>ID: ${badge.badgeId}</div>
+                                                    </div>
+                                                `;
+                                                badgePreview.classList.remove('hidden');
+                                                confirmBtn.classList.remove('hidden');
+                                                removeBtn.classList.remove('hidden');
+                                            });
+                                        });
+                                    } else {
+                                        badgeListContainer.innerHTML = '<div class="text-center text-red-500">Błąd ładowania odznak.</div>';
+                                    }
+                                } catch (e) {
+                                    badgeListContainer.innerHTML = '<div class="text-center text-red-500">Błąd ładowania odznak.</div>';
+                                }
+                            });
+                        }
+                        if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+                        if (confirmBtn) confirmBtn.addEventListener('click', async function () {
+                            if (!selectedBadgeId) return;
+                            confirmBtn.disabled = true;
+                            assignMsg.textContent = 'Przyznawanie odznaki...';
+                            try {
+                                const res = await fetch(window.location.pathname + '/assign-badge', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ badgeId: selectedBadgeId })
+                                });
+                                const data = await res.json();
+                                if (data.success) {
+                                    assignMsg.textContent = 'Odznaka została nadana!';
+                                    setTimeout(() => window.location.reload(), 1200);
+                                } else {
+                                    assignMsg.textContent = data.message || 'Błąd.';
+                                }
+                            } catch (e) {
+                                assignMsg.textContent = 'Błąd serwera.';
+                            }
+                            confirmBtn.disabled = false;
+                        });
+                        if (removeBtn) removeBtn.addEventListener('click', async function () {
+                            if (!selectedBadgeId) return;
+                            removeBtn.disabled = true;
+                            assignMsg.textContent = 'Usuwanie odznaki...';
+                            try {
+                                const res = await fetch(window.location.pathname + '/remove-badge', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ badgeId: selectedBadgeId })
+                                });
+                                const data = await res.json();
+                                if (data.success) {
+                                    assignMsg.textContent = 'Odznaka została usunięta!';
+                                    setTimeout(() => window.location.reload(), 1200);
+                                } else {
+                                    assignMsg.textContent = data.message || 'Błąd.';
+                                }
+                            } catch (e) {
+                                assignMsg.textContent = 'Błąd serwera.';
+                            }
+                            removeBtn.disabled = false;
+                        });
+                    });
+                    <% } %>
+            function checkCookies() {
+                if (!localStorage.getItem('cookiesAccepted')) {
+                    document.getElementById('cookieConsent').classList.remove('hidden');
+                }
+            }
+
+            function acceptCookies() {
+                localStorage.setItem('cookiesAccepted', 'true');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(true);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            function declineCookies() {
+                localStorage.setItem('cookiesAccepted', 'false');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(false);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                checkCookies();
+                window.addEventListener('scroll', function () {
+                    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const progress = (scrollTop / scrollHeight) * 100;
+                    document.getElementById('scrollProgress').style.width = progress + '%';
+                });
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', function () {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

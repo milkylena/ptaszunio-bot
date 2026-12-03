@@ -1,0 +1,6 @@
+{
+    "desc": "Opcje tylko i wyłącznie dla devów",
+    "devOnly": true,
+    "context": "Guild",
+    "permissions": 8
+}

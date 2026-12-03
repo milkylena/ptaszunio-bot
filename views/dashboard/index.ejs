@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="robots" content="index, follow" />
+        <meta name="description" content="Przeglądaj polskie serwery i boty Discord na Ptaszunio. Znajdź społeczność lub promuj swój projekt!" />
+        <meta
+            name="keywords"
+            content="discord boty, discord serwery, polskie serwery discord, ptaszunio, boty discord polska, katalog discord, discord server list"
+        />
+        <meta name="author" content="Ptaszunio" />
+        <link rel="canonical" href="<%= instance.siteUrl %>/" />
+        <link rel="icon" type="image/png" href="<%= favicon || '/favicon.png' %>" />
+        <title>Ptaszunio - Moje Serwery</title>
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="<%= instance.siteUrl %>" />
+        <meta property="og:title" content="Ptaszunio - Moje Serwery Discord" />
+        <meta property="og:description" content="Zarządzaj swoimi serwerami Discord na Ptaszunio." />
+        <meta property="og:image" content="<%= favicon || (instance.siteUrl + '/favicon.png') %>" />
+        <meta property="og:site_name" content="Ptaszunio" />
+        <meta property="og:locale" content="pl_PL" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Ptaszunio - Moje Serwery" />
+        <meta name="twitter:description" content="Zarządzaj swoimi serwerami Discord." />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+            }
+
+            body {
+                background: transparent;
+                color: var(--text-light);
+                min-height: 100vh;
+            }
+
+            .server-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.25rem;
+                transition: all 0.2s ease;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+                position: relative;
+                display: block;
+                text-decoration: none;
+                color: inherit;
+            }
+
+            .server-card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .server-card.disabled {
+                opacity: 0.7;
+                cursor: default;
+            }
+
+            .server-card.disabled:hover {
+                transform: none;
+                border-color: var(--border-color);
+            }
+
+            .server-card-content {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                width: 100%;
+            }
+
+            .server-avatar {
+                width: 4rem;
+                height: 4rem;
+                border-radius: 50%;
+                border: 2px solid var(--border-color);
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 640px) {
+                .server-avatar {
+                    width: 4.5rem;
+                    height: 4.5rem;
+                }
+            }
+
+            .server-avatar-placeholder {
+                width: 4rem;
+                height: 4rem;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.75rem;
+                font-weight: bold;
+                color: white;
+                border: 2px solid var(--border-color);
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 640px) {
+                .server-avatar-placeholder {
+                    width: 4.5rem;
+                    height: 4.5rem;
+                    font-size: 2rem;
+                }
+            }
+
+            .status-badge {
+                position: absolute;
+                top: 0.75rem;
+                right: 0.75rem;
+                width: 1.5rem;
+                height: 1.5rem;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.75rem;
+                border: 2px solid var(--dark-card);
+            }
+
+            .status-badge.online {
+                background-color: var(--success-color);
+                color: white;
+            }
+
+            .status-badge.offline {
+                background-color: var(--error-color);
+                color: white;
+            }
+
+            .btn-invite {
+                background: linear-gradient(135deg, #5865f2, #4752c4);
+                color: white;
+                padding: 0.5rem 1rem;
+                border-radius: 0.75rem;
+                font-weight: 600;
+                font-size: 0.875rem;
+                transition: opacity 0.2s;
+                white-space: nowrap;
+                flex-shrink: 0;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .btn-invite:hover {
+                opacity: 0.9;
+            }
+
+            .message-box {
+                border-radius: 0.75rem;
+                padding: 1rem 1.25rem;
+                margin-bottom: 1.5rem;
+                border: 1px solid;
+                font-size: 0.95rem;
+            }
+
+            .message-success {
+                background-color: rgba(16, 185, 129, 0.1);
+                border-color: rgba(16, 185, 129, 0.3);
+                color: #34d399;
+            }
+
+            .message-error {
+                background-color: rgba(239, 68, 68, 0.1);
+                border-color: rgba(239, 68, 68, 0.3);
+                color: #f87171;
+            }
+
+            .page-header {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+                font-weight: 800;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                margin-bottom: 0.5rem;
+            }
+
+            @media (min-width: 768px) {
+                .page-header h1 {
+                    font-size: 2.5rem;
+                }
+            }
+
+            .page-header p {
+                font-size: 1rem;
+                color: var(--text-muted);
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .servers-section {
+                margin-bottom: 2.5rem;
+            }
+
+            .section-header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 1.25rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .section-icon {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 0.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 0.75rem;
+                font-size: 1rem;
+            }
+
+            .servers-with-bot .section-icon {
+                background: rgba(16, 185, 129, 0.2);
+                color: var(--success-color);
+            }
+
+            .servers-without-bot .section-icon {
+                background: rgba(239, 68, 68, 0.2);
+                color: var(--error-color);
+            }
+
+            .section-title {
+                font-size: 1.25rem;
+                font-weight: 700;
+            }
+
+            .section-subtitle {
+                font-size: 0.875rem;
+                color: var(--text-muted);
+                margin-left: auto;
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 3rem 1rem;
+                color: var(--text-muted);
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+            .empty-state p {
+                font-size: 1rem;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            footer {
+                border-top: 1px solid var(--border-color);
+                margin-top: 3rem;
+                padding: 1.5rem;
+                text-align: center;
+                color: var(--text-muted);
+                font-size: 0.875rem;
+            }
+        </style>
+
+        <script src="/socket.io/socket.io.js"></script>
+        <script src="/js/realtime.js"></script>
+    </head>
+    <body class="dashboard flex flex-col min-h-screen">
+        <%- include('../partials/header', { locals, eaid: 5 }) %>
+
+        <main class="flex-grow container mx-auto px-4 py-8">
+            <div class="page-header">
+                <h1>Moje Serwery</h1>
+                <p>Wybierz serwer, aby zarządzać jego reklamą lub skonfigurować bota.</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto mb-8">
+                <% if (locals.success_msg && success_msg.length > 0) { %>
+                <div class="message-box message-success">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <%- success_msg %>
+                </div>
+                <% } %> <% if (locals.error_msg && error_msg.length > 0) { %>
+                <div class="message-box message-error">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <%- error_msg %>
+                </div>
+                <% } %>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <% if (guilds && guilds.length > 0) { %> <% const serversWithBot = guilds.filter(g => g.botIsOn); %> <% if (serversWithBot.length > 0) { %>
+                <div class="servers-section servers-with-bot">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <h2 class="section-title">Serwery z botem</h2>
+                        <span class="section-subtitle"><%= serversWithBot.length %> serwerów</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <% serversWithBot.forEach(guild => { %>
+                        <a href="/dashboard/<%= guild.id %>" class="server-card">
+                            <span class="status-badge online"><i class="fas fa-check"></i></span>
+
+                            <div class="server-card-content">
+                                <div class="flex-shrink-0">
+                                    <% if (guild.icon) { %>
+                                    <img
+                                        src="<%= guild.icon %>"
+                                        alt="<%= guild.name %>"
+                                        class="server-avatar"
+                                        onerror="
+                                            this.onerror = null;
+                                            this.style.display = 'none';
+                                            this.parentElement.querySelector('.server-avatar-placeholder').style.display = 'flex';
+                                        "
+                                    />
+                                    <div class="server-avatar-placeholder" style="display: none"><%= guild.name.charAt(0).toUpperCase() %></div>
+                                    <% } else { %>
+                                    <div class="server-avatar-placeholder"><%= guild.name.charAt(0).toUpperCase() %></div>
+                                    <% } %>
+                                </div>
+
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="font-bold text-lg truncate"><%= guild.name %></h3>
+                                    <p class="text-sm text-gray-400">Kliknij, aby zarządzać</p>
+                                </div>
+
+                                <i class="fas fa-chevron-right text-gray-500"></i>
+                            </div>
+
+                        </a>
+                        <% }) %>
+                    </div>
+                </div>
+                <% } %> <% const serversWithoutBot = guilds.filter(g => !g.botIsOn); %> <% if (serversWithoutBot.length > 0) { %>
+                <div class="servers-section servers-without-bot">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-times"></i>
+                        </div>
+                        <h2 class="section-title">Serwery bez bota</h2>
+                        <span class="section-subtitle"><%= serversWithoutBot.length %> serwerów</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <% serversWithoutBot.forEach(guild => { %>
+                        <div class="server-card disabled">
+                            <span class="status-badge offline"><i class="fas fa-times"></i></span>
+
+                            <div class="server-card-content">
+                                <div class="flex-shrink-0">
+                                    <% if (guild.icon) { %>
+                                    <img
+                                        src="<%= guild.icon %>"
+                                        alt="<%= guild.name %>"
+                                        class="server-avatar"
+                                        onerror="
+                                            this.onerror = null;
+                                            this.style.display = 'none';
+                                            this.parentElement.querySelector('.server-avatar-placeholder').style.display = 'flex';
+                                        "
+                                    />
+                                    <div class="server-avatar-placeholder" style="display: none"><%= guild.name.charAt(0).toUpperCase() %></div>
+                                    <% } else { %>
+                                    <div class="server-avatar-placeholder"><%= guild.name.charAt(0).toUpperCase() %></div>
+                                    <% } %>
+                                </div>
+
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="font-bold text-lg truncate"><%= guild.name %></h3>
+                                    <p class="text-sm text-red-400">Bot nie jest na serwerze</p>
+                                </div>
+
+                                <a
+                                    href="https://discord.com/api/oauth2/authorize?client_id=<%= bot.user.id %>&permissions=8&scope=bot%20applications.commands&guild_id=<%= guild.id %>"
+                                    target="_blank"
+                                    class="btn-invite"
+                                    onclick="event.stopPropagation()"
+                                >
+                                    <i class="fas fa-plus"></i>
+                                    ZaproŁ
+                                </a>
+                            </div>
+                        </div>
+                        <% }) %>
+                    </div>
+                </div>
+                <% } %> <% } else { %>
+                <div class="empty-state">
+                    <i class="fas fa-server"></i>
+                    <p>Nie znaleziono serwerów, na których masz uprawnienia do zarządzania.</p>
+                    <p class="text-sm mt-2">Upewnij się, że masz odpowiednie uprawnienia na serwerze Discord.</p>
+                </div>
+                <% } %>
+            </div>
+        </main>
+
+        <footer>
+            <p>© <%= new Date().getFullYear() %> Ptaszunio. Wszelkie prawa zastrzeżone.</p>
+        </footer>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('img').forEach((img) => {
+                    if (img.complete && img.naturalHeight === 0) {
+                        handleImageError(img);
+                    }
+
+                    img.addEventListener('error', function () {
+                        handleImageError(this);
+                    });
+                });
+
+                function handleImageError(img) {
+                    const parent = img.parentElement;
+                    if (parent) {
+                        img.style.display = 'none';
+                        const placeholder = parent.querySelector('.server-avatar-placeholder');
+                        if (placeholder) {
+                            placeholder.style.display = 'flex';
+                        }
+                    }
+                }
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', () => {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+            });
+        </script>
+
+        <script>
+            (function initRealtimeDashboard() {
+                if (typeof RealtimeClient === 'undefined') {
+                    console.warn('[DASHBOARD] RealtimeClient not loaded');
+                    return;
+                }
+                const userDiscordId = '<%= user?.discordId || "" %>';
+                const userGuilds = <%- JSON.stringify(guilds || []) %>;
+
+                if (!userDiscordId || userGuilds.length === 0) {
+                    return;
+                }
+
+                console.log('[DASHBOARD] Inicjalizuję real-time updates dla', userGuilds.length, 'serwerów');
+                const primaryGuildId = userGuilds[0]?.id;
+
+                if (!primaryGuildId) return;
+
+                const rtClient = new RealtimeClient({
+                    userId: userDiscordId,
+                    guildId: primaryGuildId,
+                    autoConnect: true
+                });
+                rtClient.on('connected', () => {
+                    console.log('[DASHBOARD] ✅ Połączono z real-time service');
+                    updateConnectionStatus('online');
+                    loadDashboardStats();
+                });
+
+                rtClient.on('disconnected', () => {
+                    console.log('[DASHBOARD] ❌ RozŁączono z real-time service');
+                    updateConnectionStatus('offline');
+                });
+
+                rtClient.on('settings:changed', (data) => {
+                    console.log('[DASHBOARD] ⚠️™⚠️ Ustawienia zmienione:', data);
+                });
+
+                rtClient.on('error', (error) => {
+                    console.error('[DASHBOARD] ❌ Błąd:', error);
+                });
+                function updateConnectionStatus(status) {
+                    const statusEl = document.getElementById('connection-status');
+                    if (statusEl) {
+                        statusEl.className = status === 'online' ? 'text-green-500' : 'text-red-500';
+                        statusEl.textContent = status === 'online' ? 'dzz? Online' : '📊 Offline';
+                    }
+                }
+                async function loadDashboardStats() {
+                    try {
+                        const stats = await rtClient.getGuildStats();
+                        if (stats) {
+                            updateStatsUI(stats);
+                        }
+                    } catch (error) {
+                        console.error('[DASHBOARD] Błąd pobierania statystyk:', error);
+                    }
+                }
+                function updateStatsUI(stats) {
+                    const memberCountEl = document.getElementById('dashboard-member-count');
+                    const messageCountEl = document.getElementById('dashboard-message-count');
+                    const commandCountEl = document.getElementById('dashboard-command-count');
+
+                    if (memberCountEl && stats.members) memberCountEl.textContent = stats.members;
+                    if (messageCountEl && stats.messagesLast24h) messageCountEl.textContent = stats.messagesLast24h;
+                    if (commandCountEl && stats.commandsLastHour) commandCountEl.textContent = stats.commandsLastHour;
+                }
+                setInterval(loadDashboardStats, 30000);
+                window.rtClient = rtClient;
+                console.log('[DASHBOARD] Real-time client dostępny jako window.rtClient');
+            })();
+        </script>
+
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

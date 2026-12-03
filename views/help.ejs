@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <title>Pomoc Ptaszunio — Jak używać Platform</title>
+        <meta
+            name="description"
+            content="Dokumentacja i pomoc dla Ptaszunio. Dowiedz się, jak korzystać z platformy, reklamować serwer Discord, posŁugiwać się botem i zarządzać społecznością."
+        />
+        <meta name="keywords" content="pomoc ptaszunio, dokumentacja discord, poradnik ptaszunio, jak reklamować serwer discord, konfiguracja bota discord" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="revisit-after" content="7 days" />
+        <link rel="canonical" href="<%= instance.siteUrl %>/help" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="/style.css" />
+        <style>
+            body {
+                background: var(--bg-dark);
+                color: var(--text-light);
+                font-family: 'Inter', sans-serif;
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+
+            .glass {
+                background: var(--glass);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--border);
+                border-radius: 1rem;
+                transition:
+                    transform 0.3s ease,
+                    box-shadow 0.3s ease;
+            }
+
+            .glass:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+            }
+
+            input {
+                background-color: var(--card-dark) !important;
+                color: var(--text-light) !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 0.75rem;
+                padding: 0.75rem 1rem;
+                transition: all 0.2s ease;
+            }
+
+            input::placeholder {
+                color: var(--text-muted);
+            }
+
+            input:focus {
+                outline: none !important;
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3) !important;
+            }
+
+            .category-btn {
+                padding: 0.5rem 1.5rem;
+                border-radius: 9999px;
+                background-color: var(--card-dark);
+                color: var(--text-light);
+                font-weight: 500;
+                transition: all 0.3s ease;
+            }
+
+            .category-btn:hover {
+                background-color: var(--primary);
+                transform: scale(1.05);
+            }
+
+            .category-btn.active {
+                background-color: var(--primary);
+                color: #ffffff;
+            }
+
+            .autocomplete-suggestions {
+                background: var(--card-dark);
+                border: 1px solid var(--border);
+                border-radius: 0.75rem;
+                max-height: 240px;
+                overflow-y: auto;
+                width: 100%;
+                position: absolute;
+                z-index: 100;
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            }
+
+            .autocomplete-suggestions div {
+                padding: 0.75rem 1rem;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+            .autocomplete-suggestions div:hover,
+            .autocomplete-suggestions div:focus {
+                background-color: var(--primary);
+                color: #ffffff;
+            }
+
+            .command-card {
+                transition: all 0.3s ease;
+            }
+
+            .command-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 8px 32px rgba(139, 92, 246, 0.2);
+            }
+
+            .copy-btn {
+                background: none;
+                border: none;
+                color: var(--text-muted);
+                transition: color 0.2s ease;
+            }
+
+            .copy-btn:hover {
+                color: var(--primary);
+            }
+
+            #mobileMenu {
+                transform: translateX(100%);
+                transition: transform 0.4s ease-in-out;
+            }
+
+            #mobileMenu.open {
+                transform: translateX(0);
+            }
+
+            @media (min-width: 768px) {
+                #mobileMenu {
+                    transform: none !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <%- include("partials/header", { locals, eaid: -1 }) %>
+
+        <main class="flex-grow py-12 px-4 sm:px-6 lg:px-8">
+            <section class="text-center max-w-5xl mx-auto mb-12">
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-4 tracking-tight">Komendy Ptaszunio</h1>
+                <p class="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
+                    Odkryj i filtruj komendy w nowy, intuicyjny sposAlb! Wyszukuj i wybieraj kategorie, aby znajdźć to, czego potrzebujesz.
+                </p>
+                <% if (isAdmin) { %>
+                <div class="mt-4">
+                    <p class="text-yellow-400 text-sm font-medium">Tryb administratora: widoczne ukryte komendy</p>
+                    <a
+                        href="/admin/komendy/dodaj"
+                        class="inline-block mt-3 px-6 py-2.5 text-sm font-semibold bg-yellow-500 hover:bg-yellow-600 rounded-full transition transform hover:scale-105"
+                    >
+                        Dodaj Komendę
+                    </a>
+                </div>
+                <% } %>
+
+                <div class="flex flex-col items-center gap-6 mt-8">
+                    <div class="relative w-full max-w-lg">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                        <input
+                            id="commandSearch"
+                            aria-label="Szukaj komendy"
+                            placeholder="Szukaj komendy, np. /reklama"
+                            class="w-full pl-10 pr-4 py-3 text-sm"
+                        />
+                        <div id="suggestions" class="autocomplete-suggestions hidden opacity-0 transition-opacity duration-300"></div>
+                    </div>
+                    <div id="categoryButtons" class="flex flex-wrap gap-3 justify-center">
+                        <button class="category-btn" data-category="">Wszystkie</button>
+                        <% categories.forEach(category => { %>
+                        <button class="category-btn" data-category="<%= category.name %>"><%= category.name %></button>
+                        <% }) %>
+                    </div>
+                </div>
+            </section>
+
+            <div id="commandList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
+                <% categories.forEach(category => { %> <% category.commands.forEach(command => { %>
+                <div class="glass command-card rounded-xl p-5" data-category="<%= category.name %>">
+                    <div class="flex items-center justify-between flex-wrap gap-3">
+                        <div class="flex items-center gap-3 flex-wrap">
+                            <strong class="text-purple-300 text-lg font-semibold">/<%= command.commandId %></strong>
+                            <span class="bg-gray-700 text-xs px-2.5 py-1 rounded-full font-mono"><%= command.usage || command.description %></span>
+                        </div>
+                        <button class="copy-btn" aria-label="Kopiuj użyjycie komendy" title="Kopiuj">
+                            <i class="fas fa-copy text-lg"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-3 leading-relaxed"><%= command.description %></p>
+                    <div class="flex gap-2 mt-3 flex-wrap">
+                        <% if (command.isPremium) { %>
+                        <span class="text-yellow-400 text-xs bg-yellow-700 bg-opacity-20 px-2.5 py-1 rounded-full">Premium</span>
+                        <% } %> <% if (command.permissions !== 'Brak') { %>
+                        <span class="text-red-400 text-xs bg-red-700 bg-opacity-20 px-2.5 py-1 rounded-full"><%= command.permissions %></span>
+                        <% } %> <% if (command.isHidden && isAdmin) { %>
+                        <span class="text-gray-400 text-xs bg-gray-700 bg-opacity-20 px-2.5 py-1 rounded-full">Ukryta</span>
+                        <% } %>
+                    </div>
+                </div>
+                <% }) %> <% }) %>
+            </div>
+        </main>
+
+        <footer class="bg-black bg-opacity-60 mt-16 py-8 text-center text-gray-500">
+            <div class="flex justify-center gap-6 mb-4 text-sm">
+                <a href="/terms" class="hover:text-purple-400 transition">Regulamin</a>
+                <a href="/privacy" class="hover:text-purple-400 transition">Polityka Prywatności</a>
+                <a href="/catalog" class="hover:text-purple-400 transition">Katalog</a>
+                <a href="<%= instance.supportUrl %>" target="_blank" rel="noopener noreferrer" class="hover:text-purple-400 transition">
+                    <i class="fab fa-discord mr-1"></i>
+                    Discord
+                </a>
+            </div>
+            <p class="text-sm">© <%= new Date().getFullYear() %> Ptaszunio. Wszelkie prawa zastrzeżone.</p>
+        </footer>
+
+        <script>
+            const input = document.getElementById('commandSearch');
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            const commandList = document.getElementById('commandList');
+            const suggestionsBox = document.getElementById('suggestions');
+            const hamburger = document.getElementById('hamburger');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const closeMenu = document.getElementById('closeMenu');
+            let selectedCategory = '';
+            hamburger?.addEventListener('click', () => {
+                mobileMenu.classList.add('open');
+            });
+
+            closeMenu?.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+            });
+
+            mobileMenu?.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.remove('open');
+                });
+            });
+            categoryButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    categoryButtons.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedCategory = btn.dataset.category;
+                    filterCommands();
+                });
+            });
+            function filterCommands() {
+                const val = input.value.toLowerCase();
+                let matches = [];
+
+                document.querySelectorAll('#commandList > div').forEach((card) => {
+                    const text = card.innerText.toLowerCase();
+                    const category = card.dataset.category;
+                    const matchesSearch = text.includes(val);
+                    const matchesCategory = !selectedCategory || category === selectedCategory;
+                    card.style.display = matchesSearch && matchesCategory ? '' : 'none';
+                    if (matchesSearch && matchesCategory && val.length > 1) {
+                        const commandName = card.querySelector('strong').innerText;
+                        matches.push(commandName);
+                    }
+                });
+
+                if (matches.length > 0 && val.length > 1) {
+                    suggestionsBox.classList.remove('hidden');
+                    setTimeout(() => suggestionsBox.classList.remove('opacity-0'), 10);
+                    suggestionsBox.innerHTML = matches.map((m) => `<div tabindex="0" role="option" aria-selected="false">${m}</div>`).join('');
+                } else {
+                    suggestionsBox.classList.add('opacity-0');
+                    setTimeout(() => suggestionsBox.classList.add('hidden'), 300);
+                }
+            }
+            input.addEventListener('input', filterCommands);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const firstSuggestion = suggestionsBox.querySelector('div');
+                    if (firstSuggestion) firstSuggestion.focus();
+                }
+            });
+            suggestionsBox.addEventListener('click', (e) => {
+                if (e.target.tagName === 'DIV') {
+                    input.value = e.target.innerText;
+                    suggestionsBox.classList.add('opacity-0');
+                    setTimeout(() => suggestionsBox.classList.add('hidden'), 300);
+                    filterCommands();
+                }
+            });
+            suggestionsBox.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = e.target.nextElementSibling;
+                    if (next) next.focus();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prev = e.target.previousElementSibling;
+                    if (prev) prev.focus();
+                    else input.focus();
+                } else if (e.key === 'Enter') {
+                    input.value = e.target.innerText;
+                    suggestionsBox.classList.add('opacity-0');
+                    setTimeout(() => suggestionsBox.classList.add('hidden'), 300);
+                    filterCommands();
+                }
+            });
+            document.querySelectorAll('.copy-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const usage = btn.previousElementSibling.querySelector('.bg-gray-700')?.textContent || '';
+                    navigator.clipboard.writeText(usage).then(() => {
+                        btn.innerHTML = '<i class="fas fa-check"></i>';
+                        setTimeout(() => {
+                            btn.innerHTML = '<i class="fas fa-copy"></i>';
+                        }, 2000);
+                    });
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

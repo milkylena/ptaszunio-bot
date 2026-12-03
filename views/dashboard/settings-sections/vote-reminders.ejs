@@ -1,0 +1,108 @@
+<section id="section-vote-reminders" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Przypomnienia o głosowaniu
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="section-form section-form-lg">
+                        <form id="bump-disboard-form" data-api="bump_disboard" class="section-form subtle-panel">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div>
+                                    <h3 class="text-white font-semibold">Disboard</h3>
+                                    <p class="text-xs text-gray-400">Przypomnienia o bumpowaniu serwera.</p>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <label class="field-label">Kanał przypomnień</label>
+                                <select name="channelId" class="form-input channel-select">
+                                    <option value="">-- Wyłącz przypomnienia --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="field-block">
+                                <label class="field-label">Rola do pingowania <span class="text-gray-500 font-normal">(opcjonalnie)</span></label>
+                                <select name="roleId" class="form-input">
+                                    <option value="">-- Brak pinga --</option>
+                                    <% roles?.forEach(role => { %>
+                                        <% if (role.id !== guild.id) { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% } %>
+                                    <% }) %>
+                                </select>
+                                <div class="mt-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-3">
+                                    <div class="flex items-start gap-3">
+                                        
+                                        <div>
+                                            <p class="text-amber-100/90 text-sm mt-1 leading-6">
+                                                Jeśli ustawisz rolę do pingowania, musisz dodać zmienną <code>{{role}}</code> w treści wiadomości. Bez tego rola nie zostanie oznaczona w przypomnieniu.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <a href="/dashboard/<%= guildId %>/compv2-editor/bump_disboard" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                    Otwórz Edytor Wiadomości
+                                </a>
+                            </div>
+
+                        </form>
+
+                        <form id="bump-ptaszunio-form" data-api="bump_ptaszunio" class="section-form subtle-panel">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div>
+                                    <h3 class="text-white font-semibold">Ptaszunio</h3>
+                                    <p class="text-xs text-gray-400">Przypomnienia o głosowaniu na serwer.</p>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <label class="field-label">Kanał przypomnień</label>
+                                <select name="channelId" class="form-input channel-select">
+                                    <option value="">-- Wyłącz przypomnienia --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="field-block">
+                                <label class="field-label">Rola do pingowania <span class="text-gray-500 font-normal">(opcjonalnie)</span></label>
+                                <select name="roleId" class="form-input">
+                                    <option value="">-- Brak pinga --</option>
+                                    <% roles?.forEach(role => { %>
+                                        <% if (role.id !== guild.id) { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% } %>
+                                    <% }) %>
+                                </select>
+                                <div class="mt-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-3">
+                                    <div class="flex items-start gap-3">
+                                        
+                                        <div>
+                                            <p class="text-amber-100/90 text-sm mt-1 leading-6">
+                                                Jeśli ustawisz rolę do pingowania, musisz dodać zmienną <code>{{role}}</code> w treści wiadomości. Bez tego rola nie zostanie oznaczona w przypomnieniu.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <a href="/dashboard/<%= guildId %>/compv2-editor/bump_ptaszunio" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                    Otwórz Edytor Wiadomości
+                                </a>
+                            </div>
+
+                        </form>
+                    </div>
+                </section>

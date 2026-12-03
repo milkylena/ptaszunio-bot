@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+
+        <title>Recenzje Użytkowników — Opinie o Ptaszunio</title>
+        <meta
+            name="description"
+            content="Przeczytaj autentyczne recenzje i opinie użytkowników Ptaszunio. Dowiedz się, co społeczność Discord mAlwi o naszej platformie katalogowania serwerów."
+        />
+        <meta name="keywords" content="recenzje ptaszunio, opinie użytkowników, recenzje discord, feedback, sistema rating, społeczność opinii" />
+
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="revisit-after" content="7 days" />
+        <link rel="canonical" href="<%= instance.siteUrl %>/reviews" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <meta property="og:title" content="Recenzje Użytkowników — Ptaszunio" />
+        <meta property="og:description" content="Autentyczne opinie i oceny społeczności Discord o platformie Ptaszunio." />
+        <meta property="og:image" content="<%= instance.siteUrl %>/banner.png" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+                z-index: -1;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                transition: all 0.2s ease;
+                padding: 1.5rem;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                font-size: 1rem;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .btn-secondary {
+                background: #1e1e2a;
+                color: var(--text-light);
+                border: 1px solid var(--border-color);
+            }
+
+            .btn-secondary:hover {
+                background: #2a2a3a;
+            }
+
+            .btn-sm {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+
+            .hero {
+                padding: 4rem 0 2rem;
+                text-align: center;
+            }
+
+            @media (min-width: 768px) {
+                .hero {
+                    padding: 5rem 0 3rem;
+                }
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+                font-weight: 800;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                margin-bottom: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .hero h1 {
+                    font-size: 2.5rem;
+                }
+            }
+
+            .hero p {
+                font-size: 1rem;
+                color: var(--text-muted);
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            @media (min-width: 768px) {
+                .hero p {
+                    font-size: 1.125rem;
+                }
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin: 2rem auto;
+                max-width: 600px;
+            }
+
+            @media (min-width: 640px) {
+                .stats-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            .stat-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.5rem 1rem;
+                text-align: center;
+                transition: border-color 0.2s;
+            }
+
+            .stat-card:hover {
+                border-color: var(--primary-color);
+            }
+
+            .stat-number {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 0.25rem;
+            }
+
+            @media (min-width: 768px) {
+                .stat-number {
+                    font-size: 2rem;
+                }
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+            }
+
+            @media (min-width: 768px) {
+                .stat-label {
+                    font-size: 0.875rem;
+                }
+            }
+
+            .review-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                transition: all 0.2s ease;
+                padding: 1.5rem;
+                height: 100%;
+            }
+
+            .review-card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .review-header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            @media (max-width: 640px) {
+                .review-header {
+                    flex-direction: column;
+                    text-align: center;
+                }
+            }
+
+            .review-avatar {
+                width: 3.5rem;
+                height: 3.5rem;
+                border-radius: 50%;
+                border: 2px solid var(--primary-color);
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 768px) {
+                .review-avatar {
+                    width: 4rem;
+                    height: 4rem;
+                }
+            }
+
+            .avatar-placeholder {
+                width: 3.5rem;
+                height: 3.5rem;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.25rem;
+                font-weight: bold;
+                color: white;
+                border: 2px solid var(--primary-color);
+                flex-shrink: 0;
+            }
+
+            @media (min-width: 768px) {
+                .avatar-placeholder {
+                    width: 4rem;
+                    height: 4rem;
+                    font-size: 1.5rem;
+                }
+            }
+
+            .review-user-info {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .review-user-info h3 {
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text-light);
+                margin-bottom: 0.25rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            @media (min-width: 768px) {
+                .review-user-info h3 {
+                    font-size: 1.125rem;
+                }
+            }
+
+            .review-guild-info {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.8rem;
+                color: var(--text-muted);
+            }
+
+            @media (max-width: 640px) {
+                .review-guild-info {
+                    justify-content: center;
+                }
+            }
+
+            .review-guild-icon {
+                width: 1rem;
+                height: 1rem;
+                border-radius: 50%;
+                object-fit: cover;
+            }
+
+            .review-content {
+                color: var(--text-muted);
+                line-height: 1.6;
+                margin-bottom: 1rem;
+                font-size: 0.95rem;
+                word-wrap: break-word;
+            }
+
+            .review-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding-top: 1rem;
+                border-top: 1px solid var(--border-color);
+                font-size: 0.8rem;
+                color: var(--text-muted);
+            }
+
+            @media (max-width: 640px) {
+                .review-footer {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                }
+            }
+
+            .review-date {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .rating i {
+                font-size: 0.8rem;
+            }
+
+            .reviews-grid {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin: 2rem 0;
+            }
+
+            @media (min-width: 640px) {
+                .reviews-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            .empty-state {
+                text-align: center;
+                padding: 3rem 1rem;
+                color: var(--text-muted);
+            }
+
+            .empty-state i {
+                font-size: 3rem;
+                color: var(--primary-color);
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+            .empty-state h3 {
+                font-size: 1.25rem;
+                font-weight: 700;
+                color: var(--text-light);
+                margin-bottom: 1rem;
+            }
+
+            .empty-state p {
+                font-size: 0.95rem;
+                margin-bottom: 2rem;
+                max-width: 500px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .cta-section {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 2rem 1.5rem;
+                text-align: center;
+                margin: 3rem 0;
+            }
+
+            @media (min-width: 768px) {
+                .cta-section {
+                    padding: 3rem;
+                }
+            }
+
+            .cta-section h2 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .cta-section h2 {
+                    font-size: 2rem;
+                }
+            }
+
+            .cta-section p {
+                font-size: 1rem;
+                color: var(--text-muted);
+                max-width: 700px;
+                margin: 0 auto 2rem;
+            }
+
+            section {
+                padding: 2rem 0;
+            }
+
+            @media (min-width: 768px) {
+                section {
+                    padding: 3rem 0;
+                }
+            }
+
+            .container {
+                width: 100%;
+                max-width: 1280px;
+                margin-left: auto;
+                margin-right: auto;
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+
+            .online-widget {
+                position: fixed;
+                bottom: 1rem;
+                right: 1rem;
+                background: var(--dark-card);
+                border: 1px solid var(--primary-color);
+                border-radius: 2rem;
+                padding: 0.5rem 1rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+                z-index: 40;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            @media (min-width: 768px) {
+                .online-widget {
+                    bottom: 2rem;
+                    right: 2rem;
+                }
+            }
+
+            .online-dot {
+                width: 0.5rem;
+                height: 0.5rem;
+                background: var(--success-color);
+                border-radius: 50%;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+                z-index: 100;
+                transition: width 0.1s;
+            }
+
+            .cookie-consent {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--dark-card);
+                border-top: 1px solid var(--border-color);
+                padding: 1rem;
+                z-index: 50;
+            }
+
+            .truncate {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            .gradient-text {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <div class="scroll-progress" id="scrollProgress"></div>
+
+        <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow">
+            <section class="hero">
+                <div class="container">
+                    <h1>Co MAlwi Społeczność?</h1>
+                    <p>Przeczytaj autentyczne recenzje od członków naszej społeczności Discord. Prawdziwe opinie, prawdziwi użyjytkownicy.</p>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number"><%= reviews ? reviews.length : '0' %></div>
+                            <div class="stat-label">Recenzji</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">Wsparcie</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="container">
+                    <div class="reviews-grid">
+                        <% if (locals.reviews && reviews.length > 0) { %> <% reviews.forEach((review, index) => { %>
+                        <div class="review-card" data-review-id="<%= review._id || index %>">
+                            <div class="review-header">
+                                <% if (review.userAvatarURL) { %>
+                                <img
+                                    src="<%= review.userAvatarURL %>"
+                                    alt="Avatar <%= review.userName %>"
+                                    class="review-avatar"
+                                    onerror="
+                                        this.onerror = null;
+                                        this.style.display = 'none';
+                                        this.parentElement.querySelector('.avatar-placeholder').style.display = 'flex';
+                                    "
+                                />
+                                <div class="avatar-placeholder" style="display: none">
+                                    <%= review.userName ? review.userName.charAt(0).toUpperCase() : 'U' %>
+                                </div>
+                                <% } else { %>
+                                <div class="avatar-placeholder"><%= review.userName ? review.userName.charAt(0).toUpperCase() : 'U' %></div>
+                                <% } %>
+
+                                <div class="review-user-info">
+                                    <h3><%= review.userName || 'Anonimowy ULLytkownik' %></h3>
+                                    <div class="review-guild-info">
+                                        <% if (review.guildIconURL) { %>
+                                        <img src="<%= review.guildIconURL %>" alt="<%= review.guildName %>" class="review-guild-icon" />
+                                        <% } %>
+                                        <span><%= review.guildName || 'Nieznany Serwer' %></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="review-content"><%= review.reviewContent %></div>
+
+                            <div class="review-footer">
+                                <div class="review-date">
+                                    <i class="far fa-clock"></i>
+                                    <span>
+                                        <%= new Date(review.timestamp).toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric' }) %>
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <% if (review.rating) { %>
+                                    <div class="rating">
+                                        <% for (let i = 1; i <= 5; i++) { %>
+                                        <i class="fas fa-star <%= i <= review.rating ? 'text-yellow-400' : 'text-gray-600' %>"></i>
+                                        <% } %>
+                                    </div>
+                                    <% } %> <% if (review.messageId) { %>
+                                    <a
+                                        href="https://discord.com/channels/<%= review.guildId || '@me' %>/<%= review.channelId %>/<%= review.messageId %>"
+                                        target="_blank"
+                                        class="btn btn-secondary btn-sm"
+                                        title="Zobacz na Discordzie"
+                                    >
+                                        <i class="fab fa-discord"></i>
+                                    </a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <% }) %> <% } else { %>
+                        <div class="col-span-full">
+                            <div class="empty-state">
+                                <i class="fas fa-comments"></i>
+                                <h3>Brak recenzji</h3>
+                                <p>Jeszcze nikt nie dodaŁ recenzji. Bądź pierwszym, który podzieli się swoją opinią!</p>
+                                <a href="<%= instance.supportUrl %>" target="_blank" class="btn btn-primary">
+                                    <i class="fab fa-discord mr-2"></i>
+                                    Zostaw Recenzję
+                                </a>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </section>
+
+            <section class="cta-section">
+                <div class="container text-center">
+                    <h2 class="gradient-text">Masz swoje zdanie?</h2>
+                    <p>Dołącz do dyskusji i podziel się swoimi doświadczeniami z Ptaszunio. Twoja opinia pomaga nam się rozwijać!</p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="<%= instance.supportUrl %>" target="_blank" class="btn btn-primary">
+                            <i class="fab fa-discord mr-2"></i>
+                            Zostaw Recenzję
+                        </a>
+                        <a href="/catalog" class="btn btn-secondary">
+                            <i class="fas fa-list mr-2"></i>
+                            Przeglądaj Katalog
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="cookieConsent" class="cookie-consent hidden">
+            <div class="container flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-400">
+                    Strona używa plików cookies.
+                    <a href="/privacy#cookies" class="text-purple-400 hover:underline">Więcej info</a>
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="acceptCookies()" class="btn btn-primary btn-sm">Akceptuję</button>
+                    <button onclick="declineCookies()" class="btn btn-secondary btn-sm">Odrzuć</button>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <script>
+            function checkCookies() {
+                if (!localStorage.getItem('cookiesAccepted')) {
+                    document.getElementById('cookieConsent').classList.remove('hidden');
+                }
+            }
+
+            function acceptCookies() {
+                localStorage.setItem('cookiesAccepted', 'true');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(true);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            function declineCookies() {
+                localStorage.setItem('cookiesAccepted', 'false');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(false);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                checkCookies();
+                window.addEventListener('scroll', function () {
+                    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const progress = (scrollTop / scrollHeight) * 100;
+                    document.getElementById('scrollProgress').style.width = progress + '%';
+                });
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', function () {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

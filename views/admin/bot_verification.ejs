@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title><%= pageTitle %></title>
+    <meta name="description" content="Kolejka weryfikacji botów w katalogu Ptaszunio.">
+    <link rel="icon" type="image/png" href="<%= favicon %>">
+    <meta name="theme-color" content="#0a0a0a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-bg: #050508;
+            --dark-card: #0f0f13;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-color: #ff3b5c;
+            --secondary-color: #ff1f45;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background: #000;
+            color: var(--text-light);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        .admin-hero-card {
+            background: #111111;
+            border: 1px solid #242424;
+            border-radius: 1.25rem;
+            padding: 1.35rem 1.5rem;
+        }
+
+        .queue-card {
+            background: #111111;
+            border: 1px solid #242424;
+            border-radius: 1.1rem;
+            overflow: hidden;
+            transition: border-color 0.18s ease;
+        }
+
+        .queue-card:hover {
+            border-color: #323232;
+        }
+
+        .stat-box {
+            background: #0b0b0b;
+            border: 1px solid #1f1f1f;
+            border-radius: 1rem;
+            padding: 0.95rem 1rem;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .pill-warning {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .pill-success {
+            background: rgba(16, 185, 129, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.24);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.1rem;
+            border-radius: 0.8rem;
+            font-weight: 700;
+            border: none;
+            text-decoration: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #ff3b5c;
+            border: 1px solid #ff3b5c;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #ff1f45;
+            border-color: #ff1f45;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .alert {
+            border-radius: 1rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #a7f3d0;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fecaca;
+        }
+
+        .hero-shell {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/admin_sidebar', { currentAdminPage: 'bot_verification', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+    <main class="max-w-7xl mx-auto p-8">
+        <div class="hero-shell admin-hero-card mb-8">
+            <div>
+                <h1 class="text-4xl font-bold tracking-tight">Kolejka weryfikacji botów</h1>
+                <p class="text-slate-400 mt-2">Nowe zgłoszenia trafiają tutaj przed wejściem do katalogu.</p>
+            </div>
+            <div class="pill pill-warning">
+                <i class="fas fa-hourglass-half"></i>
+                <%= pendingBots.length %> oczekujących
+            </div>
+        </div>
+
+        <% if (message) { %>
+        <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= message %></div>
+        <% } %>
+
+        <% if (error) { %>
+        <div class="alert alert-error"><i class="fas fa-triangle-exclamation"></i> <%= error %></div>
+        <% } %>
+
+        <% if (!pendingBots || pendingBots.length === 0) { %>
+        <div class="queue-card p-10 text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-300 text-2xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="text-2xl font-bold">Brak oczekujących botów</h2>
+            <p class="text-slate-400 mt-2">Kolejka jest czysta. Nowe zgłoszenia pojawią się tutaj automatycznie.</p>
+        </div>
+        <% } else { %>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <% pendingBots.forEach(botAd => { %>
+            <section class="queue-card p-6">
+                <div class="flex items-start justify-between gap-4 mb-5">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <img src="<%= botAd.icon %>" alt="Avatar <%= botAd.name %>" class="w-16 h-16 rounded-2xl border border-[#242424] object-cover">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-xl font-extrabold truncate"><%= botAd.name %></h2>
+                                <% if (botAd.verified) { %>
+                                <span class="pill pill-success"><i class="fas fa-shield-check"></i> profil zweryfikowany</span>
+                                <% } %>
+                            </div>
+                            <div class="text-slate-400 text-sm mt-1">ID: <%= botAd.clientId %></div>
+                            <div class="text-slate-500 text-xs mt-1">Zgłoszono: <%= botAd.createdAtLabel %></div>
+                        </div>
+                    </div>
+                    <a href="/bot/<%= botAd.clientId %>" class="btn btn-secondary" style="width:auto; padding:0.65rem 0.95rem;">
+                        <i class="fas fa-arrow-up-right-from-square"></i>
+                        Podgląd strony
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                    <div class="stat-box">
+                        <div class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">Serwery</div>
+                        <div class="font-bold text-lg">
+                            <%= botAd.activeServers !== null && botAd.activeServers !== undefined ? Number(botAd.activeServers).toLocaleString('pl-PL') : 'Brak danych' %>
+                        </div>
+                        <div class="text-xs text-slate-500 mt-1"><%= botAd.serverCountSource || 'unknown' %></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-2">Dodający</div>
+                        <div class="font-bold text-lg truncate"><%= botAd.submitterName %></div>
+                        <div class="text-xs text-slate-500 mt-1"><%= botAd.submitterId || 'Brak ID' %></div>
+                    </div>
+                </div>
+
+                <div class="bg-[#0a0a0a] border border-[#242424] rounded-2xl px-4 py-4 mb-5">
+                    <div class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-3">Krótki opis</div>
+                    <p class="text-sm text-slate-100 leading-6"><%= botAd.short_description || 'Brak krótkiego opisu.' %></p>
+                </div>
+
+                <div class="bg-[#0a0a0a] border border-[#242424] rounded-2xl px-4 py-4 mb-5">
+                    <div class="text-xs uppercase tracking-[0.2em] text-slate-500 mb-3">Treść reklamy</div>
+                    <p class="text-sm text-slate-300 whitespace-pre-wrap leading-6"><%= botAd.content || 'Brak opisu.' %></p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <form method="post" action="/admin/bot-verification/<%= botAd.clientId %>/approve">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i>
+                            Akceptuj i dodaj do katalogu
+                        </button>
+                    </form>
+                    <form method="post" action="/admin/bot-verification/<%= botAd.clientId %>/reject" onsubmit="return confirm('Na pewno odrzucić to zgłoszenie?');">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-xmark"></i>
+                            Odrzuć zgłoszenie
+                        </button>
+                    </form>
+                </div>
+            </section>
+            <% }) %>
+        </div>
+        <% } %>
+    </main>
+
+</body>
+</html>

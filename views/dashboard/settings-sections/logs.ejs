@@ -1,0 +1,23 @@
+<section id="section-logs" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Logi
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="logs-form" data-api="logs" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał logów</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz logi --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                    </form>
+                </section>

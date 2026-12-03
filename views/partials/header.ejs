@@ -1,0 +1,495 @@
+<%
+    const _nestedLocalsReq =
+        (typeof locals !== 'undefined' && locals && locals.locals && locals.locals.req)
+            ? locals.locals.req
+            : null;
+    const _localsReq = (typeof locals !== 'undefined' && locals && locals.req) ? locals.req : _nestedLocalsReq;
+    const _directReq = (typeof req !== 'undefined' && req) ? req : null;
+    const _req = _localsReq || _directReq;
+    const _rawPath = _req && (_req.path || _req.originalUrl) ? String(_req.path || _req.originalUrl) : '';
+    let _currentPath = _rawPath.split('?')[0] || '/';
+    if (_currentPath.length > 1 && _currentPath.endsWith('/')) {
+        _currentPath = _currentPath.slice(0, -1);
+    }
+    const _isActive = (href) => {
+        if (!href) return false;
+        const normalizedHref = href.length > 1 && href.endsWith('/') ? href.slice(0, -1) : href;
+        return _currentPath === normalizedHref || (normalizedHref !== '/' && _currentPath.startsWith(normalizedHref + '/'));
+    };
+    const _userAvatar = (locals.user && locals.user.avatarURL) ? locals.user.avatarURL : 'https://cdn.discordapp.com/embed/avatars/0.png';
+%>
+<header class="sticky top-0 z-50 border-b border-[#2f3146] bg-[rgba(10,10,16,0.88)] backdrop-blur-xl shadow-[0_12px_30px_rgba(0,0,0,0.28)]">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-4">
+        <div class="flex items-center justify-between min-h-[72px] py-2 gap-2">
+            <a href="/" class="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-[#181a27] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]">
+                <span class="text-2xl font-bold bg-gradient-to-r from-cyan-300 via-purple-300 to-fuchsia-400 bg-clip-text text-transparent">Ptaszunio</span>
+            </a>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <nav class="hidden md:flex items-center gap-1 lg:gap-1.5 xl:gap-2 order-1" id="mainTopNav">
+                    <a href="/" data-nav-route="/" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6] <%= _isActive('/') ? 'bg-[#21243a] border-[#8b5cf6] text-white' : 'bg-transparent border-transparent hover:bg-[#1b1f31] text-gray-200' %>"><span class="hidden xl:inline">Glowna</span></a>
+                    <a href="/catalog" data-nav-route="/catalog" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6] <%= _isActive('/catalog') ? 'bg-[#21243a] border-[#8b5cf6] text-white' : 'bg-transparent border-transparent hover:bg-[#1b1f31] text-gray-200' %>"><span class="hidden xl:inline">Katalog</span></a>
+                    <a href="/changelog" data-nav-route="/changelog" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border text-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6] <%= _isActive('/changelog') ? 'bg-[#21243a] border-[#8b5cf6] text-white' : 'bg-transparent border-transparent hover:bg-[#1b1f31] text-gray-200' %>"><span class="hidden xl:inline">Changelog</span></a>
+                </nav>
+
+                <div class="hidden lg:flex items-center gap-2 order-2">
+                    <a href="<%= instance.helpdeskUrl %>" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[#2f3146] bg-[#171a28] hover:bg-[#1f2335] text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]"><span>Wsparcie</span></a>
+                    <% if (locals.user && locals.user.username) { %>
+                    <a href="/dashboard" class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[#2f3146] bg-[#171a28] hover:bg-[#1f2335] text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]"><span>Dashboard</span></a>
+                    <% } else { %>
+                    <a href="/login" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-[#8b5cf6] hover:opacity-90 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]"><span>Zaloguj</span></a>
+                    <% } %>
+                </div>
+
+                <div class="relative order-4">
+                    <% let latestAlertTs = 0; %>
+                    <% if (locals.siteAlerts && locals.siteAlerts.length > 0) { %>
+                        <% locals.siteAlerts.forEach(alert => { if (alert.timestamp && alert.timestamp > latestAlertTs) { latestAlertTs = alert.timestamp; } }); %>
+                        <% if (!latestAlertTs) { latestAlertTs = Date.now(); } %>
+                    <% } %>
+                    <button id="notificationsMenuButton" onclick="toggleNotificationsMenu()" class="relative h-11 w-11 inline-flex items-center justify-center rounded-xl border border-[#2f3146] bg-[#141725] hover:bg-[#1d2030] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]" aria-label="Ogloszenia" aria-expanded="false" aria-controls="notificationsMenu" data-alert-latest="<%= latestAlertTs %>">
+                        <i class="fas fa-bell text-lg sm:text-xl"></i>
+                        <% if (locals.siteAlerts && locals.siteAlerts.length > 0) { %>
+                        <span id="notificationBadge" class="absolute -top-1 -right-1 inline-flex items-center justify-center text-[10px] bg-pink-500 text-white rounded-full w-4 h-4"><%= locals.siteAlerts.length %></span>
+                        <% } %>
+                    </button>
+                    <div id="notificationsMenu" class="hidden absolute right-0 mt-2 w-[22rem] max-w-[92vw] bg-[#14141f] border border-[#2f3146] rounded-xl shadow-xl overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-[#2a2a3a] font-semibold">Ogloszenia</div>
+                        <div class="max-h-80 overflow-y-auto">
+                            <% if (locals.siteAlerts && locals.siteAlerts.length > 0) { %>
+                                <% locals.siteAlerts.forEach(alert => { %>
+                                <div class="px-4 py-3 border-b border-[#2a2a3a]">
+                                    <div class="text-xs uppercase tracking-wide" style="color: <%= alert.color %>"><%= alert.timestamp ? new Date(alert.timestamp).toLocaleDateString('pl-PL') : 'Nowe' %></div>
+                                    <div class="text-sm text-gray-200 mt-1"><%= alert.content %></div>
+                                </div>
+                                <% }) %>
+                            <% } else { %>
+                            <div class="px-4 py-4 text-sm text-gray-400">Brak ogloszen.</div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (locals.user && locals.user.username) { %>
+                <div class="relative order-5">
+                    <button id="profileMenuButton" onclick="toggleProfileMenu()" class="flex items-center gap-2.5 px-2.5 lg:px-3 py-2.5 rounded-xl border border-[#2f3146] bg-[#141725] hover:bg-[#1d2030] transition text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]" aria-expanded="false" aria-controls="profileMenu">
+                        <img src="<%= _userAvatar %>" alt="<%= user.username %>" class="w-7 h-7 rounded-full border border-[#3d4160] object-cover">
+                        <span class="hidden xl:inline max-w-[120px] truncate font-semibold"><%= user.username %></span>
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                    <div id="profileMenu" class="hidden absolute right-0 mt-2 w-60 bg-[#14141f] border border-[#2f3146] rounded-xl shadow-xl overflow-hidden">
+                        <div class="px-4 py-3 border-b border-[#2a2a3a] bg-[#101320]">
+                            <div class="flex items-center gap-2.5">
+                                <img src="<%= _userAvatar %>" alt="<%= user.username %>" class="w-9 h-9 rounded-full border border-[#3d4160] object-cover">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold truncate"><%= user.username %></div>
+                                    <div class="text-xs text-gray-400 truncate">Konto uzytkownika</div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="/profil" class="flex items-center gap-2 px-4 py-3 hover:bg-[#1e1e2a] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b5cf6]">Profil</a>
+                        <a href="/bio" class="flex items-center gap-2 px-4 py-3 hover:bg-[#1e1e2a] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b5cf6]">Ptaszunio Bio</a>
+                        <a href="/dashboard" class="flex items-center gap-2 px-4 py-3 hover:bg-[#1e1e2a] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b5cf6]">Dashboard</a>
+                        <a href="/add-server-ad" class="flex items-center gap-2 px-4 py-3 text-yellow-300 hover:bg-[#1e1e2a] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b5cf6]">Dodaj reklame</a>
+                        <hr class="border-[#2a2a3a]" />
+                        <a href="/logout" class="flex items-center gap-2 px-4 py-3 text-red-400 hover:bg-[#1e1e2a] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8b5cf6]">Wyloguj</a>
+                    </div>
+                </div>
+                <% } else { %>
+                <a href="/login" class="ml-1 inline-flex lg:hidden items-center gap-2 px-3 py-2 bg-purple-600 rounded-lg hover:bg-purple-700 transition text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]" aria-label="Zaloguj">
+                    <i class="fas fa-right-to-bracket"></i>
+                    <span class="hidden xl:inline">Zaloguj</span>
+                </a>
+                <% } %>
+
+                <button id="mobileMenuButton" onclick="toggleMobileMenu()" class="md:hidden h-11 w-11 inline-flex items-center justify-center border border-[#2f3146] bg-[#141725] hover:bg-[#1d2030] rounded-xl transition order-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8b5cf6]" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <i class="fas fa-bars text-xl sm:text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobileMenuBackdrop" class="hidden md:hidden fixed inset-0 z-40 bg-black/60" onclick="closeMobileMenu()"></div>
+    <div id="mobileMenu" class="hidden md:hidden fixed left-0 right-0 top-[72px] z-50 border-t border-[#2f3146] bg-[#0d1018] max-h-[calc(100dvh-72px)] overflow-y-auto">
+        <div class="px-4 py-4 space-y-4">
+            <div class="rounded-xl border border-[#2f3146] bg-[#131826] p-3">
+                <div class="text-xs uppercase tracking-[0.14em] text-gray-400 mb-2">Bot</div>
+                <div class="grid grid-cols-1 gap-2">
+                    <a href="/" data-mobile-nav-route="/" class="flex items-center gap-2 px-3 py-3.5 rounded-xl hover:bg-[#1e1e2a] transition text-[15px] leading-6">Glowna</a>
+                    <a href="<%= instance.helpdeskUrl %>" class="flex items-center gap-2 px-3 py-3.5 rounded-xl hover:bg-[#1e1e2a] transition text-[15px] leading-6">Wsparcie</a>
+                </div>
+            </div>
+            <div class="rounded-xl border border-[#2f3146] bg-[#131826] p-3">
+                <div class="text-xs uppercase tracking-[0.14em] text-gray-400 mb-2">Katalog</div>
+                <div class="grid grid-cols-1 gap-2">
+                    <a href="/catalog" data-mobile-nav-route="/catalog" class="flex items-center gap-2 px-3 py-3.5 rounded-xl hover:bg-[#1e1e2a] transition text-[15px] leading-6">Katalog</a>
+                            <a href="/changelog" data-mobile-nav-route="/changelog" class="flex items-center gap-2 px-3 py-3.5 rounded-xl hover:bg-[#1e1e2a] transition text-[15px] leading-6">Changelog</a>
+                        </div>
+            </div>
+            <% if (locals.user && locals.user.username) { %>
+            <div class="rounded-xl border border-[#2f3146] bg-[#131826] p-3">
+                <div class="text-xs uppercase tracking-[0.14em] text-gray-400 mb-2">Konto</div>
+                <div class="px-3 py-2 text-gray-300 flex items-center gap-2">
+                    <img src="<%= _userAvatar %>" alt="<%= user.username %>" class="w-8 h-8 rounded-full border border-[#3d4160] object-cover">
+                    <span class="truncate font-semibold"><%= user.username %></span>
+                </div>
+                <div class="grid grid-cols-1 gap-2 mt-2">
+                    <a href="/dashboard" class="flex items-center gap-2 px-3 py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-[#8b5cf6] text-white font-semibold">Dashboard</a>
+                    <a href="/profil" class="flex items-center gap-2 px-3 py-3 rounded-lg hover:bg-[#1e1e2a] transition">Profil</a>
+                    <a href="/bio" class="flex items-center gap-2 px-3 py-3 rounded-lg hover:bg-[#1e1e2a] transition">Ptaszunio Bio</a>
+                    <a href="/add-server-ad" class="flex items-center gap-2 px-3 py-3 rounded-lg hover:bg-[#1e1e2a] transition text-yellow-400">Dodaj reklame</a>
+                    <a href="/logout" class="flex items-center gap-2 px-3 py-3 rounded-lg text-red-400 hover:bg-[#1e1e2a] transition">Wyloguj</a>
+                </div>
+            </div>
+            <% } else { %>
+            <div class="rounded-xl border border-[#2f3146] bg-[#131826] p-3 space-y-2">
+                <div class="text-xs uppercase tracking-[0.14em] text-gray-400 mb-2">Konto</div>
+                <a href="<%= instance.helpdeskUrl %>" class="flex items-center justify-center gap-2 px-3 py-3 rounded-lg border border-[#2f3146] bg-[#1a1e30] hover:bg-[#242a40] transition">Wsparcie</a>
+                <a href="/login" class="flex items-center justify-center gap-2 px-3 py-3 bg-gradient-to-r from-cyan-500 to-[#8b5cf6] rounded-lg text-center hover:opacity-90 transition font-semibold">Zaloguj</a>
+            </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profileMenu');
+            const btn = document.getElementById('profileMenuButton');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) {
+                const notificationsMenu = document.getElementById('notificationsMenu');
+                const notificationsBtn = document.getElementById('notificationsMenuButton');
+                if (notificationsMenu) notificationsMenu.classList.add('hidden');
+                if (notificationsBtn) notificationsBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function markNotificationsRead() {
+            const button = document.querySelector('[data-alert-latest]');
+            if (!button) return;
+            const latest = parseInt(button.getAttribute('data-alert-latest') || '0', 10);
+            if (!latest) return;
+            localStorage.setItem('siteAlertsLastSeen', String(latest));
+            const badge = document.getElementById('notificationBadge');
+            if (badge) badge.classList.add('hidden');
+        }
+
+        function toggleNotificationsMenu() {
+            const menu = document.getElementById('notificationsMenu');
+            const btn = document.getElementById('notificationsMenuButton');
+            if (!menu) return;
+            const willShow = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+            if (willShow) {
+                markNotificationsRead();
+                const profileMenu = document.getElementById('profileMenu');
+                const profileBtn = document.getElementById('profileMenuButton');
+                if (profileMenu) profileMenu.classList.add('hidden');
+                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function closeMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const backdrop = document.getElementById('mobileMenuBackdrop');
+            const btn = document.getElementById('mobileMenuButton');
+            if (menu) menu.classList.add('hidden');
+            if (backdrop) backdrop.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const backdrop = document.getElementById('mobileMenuBackdrop');
+            const btn = document.getElementById('mobileMenuButton');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (backdrop) backdrop.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            document.body.classList.toggle('overflow-hidden', willOpen);
+        }
+
+        document.addEventListener('click', function(event) {
+            const profileMenu = document.getElementById('profileMenu');
+            const profileButton = event.target.closest('#profileMenuButton');
+            const notificationsMenu = document.getElementById('notificationsMenu');
+            const notificationsButton = event.target.closest('#notificationsMenuButton');
+
+            if (!profileButton && !profileMenu?.contains(event.target)) {
+                if (profileMenu) profileMenu.classList.add('hidden');
+                const profileBtn = document.getElementById('profileMenuButton');
+                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            if (!notificationsButton && !notificationsMenu?.contains(event.target)) {
+                if (notificationsMenu) notificationsMenu.classList.add('hidden');
+                const notificationsBtn = document.getElementById('notificationsMenuButton');
+                if (notificationsBtn) notificationsBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        document.querySelectorAll('#mobileMenu a').forEach(link => {
+            link.addEventListener('click', () => {
+                closeMobileMenu();
+            });
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                closeMobileMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const profileMenu = document.getElementById('profileMenu');
+                const notificationsMenu = document.getElementById('notificationsMenu');
+                if (profileMenu) profileMenu.classList.add('hidden');
+                if (notificationsMenu) notificationsMenu.classList.add('hidden');
+                const profileBtn = document.getElementById('profileMenuButton');
+                const notificationsBtn = document.getElementById('notificationsMenuButton');
+                if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+                if (notificationsBtn) notificationsBtn.setAttribute('aria-expanded', 'false');
+                closeMobileMenu();
+            }
+        });
+
+        (function syncActiveNavByLocation() {
+            const normalize = (value) => {
+                const raw = String(value || '/').split('?')[0] || '/';
+                if (raw.length > 1 && raw.endsWith('/')) return raw.slice(0, -1);
+                return raw;
+            };
+
+            const currentPath = normalize(window.location.pathname || '/');
+            const isActive = (href) => {
+                const route = normalize(href);
+                return currentPath === route || (route !== '/' && currentPath.startsWith(route + '/'));
+            };
+
+            document.querySelectorAll('[data-nav-route]').forEach((link) => {
+                const route = link.getAttribute('data-nav-route');
+                const active = isActive(route);
+                link.classList.toggle('bg-[#21243a]', active);
+                link.classList.toggle('border-[#8b5cf6]', active);
+                link.classList.toggle('text-white', active);
+                link.classList.toggle('bg-transparent', !active);
+                link.classList.toggle('border-transparent', !active);
+                link.classList.toggle('text-gray-200', !active);
+            });
+
+            document.querySelectorAll('[data-mobile-nav-route]').forEach((link) => {
+                const route = link.getAttribute('data-mobile-nav-route');
+                const active = isActive(route);
+                link.classList.toggle('bg-[#1e1e2a]', active);
+                link.classList.toggle('text-white', active);
+                link.classList.toggle('border', active);
+                link.classList.toggle('border-[#8b5cf6]', active);
+            });
+        })();
+
+        (function syncNotificationBadge() {
+            const button = document.querySelector('[data-alert-latest]');
+            const badge = document.getElementById('notificationBadge');
+            if (!button || !badge) return;
+            const latest = parseInt(button.getAttribute('data-alert-latest') || '0', 10);
+            const lastSeen = parseInt(localStorage.getItem('siteAlertsLastSeen') || '0', 10);
+            if (latest && lastSeen >= latest) {
+                badge.classList.add('hidden');
+            }
+        })();
+
+        const supportAutoAssignEnabled = <%= locals.isSupportUser ? 'true' : 'false' %>;
+        let supportOfferCooldownUntil = 0;
+        let supportOfferActive = false;
+
+        function ensureSupportModal() {
+            if (document.getElementById('supportOfferModal')) return;
+            const modal = document.createElement('div');
+            modal.id = 'supportOfferModal';
+            modal.className = 'fixed inset-0 z-50 hidden items-center justify-center bg-black/60 px-4';
+            modal.innerHTML = `
+                <div class="w-full max-w-md rounded-2xl border border-[#2a2a3a] bg-[#14141f] p-6 shadow-2xl">
+                    <div class="flex items-center justify-between">
+                        <div class="text-lg font-semibold">Nowe zgloszenie</div>
+                        <button id="supportOfferClose" class="text-gray-400 hover:text-white">âś…</button>
+                    </div>
+                    <p id="supportOfferText" class="mt-3 text-sm text-gray-300"></p>
+                    <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                        <button id="supportOfferDecline" class="px-4 py-2 rounded-lg border border-[#2a2a3a] bg-[#1e1e2a] text-gray-200">Nie teraz</button>
+                        <button id="supportOfferAccept" class="px-4 py-2 rounded-lg bg-purple-600 text-white">Przejmij</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            document.getElementById('supportOfferClose').addEventListener('click', () => hideSupportModal());
+            document.getElementById('supportOfferDecline').addEventListener('click', () => {
+                supportOfferCooldownUntil = Date.now() + 60000;
+                hideSupportModal();
+            });
+        }
+
+        function showSupportModal(ticket) {
+            ensureSupportModal();
+            const modal = document.getElementById('supportOfferModal');
+            const text = document.getElementById('supportOfferText');
+            text.textContent = `Ticket #${ticket.id}: ${ticket.subject} (priorytet: ${ticket.priority})`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const accept = document.getElementById('supportOfferAccept');
+            accept.onclick = async () => {
+                try {
+                    await fetch(`<%= instance.helpdeskUrl %>/${ticket.id}/assign`, { method: 'POST' });
+                } catch {}
+                window.location.href = `<%= instance.helpdeskUrl %>?ticket=${ticket.id}`;
+            };
+        }
+
+        function hideSupportModal() {
+            const modal = document.getElementById('supportOfferModal');
+            if (!modal) return;
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        async function sendSupportHeartbeat() {
+            try {
+                await fetch('/support/heartbeat', { method: 'POST' });
+            } catch {}
+        }
+
+        async function checkSupportOffer() {
+            if (!supportAutoAssignEnabled) return;
+            if (supportOfferActive) return;
+            if (Date.now() < supportOfferCooldownUntil) return;
+            try {
+                const resp = await fetch('/support/offer');
+                const data = await resp.json();
+                if (data && data.offer) {
+                    supportOfferActive = true;
+                    showSupportModal(data.offer);
+                }
+            } catch {}
+        }
+
+        if (supportAutoAssignEnabled) {
+            ensureSupportModal();
+            sendSupportHeartbeat();
+            setInterval(sendSupportHeartbeat, 30000);
+            setInterval(checkSupportOffer, 20000);
+        }
+    </script>
+
+    <script>
+        (function () {
+            function getSessionId() {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    const [name, value] = cookie.trim().split('=');
+                    if (name === 'connect.sid' || name === 'sessionId') {
+                        return value.split('.')[0];
+                    }
+                }
+                return null;
+            }
+
+            async function generateFingerprint() {
+                const fingerprint = {};
+                try {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    ctx.textBaseline = 'top';
+                    ctx.font = '14px Arial';
+                    ctx.fillText('Fingerprint', 2, 2);
+                    fingerprint.canvas = canvas.toDataURL();
+                } catch (e) {
+                    fingerprint.canvas = 'error';
+                }
+
+                try {
+                    const canvas = document.createElement('canvas');
+                    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                    if (gl) {
+                        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                        if (debugInfo) {
+                            fingerprint.webgl = {
+                                vendor: gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL),
+                                renderer: gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL),
+                            };
+                        }
+                    }
+                } catch (e) {
+                    fingerprint.webgl = 'error';
+                }
+
+                fingerprint.screen = {
+                    width: screen.width,
+                    height: screen.height,
+                    colorDepth: screen.colorDepth,
+                    pixelDepth: screen.pixelDepth,
+                };
+
+                fingerprint.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                fingerprint.language = navigator.language;
+                fingerprint.platform = navigator.platform;
+                fingerprint.hardwareConcurrency = navigator.hardwareConcurrency;
+                fingerprint.deviceMemory = navigator.deviceMemory;
+                fingerprint.touchSupport = 'ontouchstart' in window;
+                return fingerprint;
+            }
+
+            async function sendFingerprint() {
+                const sessionId = getSessionId();
+                if (!sessionId) return;
+                try {
+                    const fingerprint = await generateFingerprint();
+                    await fetch('/api/fingerprint', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ sessionId: sessionId, fingerprint: JSON.stringify(fingerprint) }),
+                    });
+                } catch (error) {
+                    console.log('Fingerprint send failed:', error);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', sendFingerprint);
+            } else {
+                sendFingerprint();
+            }
+        })();
+
+        function showConsoleArt() {
+            console.log('%c  _____  _                            _       %c\n%c |  __ \\| |                          (_)      %c\n%c | |__) | |_ __ _ ___ _____   _ _ __  _  ___  %c\n%c |  ___/| __/ _` / __|_  / | | | \'_ \\| |/ _ \\ %c\n%c | |    | || (_| \\__ \\/ /| |_| | | | | | (_) |%c\n%c |_|     \\__\\__,_|___/___|\\__,_|_| |_|_|\\___/ %c\n%c                                              %c\n%c                                              %c',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                '',
+                'color: #a855f7; font-weight: bold; font-family: monospace;',
+                ''
+            );
+        }
+
+        showConsoleArt();
+    </script>
+</header>
+<%- include('./toast') %>

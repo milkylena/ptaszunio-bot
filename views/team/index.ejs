@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+        <style>
+            :root {
+                --dark-bg: #0a0a0f;
+                --dark-card: #171a2b;
+                --dark-card2: #1a1a2e;
+                --border: #2a2a3a;
+                --text-main: #f3f4f6;
+                --text-muted: #9ca3af;
+                --purple: #5b7cfa;
+                --purple-dim: rgba(139, 92, 246, 0.15);
+            }
+
+            body {
+                background:
+                    radial-gradient(circle at 10% -10%, rgba(91, 124, 250, 0.22), transparent 34%),
+                    radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.2), transparent 30%),
+                    var(--dark-bg);
+                color: var(--text-main);
+                font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+                margin: 0;
+            }
+
+            .page-wrap {
+                max-width: 1280px;
+                margin: 0 auto;
+                padding: 1.5rem 1rem 3rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .card {
+                background: linear-gradient(170deg, rgba(27, 30, 48, 0.96), rgba(18, 20, 34, 0.98));
+                border: 1px solid rgba(93, 109, 165, 0.32);
+                border-radius: 1rem;
+                padding: 1.25rem;
+                box-shadow: 0 14px 28px rgba(8, 10, 18, 0.34);
+            }
+
+            .hero-title {
+                font-size: 2rem;
+                font-weight: 800;
+                margin: 0;
+                line-height: 1.2;
+                background: linear-gradient(135deg, #8ba4ff, #5b7cfa);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            @media (min-width: 768px) {
+                .hero-title {
+                    font-size: 2.5rem;
+                }
+            }
+
+            .hero-sub {
+                color: var(--text-muted);
+                margin-top: 0.75rem;
+                max-width: 760px;
+            }
+
+            .section-heading {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .section-heading i {
+                color: var(--purple);
+            }
+
+            .stat-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+                margin-top: 1rem;
+            }
+
+            @media (min-width: 640px) {
+                .stat-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+
+            .stat-card {
+                background: var(--dark-card2);
+                border: 1px solid var(--border);
+                border-radius: 0.875rem;
+                padding: 1rem 1.1rem;
+                transition:
+                    border-color 0.2s,
+                    transform 0.2s;
+            }
+
+            .stat-card:hover {
+                border-color: var(--purple);
+                transform: translateY(-2px);
+            }
+
+            .stat-value {
+                font-size: 1.7rem;
+                font-weight: 800;
+                color: #fff;
+                line-height: 1;
+                margin-top: 0.35rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .member-grid {
+                display: flex;
+                flex-direction: column;
+                gap: 0.45rem;
+                margin-top: 1rem;
+            }
+
+            .member-card {
+                background: #1e2338;
+                border: 1px solid rgba(93, 109, 165, 0.26);
+                border-radius: 0.7rem;
+                padding: 0.56rem 0.7rem;
+                transition:
+                    border-color 0.2s,
+                    transform 0.2s,
+                    box-shadow 0.2s;
+                text-decoration: none;
+                color: inherit;
+            }
+
+            .member-card:hover {
+                border-color: #5b7cfa;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 22px rgba(58, 79, 177, 0.28);
+            }
+
+            .member-head {
+                display: flex;
+                align-items: center;
+                gap: 0.62rem;
+            }
+
+            .member-avatar {
+                width: 2.35rem;
+                height: 2.35rem;
+                border-radius: 50%;
+                border: 2px solid #3f4147;
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+
+            .member-content {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .member-name {
+                font-size: 0.94rem;
+                font-weight: 700;
+                color: #f2f3f5;
+                line-height: 1.2;
+                margin: 0;
+            }
+
+            .member-role-line {
+                margin-top: 0.3rem;
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+            }
+
+            .member-arrow {
+                margin-left: auto;
+                color: #8e9297;
+                font-size: 0.74rem;
+                transition: transform 0.2s, color 0.2s;
+            }
+
+            .member-card:hover .member-arrow {
+                transform: translateX(2px);
+                color: #c9cdfb;
+            }
+
+            .member-role-dot {
+                width: 0.45rem;
+                height: 0.45rem;
+                border-radius: 999px;
+                background: #23a55a;
+                flex-shrink: 0;
+            }
+
+            .role-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+                border-radius: 999px;
+                padding: 0.18rem 0.55rem;
+                font-size: 0.68rem;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+                background: rgba(88, 101, 242, 0.18);
+                color: #c7d2fe;
+                border: 1px solid rgba(88, 101, 242, 0.35);
+                margin: 0;
+            }
+
+            .cta {
+                margin-top: 1rem;
+                text-align: center;
+            }
+
+            .cta-title {
+                font-size: 1.15rem;
+                font-weight: 700;
+                color: #fff;
+                margin: 0;
+            }
+
+            .cta-sub {
+                margin-top: 0.45rem;
+                color: var(--text-muted);
+                font-size: 0.92rem;
+            }
+
+            .cta-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+                padding: 0.7rem 1rem;
+                border-radius: 0.75rem;
+                font-weight: 600;
+                text-decoration: none;
+                color: #fff;
+                border: 1px solid transparent;
+                background: linear-gradient(135deg, #5b7cfa, #4f46e5);
+                transition:
+                    opacity 0.2s,
+                    transform 0.2s,
+                    box-shadow 0.2s;
+            }
+
+            .cta-btn:hover {
+                opacity: 0.96;
+                transform: translateY(-1px);
+                box-shadow: 0 12px 28px rgba(58, 79, 177, 0.28);
+            }
+
+            @media (max-width: 640px) {
+                .page-wrap {
+                    padding: 1rem 0.7rem 2rem;
+                }
+
+                .member-card {
+                    padding: 0.7rem;
+                }
+
+                .cta-btn {
+                    width: 100%;
+                    justify-content: center;
+                }
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <%- include('../partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow page-wrap">
+            <section class="card">
+                <h1 class="hero-title">Zespol Ptaszunio</h1>
+                <p class="hero-sub">Poznaj osoby, ktore codziennie rozwijaja projekt, pilnuja porzadku i wspieraja spolecznosc.</p>
+
+            </section>
+
+            <section class="card" style="margin-top: 1rem">
+                <h2 class="section-heading">
+                    <i class="fas fa-users"></i>
+                    Lista zespolu
+                </h2>
+
+                <% const roleOrder = [
+                    { key: 'Zarząd', label: 'Zarząd' },
+                    { key: 'Opiekun', label: 'Opiekun' },
+                    { key: 'Starszy Support', label: 'Starszy Support' },
+                    { key: 'Beta Tester', label: 'Beta Tester' }
+                ]; %>
+                <% roleOrder.forEach(roleObj => { %>
+                    <% const members = teamMembers.filter(m => m.role === roleObj.key); if (members.length) { %>
+                        <div style="margin-bottom:1.2rem;">
+                            <div style="font-size:1.02rem;font-weight:700;color:#bda6ff;margin-bottom:0.4rem;letter-spacing:0.01em;">
+                                <%= roleObj.label %>
+                            </div>
+                            <div class="member-grid">
+                                <% members.forEach((member) => { %>
+                                <a class="member-card" href="/profil/<%= member.userId %>" title="Zobacz profil <%= member.name %>">
+                                    <div class="member-head">
+                                        <img class="member-avatar" src="<%= member.avatar %>" alt="Avatar <%= member.name %>" loading="lazy" />
+                                        <div class="member-content">
+                                            <h3 class="member-name truncate"><%= member.name %></h3>
+                                            <div class="member-role-line" style="margin-top:0.18rem;">
+                                                <span class="member-role-text" style="display:block;font-size:0.82rem;font-weight:500;color:#a78bfa;opacity:0.92;letter-spacing:0.01em;line-height:1.2;"> <%= member.role %> </span>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right member-arrow" aria-hidden="true"></i>
+                                    </div>
+                                </a>
+                                <% }) %>
+                            </div>
+                        </div>
+                    <% } %>
+                <% }) %>
+
+                <div class="cta">
+                    <h3 class="cta-title">Chcesz dolaczyc do zespolu?</h3>
+                    <p class="cta-sub">Sprawdz aktualna rekrutacje i wyslij podanie.</p>
+                    <a href="/team/join" class="cta-btn">
+                        <i class="fas fa-user-plus"></i>
+                        Dolacz do nas
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <%- include('../partials/footer') %>
+    </body>
+</html>

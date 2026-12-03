@@ -1,0 +1,41 @@
+<% if (locals.embed) { %>
+<div
+    class="bg-[#2f3136] rounded-lg border-l-4 p-4 flex gap-4"
+    style="border-left-color: <%= embed.color ? ('#' + embed.color.toString(16).padStart(6, '0')) : '#2f3136' %>;"
+>
+    <div class="flex-grow">
+        <% if (embed.author) { %>
+        <div class="flex items-center gap-2 mb-2">
+            <% if (embed.author.icon_url) { %>
+            <img src="<%= embed.author.icon_url %>" class="w-6 h-6 rounded-full" alt="author icon" />
+            <% } %>
+            <span class="font-semibold text-white"><%= embed.author.name %></span>
+        </div>
+        <% } %> <% if (embed.description) { %>
+        <div class="text-gray-300 text-sm prose prose-invert"><%- marked.parse(embed.description) %></div>
+        <% } %> <% if (embed.fields && embed.fields.length > 0) { %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            <% embed.fields.forEach(field => { %>
+            <div class="<%= field.inline ? '' : 'sm:col-span-2 lg:col-span-3' %>">
+                <h4 class="font-bold text-white text-sm"><%= field.name %></h4>
+                <p class="text-gray-300 text-sm"><%- marked.parse(field.value) %></p>
+            </div>
+            <% }) %>
+        </div>
+        <% } %> <% if (embed.footer) { %>
+        <div class="text-xs text-gray-400 mt-4 pt-2 border-t border-gray-700/50"><%= embed.footer.text %></div>
+        <% } %>
+    </div>
+    <% if (embed.thumbnail) { %>
+    <div class="flex-shrink-0">
+        <img src="<%= embed.thumbnail.url %>" class="w-20 h-20 rounded-lg object-cover" alt="thumbnail" />
+    </div>
+    <% } %>
+</div>
+<% if (embed.image) { %>
+<div class="mt-2">
+    <img src="<%= embed.image.url %>" class="max-w-full h-auto rounded-lg" alt="embed image" />
+</div>
+<% } %> <% } else { %>
+<div class="bg-gray-700 rounded-lg p-4 text-center text-gray-400">WprowadLs dane w formularzu, aby zobaczyć podgląd.</div>
+<% } %>

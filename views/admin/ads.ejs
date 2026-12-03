@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title><%= pageTitle %></title>
+    <meta name="description" content="Zarządzanie reklamami na Ptaszunio.">
+    <link rel="icon" type="image/png" href="<%= favicon %>">
+    <meta name="theme-color" content="#0a0a0a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --dark-bg: #000000;
+            --dark-card: #111111;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #242424;
+            --primary-color: #ff3b5c;
+            --primary-color-strong: #ff234c;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 14% -10%, rgba(255, 59, 92, 0.16), transparent 28%),
+                radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.04), transparent 24%),
+                var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(20, 20, 20, 0.98), rgba(13, 13, 13, 0.98));
+            border: 1px solid var(--border-color);
+            border-radius: 1.1rem;
+            padding: 1.5rem;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #ff6b81);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.45rem 0.9rem;
+            font-size: 0.85rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #0a0a0a;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .table th {
+            background-color: #0a0a0a;
+            font-weight: 600;
+        }
+
+        .table tbody tr:hover {
+            background-color: #0a0a0a;
+        }
+
+        .muted {
+            color: var(--text-muted);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .pagination a:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .pagination .current {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-primary {
+            background: rgba(255, 59, 92, 0.14);
+            color: #ff9bad;
+        }
+
+        .badge-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <%- include('../partials/admin_sidebar', { currentAdminPage: 'ads', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+    <main>
+        <div class="max-w-6xl mx-auto px-4 py-10">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold mt-3">Zarządzanie Reklamami</h1>
+                <p class="text-gray-400 mt-2">Wyszukuj, przeglądaj i zarządzaj wszystkimi reklamami w systemie</p>
+            </div>
+
+            <% if (message) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> <%= message %>
+            </div>
+            <% } %>
+
+            <% if (error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
+            </div>
+            <% } %>
+
+            <div class="card mb-6">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-filter"></i> Wyszukaj i filtruj
+                </h2>
+
+                <form method="GET" action="/admin/ads" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                <i class="fas fa-search"></i> Wyszukaj
+                            </label>
+                            <input type="text" 
+                                   name="search" 
+                                   class="form-input" 
+                                   placeholder="Szukaj po opisie, ID lub userze..."
+                                   value="<%= searchQuery %>">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium mb-2">
+                                <i class="fas fa-tag"></i> Kategoria
+                            </label>
+                            <select name="category" class="form-select">
+                                <option value="">-- Wszystkie kategorie --</option>
+                                <% categories.forEach(cat => { %>
+                                    <option value="<%= cat %>" <%= categoryFilter === cat ? 'selected' : '' %>>
+                                        <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+                                    </option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="flex items-end">
+                            <button type="submit" class="btn btn-primary w-full">
+                                <i class="fas fa-search"></i> Szukaj
+                            </button>
+                        </div>
+                    </div>
+
+                    <% if (searchQuery || categoryFilter) { %>
+                    <div>
+                        <a href="/admin/ads" class="text-rose-300 hover:underline text-sm">
+                            <i class="fas fa-times"></i> Wyczyść filtry
+                        </a>
+                    </div>
+                    <% } %>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-white"><%= total %></div>
+                    <div class="text-gray-400 text-sm mt-1">Reklam ogółem</div>
+                </div>
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-[#ff9bad]"><%= page %> / <%= totalPages || 1 %></div>
+                    <div class="text-gray-400 text-sm mt-1">Strona / Stron</div>
+                </div>
+                <div class="card text-center">
+                    <div class="text-3xl font-bold text-green-400"><%= ads.length %></div>
+                    <div class="text-gray-400 text-sm mt-1">Na tej stronie</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <% if (ads.length === 0) { %>
+                    <div class="text-center py-8">
+                        <i class="fas fa-inbox text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">Brak reklam spełniających kryteria wyszukiwania</p>
+                    </div>
+                <% } else { %>
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID Reklamy</th>
+                                    <th>Twórca</th>
+                                    <th>Kategoria</th>
+                                    <th>Opis</th>
+                                    <th style="width: 100px;">Akcja</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% ads.forEach(ad => { %>
+                                    <tr>
+                                        <td>
+                                            <span class="muted text-xs font-mono"><%= ad.id %></span>
+                                        </td>
+                                        <td>
+                                            <div class="font-semibold"><%= ad.username %></div>
+                                            <div class="muted text-xs"><%= ad.userId %></div>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-primary">
+                                                <%= ad.category.charAt(0).toUpperCase() + ad.category.slice(1) %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="muted text-sm"><%= ad.description.substring(0, 50) %><%= ad.description.length > 50 ? '...' : '' %></span>
+                                        </td>
+                                        <td>
+                                            <form method="post" action="/admin/devpanel/ads/delete" style="display: inline;">
+                                                <input type="hidden" name="adId" value="<%= ad.id %>">
+                                                <button class="btn btn-danger btn-sm" type="submit" onclick="return confirm('Czy na pewno usunąć tę reklamę?')">
+                                                    <i class="fas fa-trash"></i> Usuń
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (totalPages > 1) { %>
+            <div class="pagination">
+                <% if (page > 1) { %>
+                    <a href="/admin/ads?page=1<%= searchQuery ? '&search=' + encodeURIComponent(searchQuery) : '' %><%= categoryFilter ? '&category=' + encodeURIComponent(categoryFilter) : '' %>">
+                        <i class="fas fa-chevron-left"></i> Pierwsza
+                    </a>
+                    <a href="/admin/ads?page=<%= page - 1 %><%= searchQuery ? '&search=' + encodeURIComponent(searchQuery) : '' %><%= categoryFilter ? '&category=' + encodeURIComponent(categoryFilter) : '' %>">
+                        <i class="fas fa-arrow-left"></i> Poprzednia
+                    </a>
+                <% } %>
+
+                <% for (let i = Math.max(1, page - 2); i <= Math.min(totalPages, page + 2); i++) { %>
+                    <% if (i === page) { %>
+                        <span class="current"><%= i %></span>
+                    <% } else { %>
+                        <a href="/admin/ads?page=<%= i %><%= searchQuery ? '&search=' + encodeURIComponent(searchQuery) : '' %><%= categoryFilter ? '&category=' + encodeURIComponent(categoryFilter) : '' %>">
+                            <%= i %>
+                        </a>
+                    <% } %>
+                <% } %>
+
+                <% if (page < totalPages) { %>
+                    <a href="/admin/ads?page=<%= page + 1 %><%= searchQuery ? '&search=' + encodeURIComponent(searchQuery) : '' %><%= categoryFilter ? '&category=' + encodeURIComponent(categoryFilter) : '' %>">
+                        Następna <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="/admin/ads?page=<%= totalPages %><%= searchQuery ? '&search=' + encodeURIComponent(searchQuery) : '' %><%= categoryFilter ? '&category=' + encodeURIComponent(categoryFilter) : '' %>">
+                        Ostatnia <i class="fas fa-chevron-right"></i>
+                    </a>
+                <% } %>
+            </div>
+            <% } %>
+        </div>
+    </main>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    const consentState = localStorage.getItem('cookiesAccepted');
+    const grantedConsent = {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+    const deniedConsent = {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+
+    gtag('consent', 'default', {
+        ...deniedConsent,
+        wait_for_update: 500
+    });
+
+    if (consentState === 'true') {
+        gtag('consent', 'update', grantedConsent);
+    } else if (consentState === 'false') {
+        gtag('consent', 'update', deniedConsent);
+    }
+
+    window.updateGoogleConsent = function(accepted) {
+        gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+    };
+
+    gtag('js', new Date());
+    gtag('config', 'G-PDG576CEKL');
+</script>
+</body>
+</html>

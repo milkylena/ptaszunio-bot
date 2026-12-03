@@ -1,0 +1,270 @@
+<%
+    const _adminUser = locals?.user || user || null;
+    const _adminAvatar = _adminUser?.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
+    const _currentAdminPage = typeof currentAdminPage !== 'undefined' ? currentAdminPage : '';
+    const _adminItems = [
+        { key: 'overview', label: 'Przegląd', icon: 'fas fa-grip', href: '/admin/devpanel#overview' },
+        { key: 'users', label: 'Użytkownicy', icon: 'fas fa-users', href: '/admin/devpanel#users' },
+        { key: 'servers', label: 'Serwery', icon: 'fas fa-server', href: '/admin/devpanel#servers' },
+        { key: 'ads', label: 'Reklamy', icon: 'fas fa-rectangle-ad', href: '/admin/ads' },
+        { key: 'premium', label: 'Premium', icon: 'fas fa-crown', href: '/admin/devpanel#premium' },
+        { key: 'broadcast', label: 'Ogłoszenia', icon: 'fas fa-bullhorn', href: '/admin/devpanel#broadcast' },
+        { key: 'changelog', label: 'Changelog', icon: 'fas fa-clock-rotate-left', href: '/admin/changelog' },
+        { key: 'bot_verification', label: 'Weryfikacja botów', icon: 'fas fa-shield-halved', href: '/admin/bot-verification' },
+        { key: 'comment_reports', label: 'Zgłoszenia', icon: 'fas fa-flag', href: '/admin/comment-reports' },
+        { key: 'stats', label: 'Statystyki', icon: 'fas fa-chart-line', href: '/admin/stats' },
+    ];
+%>
+<style>
+    @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+    body.has-admin-sidebar {
+        padding-left: 240px;
+        background: #000;
+    }
+
+    .admin-side-shell {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 240px;
+        background: #090909;
+        border-right: 1px solid #202020;
+        display: flex;
+        flex-direction: column;
+        z-index: 70;
+    }
+
+    .admin-side-brand {
+        margin: 0.85rem 0.75rem 0.5rem;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: inherit;
+        border-radius: 1rem;
+        background: #101010;
+        border: 1px solid #1a1a1a;
+    }
+
+    .admin-side-mark {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        display: grid;
+        place-items: center;
+        background: #ff3b5c;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .admin-side-title {
+        color: #fff;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .admin-side-sub {
+        margin-top: 0.12rem;
+        color: #8d93a8;
+        font-size: 0.72rem;
+    }
+
+    .admin-side-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.4rem 0.75rem 1rem;
+    }
+
+    .admin-side-link {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-radius: 0.95rem;
+        text-decoration: none;
+        color: #9ca3af;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .admin-side-link:hover {
+        background: #141414;
+        border-color: #202020;
+        color: #fff;
+    }
+
+    .admin-side-link.is-active {
+        background: #ff3b5c;
+        color: #fff;
+    }
+
+    .admin-side-link i {
+        width: 1.1rem;
+        text-align: center;
+    }
+
+    .admin-side-foot {
+        padding: 0.75rem;
+        border-top: 1px solid #1f1f1f;
+        display: grid;
+        gap: 0.6rem;
+    }
+
+    .admin-side-aux,
+    .admin-side-user {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.9rem 1rem;
+        border-radius: 0.75rem;
+        background: #101010;
+        color: #d1d5db;
+        text-decoration: none;
+        font-size: 0.86rem;
+        font-weight: 600;
+        border: 1px solid #1a1a1a;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .admin-side-aux:hover,
+    .admin-side-user:hover {
+        background: #161616;
+        border-color: #262626;
+        color: #fff;
+    }
+
+    .admin-side-user img {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .admin-side-user-copy {
+        min-width: 0;
+    }
+
+    .admin-side-user-name {
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .admin-side-user-sub {
+        margin-top: 0.12rem;
+        color: #8d93a8;
+        font-size: 0.7rem;
+        line-height: 1.1;
+    }
+
+    @media (max-width: 1024px) {
+        body.has-admin-sidebar {
+            padding-left: 0;
+            padding-top: 90px;
+        }
+
+        .admin-side-shell {
+            width: 100%;
+            height: auto;
+            border-right: none;
+            border-bottom: 1px solid #1f1f1f;
+        }
+
+        .admin-side-brand {
+            padding-bottom: 1rem;
+        }
+
+        .admin-side-nav {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0 0.75rem 0.85rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            flex: none;
+        }
+
+        .admin-side-link {
+            width: auto;
+            white-space: nowrap;
+            padding: 0.78rem 0.9rem;
+        }
+
+        .admin-side-foot {
+            display: none;
+        }
+    }
+</style>
+
+<aside class="admin-side-shell">
+    <a href="/admin" class="admin-side-brand">
+        <div class="admin-side-mark"><i class="fas fa-shield-halved"></i></div>
+        <div>
+            <div class="admin-side-title">Admin Panel</div>
+            <div class="admin-side-sub">Ptaszunio Control</div>
+        </div>
+    </a>
+
+    <nav class="admin-side-nav">
+        <% _adminItems.forEach((item) => { const isActive = _currentAdminPage === item.key; %>
+        <a href="<%= item.href %>" data-admin-key="<%= item.key %>" class="admin-side-link <%= isActive ? 'is-active' : '' %>">
+            <i class="<%= item.icon %>"></i>
+            <span><%= item.label %></span>
+        </a>
+        <% }) %>
+    </nav>
+
+    <div class="admin-side-foot">
+        <% if (_adminUser) { %>
+        <a href="/profil/<%= _adminUser.id %>" class="admin-side-user">
+            <img src="<%= _adminAvatar %>" alt="<%= _adminUser.username %>" />
+            <div class="admin-side-user-copy">
+                <div class="admin-side-user-name"><%= _adminUser.username %></div>
+                <div class="admin-side-user-sub">Owner Access</div>
+            </div>
+        </a>
+        <% } %>
+        <a href="/dashboard" class="admin-side-aux">
+            <i class="fas fa-arrow-left"></i>
+            <span>Powrót do Dashboardu</span>
+        </a>
+        <a href="/logout" class="admin-side-aux">
+            <i class="fas fa-right-from-bracket"></i>
+            <span>Wyloguj</span>
+        </a>
+    </div>
+</aside>
+
+<script>
+    document.body.classList.add('has-admin-sidebar');
+
+    (function () {
+        const links = Array.from(document.querySelectorAll('[data-admin-key]'));
+        if (!links.length) return;
+
+        function setActiveByHash() {
+            const path = window.location.pathname;
+            const hash = window.location.hash.replace('#', '');
+            let activeKey = '<%= _currentAdminPage %>';
+
+            if (path === '/admin' || path === '/admin/devpanel') {
+                activeKey = hash || 'overview';
+            }
+
+            links.forEach((link) => {
+                link.classList.toggle('is-active', link.dataset.adminKey === activeKey);
+            });
+        }
+
+        setActiveByHash();
+        window.addEventListener('hashchange', setActiveByHash);
+    })();
+</script>
+
+<%- include('./toast') %>

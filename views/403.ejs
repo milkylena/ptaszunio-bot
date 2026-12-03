@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>403 | Brak dostępu</title>
+        <link rel="icon" type="image/png" href="<%= favicon || '/favicon.png' %>" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+            body {
+                font-family: 'Plus Jakarta Sans', sans-serif;
+                background-color: #050508;
+                overflow: hidden;
+            }
+
+            .bg-grid {
+                background-size: 40px 40px;
+                background-image:
+                    linear-gradient(to right, rgba(255, 94, 129, 0.06) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 94, 129, 0.06) 1px, transparent 1px);
+                mask-image: radial-gradient(circle at center, black 38%, transparent 100%);
+            }
+        </style>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                        colors: {
+                            razor: '#6C53FF',
+                            danger: '#ff4f79',
+                            dark: '#050508',
+                        },
+                        animation: {
+                            shake: 'shake 0.55s cubic-bezier(.36,.07,.19,.97) both',
+                            glitch: 'glitch 1s linear infinite',
+                        },
+                        keyframes: {
+                            shake: {
+                                '10%, 90%': { transform: 'translate3d(-1px,0,0)' },
+                                '20%, 80%': { transform: 'translate3d(2px,0,0)' },
+                                '30%, 50%, 70%': { transform: 'translate3d(-4px,0,0)' },
+                                '40%, 60%': { transform: 'translate3d(4px,0,0)' },
+                            },
+                            glitch: {
+                                '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                                '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                                '62%': { transform: 'translate(0,0) skew(5deg)' },
+                            },
+                        },
+                    },
+                },
+            };
+        </script>
+    </head>
+    <body class="min-h-screen flex items-center justify-center relative text-white select-none">
+        <div class="fixed inset-0 bg-grid z-0"></div>
+        <div class="fixed top-1/2 left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-danger/10 blur-[160px]"></div>
+
+        <main class="relative z-10 px-6 text-center">
+            <div class="mb-8 flex justify-center">
+                <div class="relative">
+                    <div class="absolute -inset-4 rounded-full bg-danger/20 blur-xl"></div>
+                    <svg class="h-24 w-24 text-danger animate-shake" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="mb-2 text-6xl font-black tracking-tight md:text-8xl">
+                BRAK <span class="inline-block text-danger animate-glitch">DOSTĘPU</span>
+            </h1>
+            <h2 class="mb-6 text-lg font-bold uppercase tracking-[0.35em] text-zinc-300 md:text-xl">Błąd 403</h2>
+
+            <section class="mx-auto mb-8 max-w-2xl rounded-[28px] border border-white/10 bg-white/5 p-6 backdrop-blur-md transition-transform duration-300 hover:scale-[1.01]">
+                <p class="text-lg leading-relaxed text-zinc-300">
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <%= error %>
+                    <% } else { %>
+                        Ta sekcja nie jest dostępna dla Twojego konta albo próbujesz wejść tam, gdzie nie masz uprawnień.
+                    <% } %>
+                </p>
+            </section>
+
+            <div class="flex flex-col justify-center gap-4 sm:flex-row">
+                <a href="/dashboard" class="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 font-bold text-black transition-all hover:bg-zinc-200">
+                    <svg class="h-5 w-5 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Wróć do panelu
+                </a>
+                <a href="<%= instance.helpdeskUrl %>" class="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-8 py-3.5 font-bold text-white transition-all hover:bg-white/10">
+                    Przejdź do supportu
+                </a>
+            </div>
+        </main>
+
+        <div class="absolute bottom-5 left-5 font-mono text-xs text-danger/30">ACCESS_DENIED</div>
+        <div class="absolute right-5 top-5 font-mono text-xs text-danger/30">PERMISSION_CHECK_FAILED</div>
+        <%- include('partials/toast') %>
+    </body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+
+        <%- include('../support/partials/support-styles') %>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <%- include('../partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow">
+            <div class="max-w-6xl mx-auto px-4 py-10">
+                <div class="text-center mb-10">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-3">
+                        <i class="fas fa-user-shield text-purple-500"></i>
+                        Panel Rekrutacji
+                    </h1>
+                    <p class="text-lg muted max-w-2xl mx-auto">Zarzadzanie podaniami kandydatow.</p>
+                </div>
+
+                <%- include('../support/partials/toast', { message: typeof message !== 'undefined' ? message : null, error: typeof error !== 'undefined' ? error
+                : null }) %> <%- include('partials/navigation', { locals: { currentPage: 'applications', isRecruiter: true } }) %>
+
+                <div class="nav-tabs mb-6">
+                    <button class="nav-tab active" data-tab="pending">
+                        Oczekujace
+                        <span class="badge ml-2"><%= pendingApplications.length %></span>
+                    </button>
+                    <button class="nav-tab" data-tab="accepted">
+                        Zaakceptowane
+                        <span class="badge ml-2"><%= acceptedApplications.length %></span>
+                    </button>
+                    <button class="nav-tab" data-tab="rejected">
+                        Odrzucone
+                        <span class="badge ml-2"><%= rejectedApplications.length %></span>
+                    </button>
+                </div>
+
+                <section class="tab-panel" id="tab-pending">
+                    <% if (!pendingApplications.length) { %>
+                    <div class="card text-center py-12">
+                        <div class="text-4xl mb-3 text-purple-400"><i class="fas fa-inbox"></i></div>
+                        <h2 class="text-2xl font-semibold mb-2">Brak oczekujacych podan</h2>
+                    </div>
+                    <% } else { %>
+                    <div class="space-y-4">
+                        <% pendingApplications.forEach(app => { %>
+                        <div class="card">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+                                <div class="font-semibold text-lg">Podanie #<%= app.id %></div>
+                                <span class="pill pill-progress">Oczekuje</span>
+                            </div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <% if (app.userAvatar) { %>
+                                <img src="<%= app.userAvatar %>" alt="<%= app.userName %>" class="avatar avatar-lg" />
+                                <% } %>
+                                <div>
+                                    <div class="font-semibold"><%= app.userName %></div>
+                                    <div class="muted text-sm"><%= app.userId %></div>
+                                </div>
+                            </div>
+                            <div class="muted mb-2">
+                                <i class="fas fa-briefcase mr-1"></i>
+                                <%= app.position %>
+                            </div>
+                            <div class="muted mb-1">
+                                <i class="fas fa-user"></i>
+                                Wiek: <%= app.age || '-' %>
+                            </div>
+                            <div class="muted mb-4">
+                                <%= (app.whyJoin || app.motivation || '').length > 260 ? (app.whyJoin || app.motivation || '').slice(0, 260) + '...' :
+                                (app.whyJoin || app.motivation || '') %>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#2a2a3a]">
+                                <div class="muted text-sm">
+                                    <i class="fas fa-calendar"></i>
+                                    <%= new Date(app.createdAt).toLocaleDateString('pl-PL', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit',
+                                    minute: '2-digit' }) %>
+                                </div>
+                                <a href="/team/application/<%= app.id %>" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                    Przejrzyj
+                                </a>
+                            </div>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </section>
+
+                <section class="tab-panel hidden" id="tab-accepted">
+                    <% if (!acceptedApplications.length) { %>
+                    <div class="card text-center py-12">
+                        <div class="text-4xl mb-3 text-green-400"><i class="fas fa-check-circle"></i></div>
+                        <h2 class="text-2xl font-semibold mb-2">Brak zaakceptowanych podan</h2>
+                    </div>
+                    <% } else { %>
+                    <div class="space-y-4">
+                        <% acceptedApplications.forEach(app => { %>
+                        <div class="card">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+                                <div class="font-semibold text-lg">Podanie #<%= app.id %></div>
+                                <span class="pill pill-closed">Zaakceptowane</span>
+                            </div>
+                            <div class="muted mb-2">
+                                <i class="fas fa-user"></i>
+                                <%= app.userName %> |
+                                <i class="fas fa-briefcase"></i>
+                                <%= app.position %>
+                            </div>
+                            <% if (app.reviewNote) { %>
+                            <div class="p-3 rounded-lg border border-[#2a2a3a] bg-[#1e1e2a] mb-3">
+                                <div class="font-semibold mb-1">
+                                    <i class="fas fa-comment-dots text-purple-400"></i>
+                                    Notatka
+                                </div>
+                                <div class="muted"><%= app.reviewNote %></div>
+                            </div>
+                            <% } %>
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#2a2a3a]">
+                                <div class="muted text-sm">
+                                    <i class="fas fa-calendar-check"></i>
+                                    <%= new Date(app.reviewedAt).toLocaleDateString('pl-PL', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit',
+                                    minute: '2-digit' }) %>
+                                </div>
+                                <a href="/team/application/<%= app.id %>" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                    Szczegoly
+                                </a>
+                            </div>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </section>
+
+                <section class="tab-panel hidden" id="tab-rejected">
+                    <% if (!rejectedApplications.length) { %>
+                    <div class="card text-center py-12">
+                        <div class="text-4xl mb-3 text-red-400"><i class="fas fa-times-circle"></i></div>
+                        <h2 class="text-2xl font-semibold mb-2">Brak odrzuconych podan</h2>
+                    </div>
+                    <% } else { %>
+                    <div class="space-y-4">
+                        <% rejectedApplications.forEach(app => { %>
+                        <div class="card">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+                                <div class="font-semibold text-lg">Podanie #<%= app.id %></div>
+                                <span class="pill pill-high">Odrzucone</span>
+                            </div>
+                            <div class="muted mb-2">
+                                <i class="fas fa-user"></i>
+                                <%= app.userName %> |
+                                <i class="fas fa-briefcase"></i>
+                                <%= app.position %>
+                            </div>
+                            <% if (app.reviewNote) { %>
+                            <div class="p-3 rounded-lg border border-[#2a2a3a] bg-[#1e1e2a] mb-3">
+                                <div class="font-semibold mb-1">
+                                    <i class="fas fa-comment-dots text-purple-400"></i>
+                                    Uzasadnienie
+                                </div>
+                                <div class="muted"><%= app.reviewNote %></div>
+                            </div>
+                            <% } %>
+                            <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#2a2a3a]">
+                                <div class="muted text-sm">
+                                    <i class="fas fa-calendar-xmark"></i>
+                                    <%= new Date(app.reviewedAt).toLocaleDateString('pl-PL', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit',
+                                    minute: '2-digit' }) %>
+                                </div>
+                                <a href="/team/application/<%= app.id %>" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                    Szczegoly
+                                </a>
+                            </div>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </section>
+            </div>
+        </main>
+
+        <script>
+            const tabs = document.querySelectorAll('.nav-tab');
+            const panels = document.querySelectorAll('.tab-panel');
+
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const id = tab.getAttribute('data-tab');
+                    tabs.forEach((t) => t.classList.remove('active'));
+                    panels.forEach((p) => p.classList.add('hidden'));
+                    tab.classList.add('active');
+                    document.getElementById(`tab-${id}`).classList.remove('hidden');
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

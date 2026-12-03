@@ -1,0 +1,135 @@
+<section id="section-leaderboard" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Topki Wiadomości
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="leaderboard-form" data-api="leaderboard" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał na topki</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz topki --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+  
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/leaderboard" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Role za miejsca</label>
+                            <div class="roles-grid">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 1 dnia</label>
+                                    <select name="daily_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 2 dnia</label>
+                                    <select name="daily_2nd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 3 dnia</label>
+                                    <select name="daily_3rd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 1 tygodnia</label>
+                                    <select name="weekly_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 2 tygodnia</label>
+                                    <select name="weekly_2nd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 3 tygodnia</label>
+                                    <select name="weekly_3rd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 1 miesiąca</label>
+                                    <select name="monthly_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 2 miesiąca</label>
+                                    <select name="monthly_2nd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1">TOP 3 miesiąca</label>
+                                    <select name="monthly_3rd_role_id" class="form-input text-sm">
+                                        <option value="">-- Brak roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if(role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </section>

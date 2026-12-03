@@ -1,0 +1,24 @@
+<section id="section-autorole" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Autorola
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="autorole-form" data-api="autorole" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Role do nadania</label>
+                            <select name="roleIds" class="form-input moderation-multi-select" multiple size="8">
+                                <% roles?.forEach(role => { %>
+                                    <% if(role.id !== guild.id) { %>
+                                        <option value="<%= role.id %>">@<%= role.name %></option>
+                                    <% } %>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                    </form>
+                </section>

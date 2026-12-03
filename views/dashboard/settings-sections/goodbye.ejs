@@ -1,0 +1,31 @@
+<section id="section-goodbye" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Pożegnania
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="goodbye-form" data-api="goodbye" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał pożegnań</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz pożegnania --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <% if(settings?.goodbyeChannel === channel.id) { %>selected<% } %>>#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                            
+                        </div>
+
+                        <div class="field-block">
+  
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/goodbye" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                        </div>
+
+                    </form>
+                </section>

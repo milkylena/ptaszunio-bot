@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Dodaj Reklamę Bota — Ptaszunio</title>
+    <meta name="description" content="Dodaj reklamę swojego bota Discord na platformę Ptaszunio.">
+    <link rel="canonical" href="<%= instance.siteUrl %>/add-bot">
+    <link rel="icon" type="image/png" href="<%= favicon %>">
+    <meta name="theme-color" content="#8b5cf6">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css">
+    <link rel="stylesheet" href="/web/site.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --dark-bg: #0f0f1a;
+            --dark-card: #171a2b;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2a2a3a;
+            --primary-color: #5b7cfa;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 10% -10%, rgba(91, 124, 250, 0.22), transparent 34%),
+                radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.2), transparent 30%),
+                var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: linear-gradient(170deg, rgba(27, 30, 48, 0.96), rgba(18, 20, 34, 0.98));
+            border: 1px solid rgba(93, 109, 165, 0.32);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 14px 28px rgba(8, 10, 18, 0.34);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(110, 137, 255, 0.82);
+            box-shadow: 0 18px 32px rgba(58, 79, 177, 0.28);
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #1e1e2a;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 130px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 0.95rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #5b7cfa, #4f46e5);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #1e1e2a;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #2a2a3a;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+        }
+
+        .muted {
+            color: var(--text-muted);
+        }
+
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+
+        .preview-card {
+            background: linear-gradient(165deg, rgba(22, 28, 49, 0.96), rgba(13, 17, 31, 0.98));
+            border: 1px solid rgba(91, 124, 250, 0.28);
+            border-radius: 1rem;
+            padding: 1.25rem;
+        }
+
+        .preview-stat {
+            background: rgba(15, 19, 35, 0.95);
+            border: 1px solid rgba(91, 124, 250, 0.16);
+            border-radius: 0.85rem;
+            padding: 0.9rem 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .form-actions {
+                flex-direction: row;
+            }
+
+            .form-actions .btn {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+    <main class="flex-grow">
+        <div class="max-w-3xl mx-auto px-4 py-10">
+            <div class="mb-6">
+                <a href="/" class="text-purple-400 hover:underline text-sm">
+                    <i class="fas fa-arrow-left"></i> Powrót na stronę główną
+                </a>
+                <h1 class="text-3xl font-bold mt-3">Dodaj reklamę bota</h1>
+                <p class="text-gray-400 mt-2">Wstaw bot do katalogu i zwiększ jego widoczność</p>
+            </div>
+
+            <% if (message) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> <%= message %>
+            </div>
+            <% } %>
+
+            <% if (error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
+            </div>
+            <% } %>
+
+            <form method="POST" action="/add-bot" class="space-y-6" id="addBotForm">
+                <div class="card space-y-4">
+                    <h2 class="text-xl font-semibold">
+                        Dane bota
+                    </h2>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">ID bota <span class="text-red-400">*</span></label>
+                        <input type="text" name="clientId" class="form-input" placeholder="Np. 123456789012345678" required id="clientIdInput" autocomplete="off">
+                        <p class="muted text-xs mt-1">Wklej Client ID z Discord Developer Portal.</p>
+                    </div>
+
+                    <div id="botPreview" class="preview-card hidden">
+                        <div class="flex items-center gap-4 mb-4">
+                            <img id="botPreviewAvatar" src="" alt="Podgląd bota" class="w-16 h-16 rounded-2xl border border-[#39456c] object-cover">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 id="botPreviewName" class="text-lg font-bold">Bot</h3>
+                                    <span id="botPreviewVerified" class="hidden px-2 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                                        <i class="fas fa-badge-check"></i> Zweryfikowany
+                                    </span>
+                                </div>
+                                <p id="botPreviewMeta" class="muted text-sm mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="botPreviewError" class="hidden alert alert-error"></div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Krótki opis <span class="text-red-400">*</span></label>
+                        <input type="text" name="short_description" class="form-input" maxlength="132" placeholder="Krótki opis bota (10-132 znaki)" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Długi opis <span class="text-red-400">*</span></label>
+                        <textarea name="content" class="form-textarea" maxlength="1000" rows="8" placeholder="Pełny opis bota (30-1000 znaków)" required></textarea>
+                        <p class="muted text-xs mt-1">Możesz użyć prostego markdownu.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Link zaproszenia (opcjonalnie)</label>
+                        <input type="url" name="invite" class="form-input" placeholder="https://discord.com/oauth2/authorize?...">
+                    </div>
+                </div>
+
+                <div class="card space-y-4">
+                    <h2 class="text-xl font-semibold">Ustawienia dodatkowe</h2>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Kategorie bota <span class="text-gray-400">(opcjonalnie, maks. 5)</span></label>
+                        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;" id="botTagsPicker">
+                            <% const _botTagsList = ['Moderacja','Muzyka','Zabawa','Ekonomia','Statystyki','Gry','Narzędzia','Poziomy','Wielofunkcyjny','Social','Weryfikacja','Tickety','NSFW'];
+                            const _botTagIcons2 = {Moderacja:'fa-gavel',Muzyka:'fa-music',Zabawa:'fa-laugh',Ekonomia:'fa-coins',Statystyki:'fa-chart-bar',Gry:'fa-gamepad',Narzędzia:'fa-tools',Poziomy:'fa-star',Wielofunkcyjny:'fa-layer-group',Social:'fa-users',Weryfikacja:'fa-shield-alt',Tickety:'fa-ticket-alt',NSFW:'fa-exclamation-triangle'};
+                            _botTagsList.forEach(function(tag) { %>
+                            <label style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.3rem 0.65rem;background:#1e1e2a;border:1px solid var(--border-color);border-radius:0.4rem;font-size:0.8rem;cursor:pointer;user-select:none;transition:border-color 0.15s,background 0.15s;" class="bot-tag-label">
+                                <input type="checkbox" name="tags" value="<%= tag %>" style="display:none;" class="bot-tag-input">
+                                <i class="fas <%= _botTagIcons2[tag] || 'fa-tag' %>" style="font-size:0.7rem;color:#8b5cf6;"></i>
+                                <%= tag %>
+                            </label>
+                            <% }); %>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Kolor karty (opcjonalnie)</label>
+                        <input type="text" name="color" class="form-input" placeholder="#8b5cf6 lub 8b5cf6" pattern="^#?[0-9A-Fa-f]{6}$">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">URL obrazka (opcjonalnie)</label>
+                        <input type="url" name="image" class="form-input" placeholder="https://example.com/banner.png">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Wyślij do weryfikacji
+                    </button>
+                    <a href="/" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Anuluj
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+    <script>
+        let botPreviewAbortController = null;
+
+        async function loadBotPreview(clientId) {
+            const previewCard = document.getElementById('botPreview');
+            const previewError = document.getElementById('botPreviewError');
+            const previewStatus = document.getElementById('botPreviewStatus');
+
+            if (!/^\d{17,22}$/.test(clientId)) {
+                previewCard.classList.add('hidden');
+                previewError.classList.add('hidden');
+                return;
+            }
+
+            if (botPreviewAbortController) {
+                botPreviewAbortController.abort();
+            }
+
+            botPreviewAbortController = new AbortController();
+            previewCard.classList.remove('hidden');
+            previewError.classList.add('hidden');
+            previewStatus.textContent = 'Sprawdzanie…';
+
+            try {
+                const response = await fetch(`/api/add-bot/preview/${clientId}`, {
+                    signal: botPreviewAbortController.signal,
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                });
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Nie udało się pobrać danych bota.');
+                }
+
+                const preview = data.bot;
+                document.getElementById('botPreviewAvatar').src = preview.icon;
+                document.getElementById('botPreviewName').textContent = preview.name;
+                document.getElementById('botPreviewMeta').textContent = `ID: ${preview.id} • Utworzony: ${preview.createdAt || 'brak danych'}`;
+                document.getElementById('botPreviewGuilds').textContent =
+                    preview.activeServers !== null && preview.activeServers !== undefined
+                        ? `${Number(preview.activeServers).toLocaleString('pl-PL')} (${preview.serverCountSource})`
+                        : 'Brak danych';
+                document.getElementById('botPreviewVerified').classList.toggle('hidden', !preview.verified);
+
+                if (preview.exists) {
+                    previewStatus.textContent = 'Bot jest już w katalogu';
+                } else if (preview.pending) {
+                    previewStatus.textContent = 'Bot czeka na weryfikację';
+                } else {
+                    previewStatus.textContent = 'Bot może zostać zgłoszony';
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                previewCard.classList.add('hidden');
+                previewError.textContent = error.message || 'Nie udało się pobrać danych bota.';
+                previewError.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('addBotForm')?.addEventListener('submit', function(e) {
+            const shortDesc = String(this.short_description.value || '').trim();
+            const content = String(this.content.value || '').trim();
+            if (shortDesc.length < 10 || shortDesc.length > 132) {
+                e.preventDefault();
+                alert('Krótki opis musi mieć 10-132 znaki.');
+                return;
+            }
+            if (content.length < 30 || content.length > 1000) {
+                e.preventDefault();
+                alert('Długi opis musi mieć 30-1000 znaków.');
+            }
+        });
+
+        document.querySelectorAll('#botTagsPicker .bot-tag-label').forEach(function(label) {
+            label.addEventListener('click', function() {
+                const input = label.querySelector('.bot-tag-input');
+                const checked = input.checked;
+                if (!checked) {
+                    const currentlyChecked = document.querySelectorAll('#botTagsPicker .bot-tag-input:checked').length;
+                    if (currentlyChecked >= 5) return;
+                }
+                input.checked = !checked;
+                label.style.borderColor = input.checked ? '#8b5cf6' : 'var(--border-color)';
+                label.style.background = input.checked ? 'rgba(139,92,246,0.15)' : '#1e1e2a';
+                label.style.color = input.checked ? '#e0e7ff' : '';
+            });
+        });
+
+        document.getElementById('clientIdInput')?.addEventListener('input', function () {
+            loadBotPreview(String(this.value || '').trim());
+        });
+    </script>
+</body>
+</html>

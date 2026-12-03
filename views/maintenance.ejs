@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prace serwisowe | Ptaszunio</title>
+  
+  <link rel="icon" type="image/png" href="<%= favicon %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: { 
+            razor: "#FF3B5C",
+            razorDark: "#4B39CC"
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { 
+      background: linear-gradient(135deg, #000000 0%, #1a0a1f 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .spin-slow {
+      animation: spin 3s linear infinite;
+    }
+  </style>
+</head>
+
+<body class="text-white font-sans">
+  
+  <div class="text-center px-6 max-w-2xl">
+
+    <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-[#FF3B5C] to-[#4B39CC] bg-clip-text text-transparent">
+      W trakcie konserwacji
+    </h1>
+
+    <p class="text-xl md:text-2xl text-gray-300 mb-6">
+      Staramy się, by było Ci coraz lepiej
+    </p>
+
+    <p class="text-gray-400 mb-8 leading-relaxed">
+      <%= scope === 'dashboard' ? 'Dashboard i część funkcji bota są obecnie w trakcie zaplanowanej konserwacji.' : 'Strony publiczne są obecnie w trakcie zaplanowanej konserwacji.' %>
+      Wkrótce wrócimy online. Dziękujemy za cierpliwość.
+    </p>
+
+    <div class="inline-flex items-center gap-3 px-6 py-3 bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl">
+      <div class="w-2 h-2 bg-[#FF3B5C] rounded-full pulse"></div>
+      <span class="text-sm text-gray-400"><%= reason %></span>
+    </div>
+
+    <% if (updatedAt) { %>
+    <p class="mt-4 text-xs text-gray-500">
+      Ostatnia aktualizacja: <%= new Date(updatedAt).toLocaleString('pl-PL') %>
+    </p>
+    <% } %>
+
+    <div class="mt-12 flex items-center justify-center gap-4">
+      <a href="/" class="px-6 py-3 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white font-bold rounded-lg transition-all transform hover:scale-105">
+        Powrót do strony głównej
+      </a>
+      <a href="<%= instance.supportUrl %>" target="_blank" class="px-6 py-3 bg-[#0f0f0f] hover:bg-[#1a1a1a] border border-[#1f1f1f] text-white font-bold rounded-lg transition-all transform hover:scale-105">
+        Dołącz do Discorda
+      </a>
+    </div>
+
+    <p class="mt-8 text-xs text-gray-500">
+      Ta strona odświeży się automatycznie co 30 sekund
+    </p>
+  </div>
+
+  <script>
+    setTimeout(() => {
+      location.reload();
+    }, 30000);
+  </script>
+
+    <%- include('partials/toast') %>
+</body>
+</html>

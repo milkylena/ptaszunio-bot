@@ -1,0 +1,26 @@
+<section id="section-link-videos" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                Filmy z linków
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="link-videos-form" data-api="auto_link_download" class="section-form">
+                        <div class="checkbox-item">
+                            <input
+                                type="checkbox"
+                                name="auto_link_download_enabled"
+                                id="auto_link_download_enabled"
+                                value="true"
+                                data-switch="1"
+                                <% if(settings?.auto_link_download_enabled === 1) { %>checked<% } %>
+                            >
+                            <label for="auto_link_download_enabled" class="flex-1 cursor-pointer">
+                                <span class="font-medium">Włącz pobieranie filmów z linków</span>
+                                <p class="text-xs text-gray-400 mt-1">Bot będzie automatycznie odpowiadał plikiem wideo dla wspieranych linków, np. TikTok, YouTube, X, Reddit i Instagram.</p>
+                            </label>
+                        </div>
+                    </form>
+                </section>

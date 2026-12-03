@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="description" content="<%= seo.description %>" />
+    <meta name="keywords" content="<%= seo.keywords %>" />
+    <link rel="canonical" href="<%= seo.url %>" />
+    <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+    <link rel="icon" href="<%= favicon %>" />
+    <meta name="theme-color" content="<%= profile.accentColor || '#8b5cf6' %>" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content="<%= seo.url %>" />
+    <meta property="og:site_name" content="Ptaszunio" />
+    <meta property="og:title" content="<%= seo.title %>" />
+    <meta property="og:description" content="<%= seo.description %>" />
+    <meta property="og:image" content="<%= seo.image %>" />
+    <meta property="og:image:width" content="256" />
+    <meta property="og:image:height" content="256" />
+    <meta property="og:image:alt" content="Bio użytkownika <%= profile.displayName %>" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="profile:username" content="<%= profileUser.username %>" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="<%= seo.title %>" />
+    <meta name="twitter:description" content="<%= seo.description %>" />
+    <meta name="twitter:image" content="<%= seo.image %>" />
+    <meta name="twitter:image:alt" content="Bio użytkownika <%= profile.displayName %>" />
+    <script type="application/ld+json"><%- seo.personJsonLd %></script>
+    <script type="application/ld+json"><%- seo.breadcrumbJsonLd %></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/web/site.css" />
+    <link rel="stylesheet" href="/web/bio.css?v=20260405-61" />
+    <link rel="stylesheet" href="/responsive-global.css" />
+    <style>
+        <% if (profile.backgroundUrl) { %>
+        body.bio-page {
+            background: linear-gradient(rgba(8, 10, 16, 0.5), rgba(8, 10, 16, 0.72)), url("<%= profile.backgroundUrl %>") center/cover fixed no-repeat;
+        }
+        <% } %>
+    </style>
+</head>
+<body class="bio-page">
+    <% const iconMap = {
+        instagram: 'fa-brands fa-instagram',
+        tiktok: 'fa-brands fa-tiktok',
+        youtube: 'fa-brands fa-youtube',
+        twitch: 'fa-brands fa-twitch',
+        twitter: 'fa-brands fa-x-twitter',
+        x: 'fa-brands fa-x-twitter',
+        github: 'fa-brands fa-github',
+        discord: 'fa-brands fa-discord',
+        spotify: 'fa-brands fa-spotify',
+        steam: 'fa-brands fa-steam',
+        facebook: 'fa-brands fa-facebook',
+        website: 'fa-solid fa-link',
+        www: 'fa-solid fa-link',
+        link: 'fa-solid fa-link'
+    }; %>
+
+    <div
+        class="bio-public-wrap"
+        data-user-id="<%= profileUser.id %>"
+        data-accent="<%= profile.accentColor %>"
+        data-api="<%= apiBase %>"
+        data-slug="<%= profile.slug %>"
+        data-parallax="<%= profile.extras.enableParallax ? '1' : '0' %>"
+        data-effect="<%= profile.extras.decorationEffect %>"
+        data-timezone="<%= profile.extras.timezone || '' %>"
+        data-custom-background="<%= profile.backgroundUrl ? '1' : '0' %>"
+    >
+        <div class="bio-decor-layer" id="bioDecor"></div>
+        <div
+            class="bio-profile-card bio-hero-style-<%= profile.extras.heroStyle %><%= profile.extras.enableGlow ? ' has-avatar-glow' : '' %><%= profile.extras.enableAnimatedBorder ? ' has-animated-border' : '' %>"
+            style="--accent: <%= profile.accentColor %>;"
+        >
+            <div class="bio-banner" id="profileBanner" style="background-image: url('<%= profile.backgroundUrl || profile.guild_banner_url || "" %>')">
+                <div class="bio-banner-overlay"></div>
+                <div class="bio-banner-shine"></div>
+            </div>
+
+            <div class="bio-profile-content">
+                <div class="bio-device-badges" id="deviceBadges"></div>
+
+                <div class="bio-hero-shell bio-reveal">
+                    <div class="bio-avatar-wrap">
+                        <img class="bio-avatar" id="avatarImage" src="<%= profileUser.displayAvatarURL({ extension: 'png', size: 512 }) %>" alt="Avatar" />
+                        <img class="bio-avatar-decoration" id="avatarDecoration" alt="" />
+                        <span class="bio-status-indicator" id="statusDot"></span>
+                    </div>
+
+                    <div class="bio-hero-main">
+                        <div class="bio-custom-status" id="customStatus" style="display:none;">
+                            <span class="bio-custom-emoji" id="customEmoji"></span>
+                            <span id="customStatusText"></span>
+                        </div>
+
+                        <div class="bio-profile-header">
+                            <div class="bio-name-row">
+                                <h1 id="displayName"><%= profile.displayName %></h1>
+                                <span class="bio-tag" id="primaryTag" style="display:none;">
+                                    <img class="bio-tag-badge" id="primaryTagBadge" alt="" />
+                                    <span id="primaryTagText"></span>
+                                </span>
+                            </div>
+
+                            <% if (profile.headline || profile.extras.quote) { %>
+                            <div class="bio-hero-copy">
+                                <% if (profile.headline) { %><div class="bio-headline" id="headlineText"><%= profile.headline %></div><% } else { %><div class="bio-headline" id="headlineText" style="display:none;"></div><% } %>
+                                <% if (profile.extras.quote) { %><div class="bio-quote">“<%= profile.extras.quote %>”</div><% } %>
+                            </div>
+                            <% } else { %>
+                            <div class="bio-hero-copy"><div class="bio-headline" id="headlineText" style="display:none;"></div></div>
+                            <% } %>
+
+                            <div class="bio-status-line">
+                                <span id="userHandle">@<%= profileUser.username %></span>
+                            </div>
+
+                            <div class="bio-ptaszunio-inline">
+                                <% if (Array.isArray(ptaszunioBadges) && ptaszunioBadges.length > 0) { %>
+                                    <% ptaszunioBadges.forEach((badge) => { %>
+                                        <span class="bio-ptaszunio-inline-badge" data-tooltip="<%= badge.name %>">
+                                            <% if (badge.isCustom && badge.imageUrl) { %>
+                                                <img src="<%= badge.imageUrl %>" alt="<%= badge.name %>" />
+                                            <% } else { %>
+                                                <span class="bio-ptaszunio-inline-emoji"><%= badge.emoji || '🏅' %></span>
+                                            <% } %>
+                                        </span>
+                                    <% }); %>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <% if (profile.extras.showStats) { %>
+                        <div class="bio-stat-strip bio-reveal">
+                            <% if (profile.extras.showViews) { %>
+                            <div class="bio-stat-pill"><i class="fa-regular fa-eye"></i><span><%= stats.views %> wyświetleń</span></div>
+                            <% } %>
+                            <% if (profile.extras.showLikes) { %>
+                            <button type="button" class="bio-stat-pill bio-like-button <%= stats.likedByViewer ? 'is-active' : '' %>" id="likeButton" data-liked="<%= stats.likedByViewer ? '1' : '0' %>">
+                                <i class="fa-solid fa-heart"></i>
+                                <span id="likeCount"><%= stats.likes %> lajków</span>
+                            </button>
+                            <% } %>
+                            <div class="bio-stat-pill"><i class="fa-regular fa-message"></i><span><%= stats.comments %> wpisów</span></div>
+                                                        
+                            <div class="bio-stat-pill" id="statusChip" style="display:none;">
+                                <span class="bio-status-chip-icon" id="statusChipIcon"></span>
+                                <span id="statusChipText"></span>
+                            </div>
+                            <a class="bio-stat-pill" href="/bio/discover/random"><i class="fa-solid fa-shuffle"></i><span>Losowy profil</span></a>
+                        </div>
+                        <% } %>
+
+                        <% if (profile.location || profile.extras.pronouns || profile.extras.age || profile.extras.country) { %>
+                        <div class="bio-fact-chips bio-reveal" id="kvBadges">
+                            <% if (profile.location) { %><span class="bio-badge"><%= profile.location %></span><% } %>
+                            <% if (profile.extras.pronouns) { %><span class="bio-badge"><%= profile.extras.pronouns %></span><% } %>
+                            <% if (profile.extras.age) { %><span class="bio-badge"><%= profile.extras.age %> y/o</span><% } %>
+                            <% if (profile.extras.country) { %><span class="bio-badge"><%= profile.extras.country %></span><% } %>
+                        </div>
+                        <% } else { %>
+                        <div class="bio-fact-chips bio-reveal" id="kvBadges"></div>
+                        <% } %>
+                        
+                    </div>
+                </div>
+
+                <div class="bio-panel-card bio-panel-wide bio-reveal">
+                    <div class="bio-presence-shell">
+                        <div class="bio-rp" id="richPresence">
+                            <div class="bio-skeleton-card">
+                                <div class="bio-skeleton-media"></div>
+                                <div class="bio-skeleton-lines">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bio-spotify" id="spotifyBox" style="display:none;">
+                            <div class="bio-spotify-title">Słucha na Spotify</div>
+                            <div class="bio-spotify-body">
+                                <img class="bio-spotify-art" id="spotifyArt" alt="" />
+                                <div class="bio-spotify-text">
+                                    <div class="bio-spotify-song" id="spotifyText"></div>
+                                    <div class="bio-spotify-artist" id="spotifyArtist"></div>
+                                    <div class="bio-spotify-progress">
+                                        <span class="bio-spotify-progress-bar" id="spotifyProgress"></span>
+                                    </div>
+                                    <div class="bio-spotify-time" id="spotifyTime"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bio-profile-grid">
+                    <div class="bio-panel-card bio-reveal">
+                        <div class="bio-panel-title">O mnie</div>
+                        <p class="bio-muted bio-about" id="aboutText" data-raw="<%= profile.about || '' %>"><%= profile.about || 'Brak opisu.' %></p>
+                    </div>
+
+                    <% if (profile.extras.featuredFriends && profile.extras.featuredFriends.length > 0) { %>
+                    <div class="bio-panel-card bio-reveal">
+                        <div class="bio-panel-title">Featured friends</div>
+                        <div class="bio-mini-list">
+                            <% profile.extras.featuredFriends.forEach((friend) => { %>
+                                <% if (friend.url) { %>
+                                    <a class="bio-mini-link" href="<%= friend.url %>" target="_blank" rel="noopener"><%= friend.name %></a>
+                                <% } else { %>
+                                    <span class="bio-mini-link is-static"><%= friend.name %></span>
+                                <% } %>
+                            <% }); %>
+                        </div>
+                    </div>
+                    <% } %>
+                </div>
+
+                <% if (profile.extras.showCollections && (
+                    (profile.extras.favoriteGames && profile.extras.favoriteGames.length) ||
+                    (profile.extras.favoriteAnime && profile.extras.favoriteAnime.length) ||
+                    (profile.extras.favoriteSongs && profile.extras.favoriteSongs.length) ||
+                    (profile.extras.favoriteArtists && profile.extras.favoriteArtists.length) ||
+                    (profile.extras.setup && profile.extras.setup.length)
+                )) { %>
+                <div class="bio-panel-card bio-panel-wide bio-reveal">
+                    <div class="bio-panel-title">Kolekcja</div>
+                    <div class="bio-collections-grid">
+                        <% if (profile.extras.favoriteGames && profile.extras.favoriteGames.length) { %>
+                        <div class="bio-collection-card">
+                            <div class="bio-collection-title"><i class="fa-solid fa-gamepad"></i><span>Ulubione gry</span><small><%= profile.extras.favoriteGames.length %></small></div>
+                            <div class="bio-collection-list">
+                                <% profile.extras.favoriteGames.forEach((item) => { %>
+                                    <% if (item.url) { %>
+                                        <a class="bio-collection-item" href="<%= item.url %>" target="_blank" rel="noopener">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-gamepad"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bio-collection-item">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-gamepad"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </span>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (profile.extras.favoriteAnime && profile.extras.favoriteAnime.length) { %>
+                        <div class="bio-collection-card">
+                            <div class="bio-collection-title"><i class="fa-solid fa-tv"></i><span>Anime / manga</span><small><%= profile.extras.favoriteAnime.length %></small></div>
+                            <div class="bio-collection-list">
+                                <% profile.extras.favoriteAnime.forEach((item) => { %>
+                                    <% if (item.url) { %>
+                                        <a class="bio-collection-item" href="<%= item.url %>" target="_blank" rel="noopener">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-tv"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bio-collection-item">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-tv"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </span>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (profile.extras.favoriteSongs && profile.extras.favoriteSongs.length) { %>
+                        <div class="bio-collection-card">
+                            <div class="bio-collection-title"><i class="fa-solid fa-music"></i><span>Ulubione piosenki</span><small><%= profile.extras.favoriteSongs.length %></small></div>
+                            <div class="bio-collection-list">
+                                <% profile.extras.favoriteSongs.forEach((item) => { %>
+                                    <% if (item.url) { %>
+                                        <a class="bio-collection-item" href="<%= item.url %>" target="_blank" rel="noopener">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-music"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bio-collection-item">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-music"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </span>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (profile.extras.favoriteArtists && profile.extras.favoriteArtists.length) { %>
+                        <div class="bio-collection-card">
+                            <div class="bio-collection-title"><i class="fa-solid fa-headphones"></i><span>Ulubieni artyści</span><small><%= profile.extras.favoriteArtists.length %></small></div>
+                            <div class="bio-collection-list">
+                                <% profile.extras.favoriteArtists.forEach((item) => { %>
+                                    <% if (item.url) { %>
+                                        <a class="bio-collection-item" href="<%= item.url %>" target="_blank" rel="noopener">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-headphones"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bio-collection-item">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-headphones"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </span>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <% } %>
+                        <% if (profile.extras.setup && profile.extras.setup.length) { %>
+                        <div class="bio-collection-card bio-collection-card--setup">
+                            <div class="bio-collection-title"><i class="fa-solid fa-computer"></i><span>Setup</span><small><%= profile.extras.setup.length %></small></div>
+                            <div class="bio-collection-list">
+                                <% profile.extras.setup.forEach((item) => { %>
+                                    <% if (item.url) { %>
+                                        <a class="bio-collection-item" href="<%= item.url %>" target="_blank" rel="noopener">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-computer"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </a>
+                                    <% } else { %>
+                                        <span class="bio-collection-item">
+                                            <% if (item.image) { %><img src="<%= item.image %>" alt="" loading="lazy" /><% } else { %><span class="bio-collection-item-fallback"><i class="fa-solid fa-computer"></i></span><% } %>
+                                            <span class="bio-collection-item-copy">
+                                                <strong><%= item.title %></strong>
+                                                <% if (item.subtitle) { %><small><%= item.subtitle %></small><% } %>
+                                            </span>
+                                        </span>
+                                    <% } %>
+                                <% }); %>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+
+                <div class="bio-panel-card bio-panel-wide bio-socials-section bio-reveal">
+                    <div class="bio-panel-title">Sociale</div>
+                    <div class="bio-social-icons">
+                        <% Object.entries(profile.socials || {}).forEach(([key, value]) => { %>
+                            <% if (value) { %>
+                                <% const normalized = (key || '').toLowerCase(); %>
+                                <% const icon = iconMap[normalized] || 'fa-solid fa-link'; %>
+                                <a class="bio-social-icon" href="<%= value %>" target="_blank" rel="noopener" aria-label="<%= key %>">
+                                    <i class="<%= icon %>"></i>
+                                </a>
+                            <% } %>
+                        <% }); %>
+                        <% if (!Object.values(profile.socials || {}).some(Boolean)) { %>
+                            <span class="bio-muted">Brak linków.</span>
+                        <% } %>
+                    </div>
+                    <% if (profile.musicUrl) { %>
+                    <div class="bio-music-block">
+                        <div class="bio-music">
+                            <span class="bio-muted" id="musicStatus">Muzyka w tle</span>
+                        </div>
+                        <audio id="musicPlayer" src="<%= profile.musicUrl %>" preload="auto" loop autoplay></audio>
+                    </div>
+                    <% } %>
+                </div>
+
+                <div class="bio-panel-card bio-panel-wide bio-reveal">
+                    <div class="bio-panel-title">Serwery, których jest właścicielem</div>
+                    <div class="bio-owned-servers">
+                        <% if (Array.isArray(ownedGuilds) && ownedGuilds.length > 0) { %>
+                            <% ownedGuilds.forEach((guild) => { %>
+                                <a class="bio-owned-server" href="/server/<%= guild.id %>">
+                                    <% if (guild.iconUrl) { %>
+                                        <img src="<%= guild.iconUrl %>" alt="" loading="lazy" />
+                                    <% } else { %>
+                                        <div class="bio-owned-server-fallback"><i class="fa-solid fa-shield"></i></div>
+                                    <% } %>
+                                    <div class="bio-owned-server-text">
+                                        <div class="bio-owned-server-name"><%= guild.name %></div>
+                                        <div class="bio-owned-server-meta"><%= guild.memberCount %> osób</div>
+                                    </div>
+                                </a>
+                            <% }); %>
+                        <% } else { %>
+                            <span class="bio-muted">Brak serwerów do wyświetlenia.</span>
+                        <% } %>
+                    </div>
+                </div>
+
+                <% if (profile.extras.showGuestbook) { %>
+                <div class="bio-panel-card bio-panel-wide bio-reveal">
+                    <div class="bio-panel-title">Komentarze</div>
+                    <% if (user) { %>
+                    <% if (viewerHasGuestbookComment) { %>
+                    <div class="bio-muted">Dodałeś już komentarz na tym profilu.</div>
+                    <% } else { %>
+                    <form id="guestbookForm" class="bio-guestbook-form">
+                        <div class="bio-guestbook-compose">
+                            <textarea class="bio-textarea bio-textarea--compact bio-guestbook-input" id="guestbookContent" maxlength="280" placeholder="Napisz coś miłego..."></textarea>
+                            <button class="bio-button bio-guestbook-submit" type="submit">Wyślij</button>
+                        </div>
+                        <span class="bio-muted" id="guestbookStatus"></span>
+                    </form>
+                    <% } %>
+                    <% } else { %>
+                    <div class="bio-muted">Zaloguj się, aby dodać wpis.</div>
+                    <% } %>
+
+                    <div class="bio-guestbook-list" id="guestbookList">
+                        <% if (Array.isArray(guestbook) && guestbook.length > 0) { %>
+                            <% guestbook.forEach((entry) => { %>
+                                <div class="bio-guestbook-entry">
+                                    <div class="bio-guestbook-head">
+                                        <% if (entry.authorProfileUrl) { %>
+                                        <a class="bio-guestbook-author" href="<%= entry.authorProfileUrl %>">
+                                            <% if (entry.authorAvatar) { %><img src="<%= entry.authorAvatar %>" alt="" loading="lazy" /><% } %>
+                                            <span class="bio-guestbook-author-copy">
+                                                <span class="bio-guestbook-author-line">
+                                                    <strong><%= entry.authorName %></strong>
+                                                    <% if (entry.authorPrimaryBadge) { %>
+                                                    <span class="bio-guestbook-author-badge" title="<%= entry.authorPrimaryBadge.name %>">
+                                                        <% if (entry.authorPrimaryBadge.isCustom && entry.authorPrimaryBadge.imageUrl) { %>
+                                                            <img src="<%= entry.authorPrimaryBadge.imageUrl %>" alt="<%= entry.authorPrimaryBadge.name %>" loading="lazy" />
+                                                        <% } else { %>
+                                                            <span class="bio-guestbook-author-badge-emoji"><%= entry.authorPrimaryBadge.emoji || '🏅' %></span>
+                                                        <% } %>
+                                                    </span>
+                                                    <% } %>
+                                                </span>
+                                            </span>
+                                        </a>
+                                        <% } else { %>
+                                        <div class="bio-guestbook-author">
+                                            <% if (entry.authorAvatar) { %><img src="<%= entry.authorAvatar %>" alt="" loading="lazy" /><% } %>
+                                            <span class="bio-guestbook-author-copy">
+                                                <span class="bio-guestbook-author-line">
+                                                    <strong><%= entry.authorName %></strong>
+                                                    <% if (entry.authorPrimaryBadge) { %>
+                                                    <span class="bio-guestbook-author-badge" title="<%= entry.authorPrimaryBadge.name %>">
+                                                        <% if (entry.authorPrimaryBadge.isCustom && entry.authorPrimaryBadge.imageUrl) { %>
+                                                            <img src="<%= entry.authorPrimaryBadge.imageUrl %>" alt="<%= entry.authorPrimaryBadge.name %>" loading="lazy" />
+                                                        <% } else { %>
+                                                            <span class="bio-guestbook-author-badge-emoji"><%= entry.authorPrimaryBadge.emoji || '🏅' %></span>
+                                                        <% } %>
+                                                    </span>
+                                                    <% } %>
+                                                </span>
+                                            </span>
+                                        </div>
+                                        <% } %>
+                                        <div class="bio-guestbook-meta">
+                                            <span class="bio-muted bio-guestbook-time relative-date" data-created-at="<%= entry.createdAt %>" title="<%= new Date(entry.createdAt).toLocaleString('pl-PL') %>">wczytywanie...</span>
+                                            <% if (canModerateComments) { %>
+                                            <button class="bio-guestbook-delete" type="button" data-entry-id="<%= entry.id %>">Usuń</button>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                    <p><%= entry.content %></p>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="bio-muted" id="guestbookEmpty">Jeszcze nie ma wpisów.</div>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
+
+                <div class="bio-link-line bio-reveal">
+                    Link: <strong><%= baseUrl %>/<%= profile.slug %></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const wrap = document.querySelector('.bio-public-wrap');
+            if (!wrap) return;
+            const userId = wrap.dataset.userId;
+            const apiBase = wrap.dataset.api || 'https://api.lanyard.rest';
+            const slug = wrap.dataset.slug;
+            const timezone = wrap.dataset.timezone || '';
+
+            const statusDot = document.getElementById('statusDot');
+            const statusChip = document.getElementById('statusChip');
+            const statusChipIcon = document.getElementById('statusChipIcon');
+            const statusChipText = document.getElementById('statusChipText');
+            const richPresence = document.getElementById('richPresence');
+            const spotifyBox = document.getElementById('spotifyBox');
+            const spotifyText = document.getElementById('spotifyText');
+            const spotifyArt = document.getElementById('spotifyArt');
+            const spotifyArtist = document.getElementById('spotifyArtist');
+            const spotifyTime = document.getElementById('spotifyTime');
+            const spotifyProgress = document.getElementById('spotifyProgress');
+            const deviceBadges = document.getElementById('deviceBadges');
+            const headlineText = document.getElementById('headlineText');
+            const kvBadges = document.getElementById('kvBadges');
+            const aboutText = document.getElementById('aboutText');
+            const displayNameEl = document.getElementById('displayName');
+            const userHandleEl = document.getElementById('userHandle');
+            const primaryTagEl = document.getElementById('primaryTag');
+            const primaryTagText = document.getElementById('primaryTagText');
+            const primaryTagBadge = document.getElementById('primaryTagBadge');
+            const avatarImage = document.getElementById('avatarImage');
+            const avatarDecoration = document.getElementById('avatarDecoration');
+            const customStatus = document.getElementById('customStatus');
+            const customStatusText = document.getElementById('customStatusText');
+            const customEmoji = document.getElementById('customEmoji');
+            const profileBanner = document.getElementById('profileBanner');
+            const avatarWrap = document.querySelector('.bio-avatar-wrap');
+            const localTimeEl = document.getElementById('localTime');
+            const likeButton = document.getElementById('likeButton');
+            const likeCount = document.getElementById('likeCount');
+            const guestbookForm = document.getElementById('guestbookForm');
+            const guestbookContent = document.getElementById('guestbookContent');
+            const guestbookStatus = document.getElementById('guestbookStatus');
+            const decorLayer = document.getElementById('bioDecor');
+
+            function setStatusDotColor(color) {
+                if (!statusDot) return;
+                statusDot.style.background = color;
+            }
+
+            function formatColor(value) {
+                if (typeof value !== 'number') return null;
+                return `#${value.toString(16).padStart(6, '0')}`;
+            }
+
+            function renderEmoji(emoji) {
+                if (!emoji) return '';
+                if (emoji.id) {
+                    const ext = emoji.animated ? 'gif' : 'png';
+                    return `<img src="https://cdn.discordapp.com/emojis/${emoji.id}.${ext}?size=48&quality=lossless" alt="" />`;
+                }
+                return emoji.name || '';
+            }
+
+            function escapeHtml(value) {
+                return String(value || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderDiscordMarkdown(input) {
+                if (!input) return '';
+                const escaped = escapeHtml(input);
+                const lines = escaped.split(/\r?\n/);
+                const renderedLines = lines.map((line) => {
+                    const isQuote = line.startsWith('&gt;');
+                    const content = isQuote ? line.replace(/^&gt;\s?/, '') : line;
+                    let out = content
+                        .replace(/~~(.+?)~~/g, '<s>$1</s>')
+                        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+                        .replace(/___(.+?)___/g, '<u><em>$1</em></u>')
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/__(.+?)__/g, '<u>$1</u>')
+                        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                        .replace(/_(.+?)_/g, '<em>$1</em>')
+                        .replace(/`([^`]+?)`/g, '<code>$1</code>');
+                    if (isQuote) out = `<blockquote>${out}</blockquote>`;
+                    return out;
+                });
+                return renderedLines.join('<br>');
+            }
+
+            function formatDuration(ms) {
+                if (!ms || ms <= 0) return '';
+                const totalSeconds = Math.floor(ms / 1000);
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                if (hours > 0) return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                return `${minutes}:${String(seconds).padStart(2, '0')}`;
+            }
+
+            function updateElapsedTimes() {
+                document.querySelectorAll('[data-start]').forEach((el) => {
+                    const start = Number(el.getAttribute('data-start'));
+                    if (!start) return;
+                    el.textContent = `Czas: ${formatDuration(Date.now() - start)}`;
+                });
+            }
+
+            function pluralizePl(value, forms) {
+                const abs = Math.abs(value);
+                const mod10 = abs % 10;
+                const mod100 = abs % 100;
+                if (abs === 1) return forms[0];
+                if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return forms[1];
+                return forms[2];
+            }
+
+            function formatRelativeTimePl(timestamp) {
+                if (!timestamp) return '';
+                const diffMs = Date.now() - Number(timestamp);
+                const minute = 60 * 1000;
+                const hour = 60 * minute;
+                const day = 24 * hour;
+                const week = 7 * day;
+                const month = 30 * day;
+                const year = 365 * day;
+
+                if (diffMs < minute) return 'przed chwilą';
+                if (diffMs < hour) {
+                    const v = Math.floor(diffMs / minute);
+                    return `${v} ${pluralizePl(v, ['minutę', 'minuty', 'minut'])} temu`;
+                }
+                if (diffMs < day) {
+                    const v = Math.floor(diffMs / hour);
+                    return `${v} ${pluralizePl(v, ['godzinę', 'godziny', 'godzin'])} temu`;
+                }
+                if (diffMs < week) {
+                    const v = Math.floor(diffMs / day);
+                    return `${v} ${pluralizePl(v, ['dzień', 'dni', 'dni'])} temu`;
+                }
+                if (diffMs < month) {
+                    const v = Math.floor(diffMs / week);
+                    return `${v} ${pluralizePl(v, ['tydzień', 'tygodnie', 'tygodni'])} temu`;
+                }
+                if (diffMs < year) {
+                    const v = Math.floor(diffMs / month);
+                    return `${v} ${pluralizePl(v, ['miesiąc', 'miesiące', 'miesięcy'])} temu`;
+                }
+                const v = Math.floor(diffMs / year);
+                return `${v} ${pluralizePl(v, ['rok', 'lata', 'lat'])} temu`;
+            }
+
+            function updateRelativeDates() {
+                document.querySelectorAll('.relative-date[data-created-at]').forEach((el) => {
+                    const ts = Number(el.getAttribute('data-created-at'));
+                    if (!ts) return;
+                    el.textContent = formatRelativeTimePl(ts);
+                });
+            }
+
+            function statusColor(status) {
+                if (status === 'online') return '#22c55e';
+                if (status === 'idle') return '#facc15';
+                if (status === 'dnd') return '#ef4444';
+                return '#94a3b8';
+            }
+
+            function setStatusChip(presence) {
+                if (!statusChip || !statusChipText || !statusChipIcon) return;
+                let label = 'Nieaktywny';
+                let icon = 'fa-solid fa-circle';
+                if (presence.active_on_discord_desktop) {
+                    label = 'Desktop';
+                    icon = 'fa-solid fa-desktop';
+                } else if (presence.active_on_discord_mobile) {
+                    label = 'Telefon';
+                    icon = 'fa-solid fa-mobile-screen-button';
+                } else if (presence.active_on_discord_web) {
+                    label = 'Przeglądarka';
+                    icon = 'fa-solid fa-globe';
+                }
+                statusChipText.textContent = label;
+                statusChipIcon.innerHTML = `
+                    <span class="bio-status-dot" style="background:${statusColor(presence.discord_status)}"></span>
+                    <i class="${icon}"></i>
+                `;
+                statusChip.style.display = 'inline-flex';
+            }
+
+            function renderDecorations() {
+                if (!decorLayer) return;
+                const effect = wrap.dataset.effect || 'none';
+                decorLayer.innerHTML = '';
+                if (effect === 'none') return;
+                const count = window.innerWidth < 640 ? 16 : 28;
+                for (let i = 0; i < count; i += 1) {
+                    const dot = document.createElement('span');
+                    dot.className = `bio-particle is-${effect}`;
+                    dot.style.left = `${Math.random() * 100}%`;
+                    dot.style.top = `${Math.random() * 100}%`;
+                    dot.style.opacity = `${0.35 + Math.random() * 0.45}`;
+                    dot.style.transform = `scale(${0.8 + Math.random() * 1.6})`;
+                    decorLayer.appendChild(dot);
+                }
+            }
+
+            function updateLocalTime() {
+                if (!localTimeEl || !timezone) return;
+                try {
+                    localTimeEl.textContent = new Intl.DateTimeFormat('pl-PL', {
+                        timeZone: timezone,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    }).format(new Date());
+                } catch {
+                    localTimeEl.textContent = '--:--';
+                }
+            }
+
+            async function loadPresence() {
+                try {
+                    const res = await fetch(`${apiBase}/v1/users/${userId}`);
+                    const data = await res.json();
+                    if (!data.success) {
+                        richPresence.innerHTML = '<div class="bio-muted">Użytkownik nie jest monitorowany.</div>';
+                        return;
+                    }
+
+                    const presence = data.data;
+                    const discordUser = presence.discord_user || {};
+                    if (displayNameEl) {
+                        displayNameEl.textContent = discordUser.display_name || discordUser.global_name || discordUser.username || displayNameEl.textContent;
+                        const nameColors = (discordUser.display_name_styles?.colors || []).map(formatColor).filter(Boolean);
+                        if (nameColors.length === 1) {
+                            displayNameEl.style.color = nameColors[0];
+                            displayNameEl.style.background = 'none';
+                            displayNameEl.style.webkitTextFillColor = nameColors[0];
+                        } else if (nameColors.length >= 2) {
+                            displayNameEl.style.background = `linear-gradient(90deg, ${nameColors.join(', ')})`;
+                            displayNameEl.style.backgroundClip = 'text';
+                            displayNameEl.style.webkitBackgroundClip = 'text';
+                            displayNameEl.style.webkitTextFillColor = 'transparent';
+                            displayNameEl.style.color = 'transparent';
+                        }
+                    }
+                    if (userHandleEl && discordUser.username) {
+                        userHandleEl.textContent = '@' + discordUser.username;
+                    }
+                    if (headlineText && !headlineText.textContent && presence.kv?.headline) {
+                        headlineText.textContent = presence.kv.headline;
+                        headlineText.style.display = 'block';
+                    }
+                    if (primaryTagEl && discordUser.primary_guild?.tag) {
+                        primaryTagEl.style.display = 'inline-flex';
+                        if (primaryTagText) primaryTagText.textContent = discordUser.primary_guild.tag;
+                        if (primaryTagBadge && discordUser.primary_guild?.badge && discordUser.primary_guild?.identity_guild_id) {
+                            const badgeHash = discordUser.primary_guild.badge;
+                            const guildId = discordUser.primary_guild.identity_guild_id;
+                            const clanUrl = `https://cdn.discordapp.com/clan-badges/${guildId}/${badgeHash}.png?size=64`;
+                            const fallback = `https://cdn.discordapp.com/icons/${guildId}/${badgeHash}.png?size=64`;
+                            primaryTagBadge.src = clanUrl;
+                            primaryTagBadge.style.display = 'inline-block';
+                            primaryTagBadge.onerror = () => {
+                                primaryTagBadge.src = fallback;
+                                primaryTagBadge.onerror = () => {
+                                    primaryTagBadge.style.display = 'none';
+                                };
+                            };
+                        } else if (primaryTagBadge) {
+                            primaryTagBadge.style.display = 'none';
+                        }
+                    }
+
+                    if (aboutText) {
+                        const discordBio = discordUser.bio || discordUser.about_me || discordUser.profile?.bio;
+                        if (discordBio) {
+                            aboutText.innerHTML = renderDiscordMarkdown(discordBio);
+                        } else if (presence.kv?.about) {
+                            aboutText.innerHTML = renderDiscordMarkdown(presence.kv.about);
+                        } else if (aboutText.dataset?.raw) {
+                            aboutText.innerHTML = renderDiscordMarkdown(aboutText.dataset.raw);
+                        }
+                    }
+
+                    if (avatarImage && discordUser.id && discordUser.avatar) {
+                        avatarImage.src = `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=512`;
+                    }
+                    if (avatarDecoration && discordUser.avatar_decoration_data?.asset) {
+                        avatarDecoration.src = `https://cdn.discordapp.com/avatar-decoration-presets/${discordUser.avatar_decoration_data.asset}.png`;
+                        avatarDecoration.style.display = 'block';
+                    } else if (avatarDecoration) {
+                        avatarDecoration.style.display = 'none';
+                    }
+                    if (profileBanner && wrap.dataset.customBackground !== '1') {
+                        if (discordUser.banner_url || discordUser.guild_banner_url) {
+                            const bannerUrl = discordUser.banner_url || discordUser.guild_banner_url;
+                            profileBanner.style.backgroundImage = `url('${bannerUrl}')`;
+                        } else if (discordUser.banner_color) {
+                            profileBanner.style.backgroundImage = 'none';
+                            profileBanner.style.backgroundColor = discordUser.banner_color;
+                        }
+                    }
+                    setStatusDotColor(statusColor(presence.discord_status));
+                    setStatusChip(presence);
+
+                    richPresence.innerHTML = '';
+                    if (presence.activities && presence.activities.length > 0) {
+                        const custom = presence.activities.find((a) => a.type === 4) || null;
+                        const nonCustom = presence.activities.filter((a) => a.type !== 4);
+                        const nonSpotify = presence.listening_to_spotify
+                            ? nonCustom.filter((a) => a.type !== 2 && !/spotify/i.test(a?.name || ''))
+                            : nonCustom;
+                        const main = nonSpotify[0] || null;
+                        const hasRichPresence = Boolean(main);
+
+                        if ((hasRichPresence || custom) && custom && customStatus) {
+                            customStatus.style.display = 'flex';
+                            if (customEmoji) {
+                                const emojiHtml = renderEmoji(custom.emoji);
+                                customEmoji.innerHTML = emojiHtml;
+                                customEmoji.style.display = emojiHtml ? 'inline-flex' : 'none';
+                            }
+                            if (customStatusText) {
+                                const text = custom.state || custom.name || '';
+                                customStatusText.textContent = text;
+                                customStatusText.title = text;
+                            }
+                        } else if (customStatus) {
+                            customStatus.style.display = 'none';
+                        }
+                        if (avatarWrap) {
+                            if (custom && customStatus && customStatus.style.display !== 'none') {
+                                avatarWrap.classList.add('has-status');
+                            } else {
+                                avatarWrap.classList.remove('has-status');
+                            }
+                        }
+
+                        if (!hasRichPresence) {
+                            richPresence.innerHTML = '<div class="bio-muted">Brak aktywności</div>';
+                        } else {
+                            const title = main?.name || main?.application_id || 'Aktywność';
+                            const details = main?.details || '';
+                            const extra = main?.state || (!details ? 'Aktywność użytkownika' : '');
+                            const startedAt = main?.timestamps?.start || null;
+                            const elapsed = startedAt ? formatDuration(Date.now() - startedAt) : '';
+                            const smallImage =
+                                main?.assets?.small_image
+                                    ? (main.assets.small_image.startsWith('mp:')
+                                          ? `https://media.discordapp.net/${main.assets.small_image.replace('mp:', '')}`
+                                          : main.application_id
+                                            ? `https://cdn.discordapp.com/app-assets/${main.application_id}/${main.assets.small_image}.png`
+                                            : null)
+                                    : null;
+                            const image =
+                                main?.assets?.large_image
+                                    ? (main.assets.large_image.startsWith('mp:')
+                                          ? `https://media.discordapp.net/${main.assets.large_image.replace('mp:', '')}`
+                                          : main.application_id
+                                            ? `https://cdn.discordapp.com/app-assets/${main.application_id}/${main.assets.large_image}.png`
+                                            : null)
+                                    : null;
+                            richPresence.innerHTML = `
+                                <div class="bio-rp-card ${image ? '' : 'no-image'}">
+                                    ${image ? `<img class="bio-rp-image" src="${image}" alt="activity" />` : ''}
+                                    <div class="bio-rp-text">
+                                        <div class="bio-rp-title">
+                                            ${smallImage ? `<img class="bio-rp-small" src="${smallImage}" alt="" />` : ''}
+                                            <span class="bio-rp-title-text">${title}</span>
+                                        </div>
+                                        ${details ? `<div class="bio-rp-sub">${details}</div>` : ''}
+                                        ${extra ? `<div class="bio-rp-sub">${extra}</div>` : ''}
+                                        ${startedAt ? `<div class="bio-rp-sub" data-start="${startedAt}">Czas: ${elapsed}</div>` : ''}
+                                    </div>
+                                </div>
+                            `;
+                            updateElapsedTimes();
+                        }
+                    } else {
+                        if (customStatus) customStatus.style.display = 'none';
+                        richPresence.innerHTML = '<div class="bio-muted">Brak aktywności</div>';
+                        if (avatarWrap) avatarWrap.classList.remove('has-status');
+                    }
+
+                    if (presence.listening_to_spotify && presence.spotify) {
+                        spotifyBox.style.display = 'block';
+                        spotifyText.textContent = presence.spotify.song || '';
+                        if (spotifyArtist) spotifyArtist.textContent = presence.spotify.artist || '';
+                        if (spotifyArt) spotifyArt.src = presence.spotify.album_art_url || '';
+                        if (spotifyTime) {
+                            const start = presence.spotify.timestamps?.start || 0;
+                            const end = presence.spotify.timestamps?.end || 0;
+                            const now = Date.now();
+                            const progress = Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start)));
+                            const elapsed = formatDuration(now - start);
+                            const total = formatDuration(end - start);
+                            spotifyTime.textContent = `${elapsed} / ${total}`;
+                            if (spotifyProgress) spotifyProgress.style.width = `${progress * 100}%`;
+                        }
+                    } else {
+                        spotifyBox.style.display = 'none';
+                    }
+
+                    if (deviceBadges) {
+                        const devices = [];
+                        if (presence.active_on_discord_desktop) devices.push('desktop');
+                        if (presence.active_on_discord_web) devices.push('web');
+                        if (presence.active_on_discord_mobile) devices.push('mobile');
+                        if (presence.active_on_discord_embedded) devices.push('embedded');
+                        if (presence.active_on_discord_vr) devices.push('vr');
+                        const iconMap = {
+                            desktop: 'fa-solid fa-desktop',
+                            web: 'fa-solid fa-globe',
+                            mobile: 'fa-solid fa-mobile-screen-button',
+                            embedded: 'fa-solid fa-cube',
+                            vr: 'fa-solid fa-vr-cardboard',
+                        };
+                        deviceBadges.innerHTML = devices
+                            .map((d) => `<span class="bio-device"><i class="${iconMap[d] || 'fa-solid fa-circle'}"></i></span>`)
+                            .join('');
+                    }
+
+                    if (presence.kv && kvBadges) {
+                        const kv = presence.kv;
+                        if (kv.lokacja && !kvBadges.textContent.includes(kv.lokacja)) {
+                            kvBadges.insertAdjacentHTML('beforeend', `<span class="bio-badge">📍 ${escapeHtml(kv.lokacja)}</span>`);
+                        }
+                    }
+                } catch (e) {
+                    if (richPresence) {
+                        richPresence.innerHTML = '<div class="bio-muted">Nie udało się pobrać statusu.</div>';
+                    }
+                }
+            }
+
+            function setupParallax() {
+                if (wrap.dataset.parallax !== '1' || window.innerWidth < 900 || !profileBanner) return;
+                wrap.addEventListener('pointermove', (event) => {
+                    const rect = wrap.getBoundingClientRect();
+                    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 8;
+                    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
+                    profileBanner.style.transform = `scale(1.03) translate(${x}px, ${y}px)`;
+                });
+                wrap.addEventListener('pointerleave', () => {
+                    profileBanner.style.transform = '';
+                });
+            }
+
+            function setupReveal() {
+                const items = document.querySelectorAll('.bio-reveal');
+                if (!('IntersectionObserver' in window)) {
+                    items.forEach((item) => item.classList.add('is-visible'));
+                    return;
+                }
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                items.forEach((item) => observer.observe(item));
+            }
+
+            if (likeButton) {
+                likeButton.addEventListener('click', async () => {
+                    try {
+                        const res = await fetch(`/bio/like/${slug}`, { method: 'POST' });
+                        const data = await res.json();
+                        if (!data?.success) return;
+                        likeButton.classList.toggle('is-active', Boolean(data.liked));
+                        likeButton.dataset.liked = data.liked ? '1' : '0';
+                        if (likeCount) likeCount.textContent = `${data.total} lajków`;
+                    } catch {}
+                });
+            }
+
+            async function submitGuestbook() {
+                if (!guestbookContent || !guestbookContent.value.trim()) {
+                    if (guestbookStatus) guestbookStatus.textContent = 'Wpis jest za krótki.';
+                    return;
+                }
+                if (guestbookStatus) guestbookStatus.textContent = 'Dodawanie...';
+                try {
+                    const res = await fetch(`/bio/guestbook/${slug}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                        },
+                        body: new URLSearchParams({ content: guestbookContent.value }),
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (!res.ok || !data?.success) {
+                        if (guestbookStatus) guestbookStatus.textContent = data?.message || 'Nie udało się dodać wpisu.';
+                        return;
+                    }
+                    window.location.reload();
+                } catch {
+                    if (guestbookStatus) guestbookStatus.textContent = 'Błąd podczas dodawania wpisu.';
+                }
+            }
+
+            if (guestbookForm && guestbookContent) {
+                guestbookForm.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    await submitGuestbook();
+                });
+
+                guestbookContent.addEventListener('keydown', async (event) => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                        event.preventDefault();
+                        await submitGuestbook();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.bio-guestbook-delete').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const entryId = button.dataset.entryId;
+                    if (!entryId) return;
+                    button.disabled = true;
+                    try {
+                        const res = await fetch(`/bio/guestbook/delete/${entryId}`, { method: 'POST' });
+                        const data = await res.json().catch(() => null);
+                        if (!res.ok || !data?.success) {
+                            button.disabled = false;
+                            return;
+                        }
+                        window.location.reload();
+                    } catch {
+                        button.disabled = false;
+                    }
+                });
+            });
+
+            setStatusDotColor('#94a3b8');
+            loadPresence();
+            renderDecorations();
+            updateLocalTime();
+            updateRelativeDates();
+            setupParallax();
+            setupReveal();
+            setInterval(loadPresence, 30000);
+            setInterval(updateElapsedTimes, 1000);
+            setInterval(updateRelativeDates, 60000);
+            setInterval(updateLocalTime, 30000);
+
+            const musicPlayer = document.getElementById('musicPlayer');
+            const musicStatus = document.getElementById('musicStatus');
+            if (musicPlayer) {
+                musicPlayer.volume = 0.55;
+
+                const tryAutoplay = async () => {
+                    try {
+                        await musicPlayer.play();
+                        if (musicStatus) musicStatus.textContent = 'Muzyka w tle gra';
+                        return true;
+                    } catch {
+                        if (musicStatus) musicStatus.textContent = 'Muzyka w tle czeka na pierwsze kliknięcie';
+                        return false;
+                    }
+                };
+
+                tryAutoplay().then((started) => {
+                    if (started) return;
+
+                    const unlockAudio = async () => {
+                        const ok = await tryAutoplay();
+                        if (!ok) return;
+                        window.removeEventListener('pointerdown', unlockAudio);
+                        window.removeEventListener('keydown', unlockAudio);
+                        window.removeEventListener('touchstart', unlockAudio);
+                    };
+
+                    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+                    window.addEventListener('keydown', unlockAudio, { passive: true });
+                    window.addEventListener('touchstart', unlockAudio, { passive: true });
+                });
+            }
+        })();
+    </script>
+    <%- include('partials/toast') %>
+</body>
+</html>

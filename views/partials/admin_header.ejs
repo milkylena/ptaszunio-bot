@@ -1,0 +1,263 @@
+<%
+    const _adminUser = locals?.user || null;
+    const _adminAvatar = _adminUser?.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
+%>
+<style>
+    body {
+        padding-top: 96px;
+    }
+
+    .rz-admin-topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(5, 5, 8, 0.84);
+        backdrop-filter: blur(18px);
+    }
+
+    .rz-admin-topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .rz-admin-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        text-decoration: none;
+        color: inherit;
+        min-width: 0;
+    }
+
+    .rz-admin-brand-mark {
+        position: relative;
+        width: 2.65rem;
+        height: 2.65rem;
+        border-radius: 0.95rem;
+        display: grid;
+        place-items: center;
+        background: #101015;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #ff3b5c;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 1px rgba(255, 59, 92, 0.08), 0 0 24px rgba(255, 59, 92, 0.12);
+    }
+
+    .rz-admin-brand-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #fff;
+    }
+
+    .rz-admin-brand-sub {
+        margin-top: 0.14rem;
+        color: #8d93a8;
+        font-size: 0.73rem;
+    }
+
+    .rz-admin-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .rz-admin-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 0.9rem;
+        text-decoration: none;
+        color: #a1a7bb;
+        font-size: 0.82rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .rz-admin-link:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.06);
+        transform: translateY(-1px);
+    }
+
+    .rz-admin-link.is-accent {
+        color: #ffd0d8;
+        background: rgba(255, 59, 92, 0.12);
+        border-color: rgba(255, 59, 92, 0.22);
+    }
+
+    .rz-admin-link.is-premium {
+        color: #fde68a;
+    }
+
+    .rz-admin-link.is-stats {
+        color: #93c5fd;
+    }
+
+    .rz-admin-link.is-devtools {
+        color: #86efac;
+    }
+
+    .rz-admin-side {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        flex-shrink: 0;
+    }
+
+    .rz-admin-user {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.42rem 0.8rem 0.42rem 0.42rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .rz-admin-user img {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .rz-admin-user-name {
+        color: #fff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .rz-admin-user-sub {
+        margin-top: 0.12rem;
+        color: #8d93a8;
+        font-size: 0.7rem;
+        line-height: 1.1;
+    }
+
+    .rz-admin-logout {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #a1a7bb;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .rz-admin-logout-icon {
+        padding: 0.62rem;
+        border-radius: 0.8rem;
+        background: rgba(255, 255, 255, 0.05);
+        transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .rz-admin-logout:hover {
+        color: #fff;
+    }
+
+    .rz-admin-logout:hover .rz-admin-logout-icon {
+        background: rgba(255, 59, 92, 0.16);
+        color: #ff8ca0;
+    }
+
+    @media (max-width: 1180px) {
+        body {
+            padding-top: 124px;
+        }
+
+        .rz-admin-topbar-inner {
+            height: auto;
+            min-height: 96px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .rz-admin-nav {
+            order: 3;
+            width: 100%;
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 680px) {
+        body {
+            padding-top: 152px;
+        }
+
+        .rz-admin-topbar-inner {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .rz-admin-user-copy,
+        .rz-admin-logout span {
+            display: none;
+        }
+
+        .rz-admin-link span {
+            white-space: nowrap;
+        }
+    }
+</style>
+
+<header class="rz-admin-topbar">
+    <div class="rz-admin-topbar-inner">
+        <a href="/admin" class="rz-admin-brand">
+            <div class="rz-admin-brand-mark">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                <div class="rz-admin-brand-title">Admin Panel</div>
+                <div class="rz-admin-brand-sub"><%= pageTitle || 'Panel Admina Ptaszunio' %></div>
+            </div>
+        </a>
+
+        <nav class="rz-admin-nav">
+            <a href="/admin" class="rz-admin-link is-accent"><i class="fas fa-grid-2"></i><span>Overview</span></a>
+            <a href="/admin/pending/servers" class="rz-admin-link"><i class="fas fa-hourglass-half"></i><span>Oczek. Serwery</span></a>
+            <a href="/admin/pending/bots" class="rz-admin-link"><i class="fas fa-robot"></i><span>Oczek. Boty</span></a>
+            <a href="/admin/live/servers" class="rz-admin-link"><i class="fas fa-signal"></i><span>Aktywne Serwery</span></a>
+            <a href="/admin/live/bots" class="rz-admin-link"><i class="fas fa-bolt"></i><span>Aktywne Boty</span></a>
+            <a href="/admin/premium" class="rz-admin-link is-premium"><i class="fas fa-crown"></i><span>Premium</span></a>
+            <a href="/admin/stats" class="rz-admin-link is-stats"><i class="fas fa-chart-line"></i><span>Stats</span></a>
+            <a href="/admin/devtools" class="rz-admin-link is-devtools"><i class="fas fa-terminal"></i><span>DevTools</span></a>
+        </nav>
+
+        <div class="rz-admin-side">
+            <% if (_adminUser) { %>
+            <a href="/profil/<%= _adminUser.id %>" class="rz-admin-user">
+                <img src="<%= _adminAvatar %>" alt="<%= _adminUser.username %>" />
+                <div class="rz-admin-user-copy">
+                    <div class="rz-admin-user-name"><%= _adminUser.username %></div>
+                    <div class="rz-admin-user-sub">Owner Access</div>
+                </div>
+            </a>
+            <% } %>
+            <a href="/logout" class="rz-admin-logout">
+                <div class="rz-admin-logout-icon"><i class="fas fa-right-from-bracket"></i></div>
+                <span>Wyloguj</span>
+            </a>
+        </div>
+    </div>
+</header>
+<%- include('./toast') %>

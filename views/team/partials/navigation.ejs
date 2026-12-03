@@ -1,0 +1,26 @@
+<nav class="mb-6">
+    <div class="flex flex-wrap gap-2">
+        <a href="/team/join" class="btn btn-secondary btn-sm <%= locals.currentPage === 'join' ? 'active' : '' %>">
+            <i class="fas fa-pen-to-square"></i>
+            Aplikuj
+        </a>
+        <a href="/team/my-applications" class="btn btn-secondary btn-sm <%= locals.currentPage === 'my-applications' ? 'active' : '' %>">
+            <i class="fas fa-file-lines"></i>
+            Moje podania
+        </a>
+        <% if (typeof locals.isRecruiter !== 'undefined' && locals.isRecruiter) { %>
+        <a href="/team/applications" class="btn btn-primary btn-sm <%= locals.currentPage === 'applications' ? 'active' : '' %>">
+            <i class="fas fa-user-shield"></i>
+            Panel rekrutacji
+        </a>
+        <% } %>
+    </div>
+</nav>
+
+<style>
+    .btn.active {
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        color: white;
+        border-color: transparent;
+    }
+</style>

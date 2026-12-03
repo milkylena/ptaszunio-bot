@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= pageTitle %></title>
+        <meta name="description" content="Panel administracyjny Ptaszunio." />
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                        colors: {
+                            razor: '#FF3B5C',
+                            razorDark: '#4B39CC',
+                        },
+                    },
+                },
+            };
+        </script>
+        <style>
+            body { background: #000; }
+            ::-webkit-scrollbar { width: 6px; }
+            ::-webkit-scrollbar-track { background: #1a1a1a; }
+            ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 10px; }
+            ::-webkit-scrollbar-thumb:hover { background: #FF3B5C; }
+            .nav-btn.active { background: #FF3B5C; color: #fff; }
+            .tab-content { animation: fadeIn 0.18s ease; }
+            .modal-shell.hidden { display: none; }
+            .admin-hero-card { background: #111111; border: 1px solid #222222; border-radius: 1.5rem; }
+            .admin-stat-card { position: relative; overflow: hidden; min-height: 7.8rem; background: #111111; border: 1px solid #242424; border-radius: 1.25rem; padding: 1.4rem; }
+            .admin-stat-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.015), transparent 40%); pointer-events: none; }
+            .admin-stat-label { font-size: 0.74rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.08em; text-transform: uppercase; }
+            .admin-stat-value { margin-top: 0.55rem; font-size: 2.2rem; line-height: 1; font-weight: 800; color: #fff; letter-spacing: -0.04em; }
+            .admin-section-card { background: #111111; border: 1px solid #242424; border-radius: 1.5rem; }
+            .maintenance-stack { display: flex; flex-direction: column; gap: 0.85rem; }
+            .maintenance-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                padding: 0.95rem 1rem;
+                background: #0b0b0b;
+                border: 1px solid #1e1e1e;
+                border-radius: 0.9rem;
+            }
+            .maintenance-main { min-width: 0; flex: 1; }
+            .maintenance-title { font-size: 0.95rem; font-weight: 700; color: #f3f4f6; }
+            .maintenance-desc { margin-top: 0.2rem; font-size: 0.78rem; color: #8b8f98; }
+            .maintenance-meta { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.45rem; flex-wrap: wrap; }
+            .maintenance-badge {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.18rem 0.5rem;
+                border-radius: 999px;
+                border: 1px solid #2a2a2a;
+                background: #101010;
+                font-size: 0.67rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: #9ca3af;
+            }
+            .maintenance-reason-text { font-size: 0.72rem; color: #9ca3af; }
+            .picker-shell { background: #0b0b0b; border: 1px solid #1e1e1e; border-radius: 1.2rem; padding: 1rem; }
+            .picker-search {
+                width: 100%;
+                background: #080808;
+                border: 1px solid #232323;
+                border-radius: 0.95rem;
+                padding: 0.8rem 0.95rem;
+                color: #f3f4f6;
+                font-size: 0.92rem;
+                outline: none;
+            }
+            .picker-search:focus { border-color: #ff3b5c; }
+            .picker-grid {
+                margin-top: 0.9rem;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 0.75rem;
+                max-height: 24rem;
+                overflow-y: auto;
+                padding-right: 0.2rem;
+            }
+            .picker-card {
+                display: block;
+                background: #090909;
+                border: 1px solid #1d1d1d;
+                border-radius: 1rem;
+                padding: 0.95rem 1rem;
+                cursor: pointer;
+                transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+            }
+            .picker-card:hover { border-color: #3a3a3a; transform: translateY(-1px); }
+            .picker-card.is-selected { border-color: rgba(255, 59, 92, 0.55); background: rgba(255, 59, 92, 0.08); }
+            .picker-card.hidden { display: none; }
+            .picker-card-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+            .picker-checkbox {
+                width: 1rem;
+                height: 1rem;
+                margin-top: 0.15rem;
+                accent-color: #ff3b5c;
+                flex-shrink: 0;
+            }
+            .picker-card-title { color: #f9fafb; font-size: 0.95rem; font-weight: 700; line-height: 1.3; }
+            .picker-card-meta { margin-top: 0.28rem; color: #9ca3af; font-size: 0.77rem; line-height: 1.35; }
+            .picker-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+            .picker-counter { color: #9ca3af; font-size: 0.78rem; }
+            .picker-link {
+                border: 0;
+                background: transparent;
+                color: #ff8ca0;
+                font-size: 0.78rem;
+                font-weight: 700;
+                cursor: pointer;
+                padding: 0;
+            }
+            .picker-link:hover { color: #ffb1bf; }
+            .control-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; padding: 0.95rem 1rem; border-radius: 0.95rem; border: 1px solid #2a2a2a; font-weight: 700; transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
+            .control-btn.reload { background: #101722; border-color: #203a63; color: #7ab0ff; }
+            .control-btn.reload:hover { background: #132033; color: #a6c9ff; }
+            .control-btn.restart { background: #221010; border-color: #5b2626; color: #ff8f8f; }
+            .control-btn.restart:hover { background: #2b1313; color: #ffb4b4; }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(8px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        </style>
+    </head>
+    <body class="text-white font-sans">
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'overview', locals: typeof locals !== 'undefined' ? locals : {}, user: user || null }) %>
+
+        <div class="min-h-screen bg-black">
+            <main class="max-w-7xl mx-auto p-8">
+                <div class="mb-8 admin-hero-card p-7 flex items-center justify-between gap-4 flex-wrap">
+                    <div>
+                        <h1 class="text-4xl font-bold tracking-tight mb-2">Overview</h1>
+                        <p class="text-gray-400 text-sm">Witaj ponownie. Zarządzaj użytkownikami, serwerami, premium i systemem Ptaszunio z jednego miejsca.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-[#0d0d0d] border border-[#1f1f1f] rounded-full px-4 py-2.5">
+                        <img src="<%= user?.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png' %>" class="w-9 h-9 rounded-full" alt="" />
+                        <div class="leading-tight">
+                            <div class="text-sm font-semibold"><%= user?.username || 'Owner' %></div>
+                            <div class="text-xs text-gray-500">Administrator</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-overview" class="tab-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Serwery</div>
+                            <div class="admin-stat-value"><%= systemOverview.totalGuilds %></div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Użytkownicy</div>
+                            <div class="admin-stat-value"><%= systemOverview.totalUsers %></div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Kanały</div>
+                            <div class="admin-stat-value"><%= systemOverview.totalChannels %></div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Uptime</div>
+                            <div class="admin-stat-value"><%= Math.floor(systemOverview.uptimeMs / 86400000) %>d <%= Math.floor((systemOverview.uptimeMs % 86400000) / 3600000) %>h <%= Math.floor((systemOverview.uptimeMs % 3600000) / 60000) %>m</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Ping</div>
+                            <div class="admin-stat-value"><%= systemOverview.pingMs %>ms</div>
+                        </div>
+                        <div class="admin-stat-card">
+                            <div class="admin-stat-label">Pamięć</div>
+                            <div class="admin-stat-value"><%= systemOverview.memoryMb %> MB</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] gap-6">
+                    <div class="admin-section-card p-6">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold">Tryby konserwacji</h3>
+                            <p class="text-sm text-gray-400 mt-2">Masz osobny maintenance dla dashboardu i komend bota oraz osobny dla zwykłych stron publicznych.</p>
+                        </div>
+
+                        <div class="maintenance-stack">
+                            <div class="maintenance-row">
+                                <div class="maintenance-main">
+                                    <div class="maintenance-title">Dashboard i bot</div>
+                                    <div class="maintenance-desc">Panel serwera + komendy dla użytkowników.</div>
+                                    <div class="maintenance-meta">
+                                        <span id="maintenanceStatusDashboard" class="maintenance-badge">Ładowanie...</span>
+                                        <span class="maintenance-reason-text">Powód: <span id="maintenanceReasonDashboard">Brak</span></span>
+                                        <span class="maintenance-reason-text">Owner bypass: <span id="maintenanceBypassDashboard">Włączony</span></span>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer maintenance-toggle" id="maintenanceToggleDashboard" data-scope="dashboard">
+                                    <div class="w-14 h-8 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#FF3B5C] transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-6"></div>
+                                </label>
+                            </div>
+
+                            <div class="maintenance-row">
+                                <div class="maintenance-main">
+                                    <div class="maintenance-title">Strony publiczne</div>
+                                    <div class="maintenance-desc">Katalog, profile, strona główna i inne widoki publiczne.</div>
+                                    <div class="maintenance-meta">
+                                        <span id="maintenanceStatusSite" class="maintenance-badge">Ładowanie...</span>
+                                        <span class="maintenance-reason-text">Powód: <span id="maintenanceReasonSite">Brak</span></span>
+                                        <span class="maintenance-reason-text">Owner bypass: <span id="maintenanceBypassSite">Włączony</span></span>
+                                    </div>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer maintenance-toggle" id="maintenanceToggleSite" data-scope="site">
+                                    <div class="w-14 h-8 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#FF3B5C] transition-colors after:content-[''] after:absolute after:top-1 after:left-1 after:w-6 after:h-6 after:bg-white after:rounded-full after:transition-transform peer-checked:after:translate-x-6"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-section-card p-6">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold">System Controls</h3>
+                            <p class="text-sm text-gray-400 mt-2">Przeładuj cache komend albo zrestartuj proces bota bez wychodzenia z panelu.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button id="reloadCommandsBtn" class="control-btn reload" type="button">
+                                <i class="fas fa-rotate"></i>
+                                <span>Przeładuj komendy</span>
+                            </button>
+                            <button id="restartBotBtn" class="control-btn restart" type="button">
+                                <i class="fas fa-power-off"></i>
+                                <span>Zrestartuj bota</span>
+                            </button>
+                        </div>
+
+                        <p class="mt-5 text-xs text-gray-500">Reload odświeża pliki komend i ich rejestrację. Restart wymaga poprawnej konfiguracji `AUTO_RESTART`.</p>
+                    </div>
+                    </div>
+
+                    <div class="admin-section-card p-6 mt-8">
+                        <div class="mb-6">
+                            <h3 class="text-xl font-bold">Selektywna konserwacja</h3>
+                            <p class="text-sm text-gray-400 mt-2">Włącz maintenance tylko dla wybranych komend i wybranych sekcji dashboardu, bez wyłączania całego systemu.</p>
+                        </div>
+
+                        <form method="post" action="/admin/devpanel/selective-maintenance/save">
+                            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+                                <label class="flex items-start gap-3 rounded-xl border border-[#232323] bg-[#0a0a0a] px-4 py-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        name="enabled"
+                                        value="1"
+                                        class="mt-1 h-4 w-4 accent-[#FF3B5C]"
+                                        <%= selectiveMaintenanceSettings?.enabled ? 'checked' : '' %>
+                                    />
+                                    <span>
+                                        <span class="block text-sm font-semibold text-white">Włącz selektywną konserwację</span>
+                                        <span class="block text-xs text-gray-400 mt-1">Zaznaczone niżej elementy będą blokowane osobno.</span>
+                                    </span>
+                                </label>
+
+                                <label class="flex items-start gap-3 rounded-xl border border-[#232323] bg-[#0a0a0a] px-4 py-3 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        name="bypassOwners"
+                                        value="1"
+                                        class="mt-1 h-4 w-4 accent-[#FF3B5C]"
+                                        <%= selectiveMaintenanceSettings?.bypassOwners !== false ? 'checked' : '' %>
+                                    />
+                                    <span>
+                                        <span class="block text-sm font-semibold text-white">Owner bypass</span>
+                                        <span class="block text-xs text-gray-400 mt-1">Owner może nadal testować zaznaczone elementy mimo maintenance.</span>
+                                    </span>
+                                </label>
+
+                                <div class="rounded-xl border border-[#232323] bg-[#0a0a0a] px-4 py-3">
+                                    <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Powód</label>
+                                    <input
+                                        type="text"
+                                        name="reason"
+                                        value="<%= selectiveMaintenanceSettings?.reason || '' %>"
+                                        placeholder="np. Przebudowa modułu"
+                                        class="w-full bg-[#080808] border border-[#232323] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-razor"
+                                    />
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                                <div class="picker-shell">
+                                    <div class="picker-toolbar">
+                                        <label class="block text-xs font-bold text-gray-400 uppercase">Komendy</label>
+                                        <div class="flex items-center gap-3">
+                                            <span class="picker-counter"><span id="commandPickerCount">0</span> wybranych</span>
+                                            <button type="button" class="picker-link" data-picker-action="clear" data-picker-target="commandPickerGrid">Wyczyść</button>
+                                        </div>
+                                    </div>
+                                    <input id="commandPickerSearch" type="text" placeholder="Szukaj komendy, opisu albo kategorii..." class="picker-search" />
+                                    <div id="commandPickerGrid" class="picker-grid">
+                                        <% const selectedCommandNames = new Set((selectiveMaintenanceSettings?.commandNames || []).map(name => String(name))); %>
+                                        <% (conversationCommandOptions || []).forEach(command => { %>
+                                        <label
+                                            class="picker-card <%= selectedCommandNames.has(command.name) ? 'is-selected' : '' %>"
+                                            data-picker-item
+                                            data-picker-search="<%= `${command.name} ${command.category} ${command.description || ''}`.toLowerCase() %>"
+                                        >
+                                            <div class="picker-card-head">
+                                                <input
+                                                    type="checkbox"
+                                                    class="picker-checkbox"
+                                                    name="commandNames"
+                                                    value="<%= command.name %>"
+                                                    <%= selectedCommandNames.has(command.name) ? 'checked' : '' %>
+                                                />
+                                                <div>
+                                                    <div class="picker-card-title">/<%= command.name %></div>
+                                                    <div class="picker-card-meta"><%= command.category %><%= command.description ? ` • ${command.description}` : '' %></div>
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <% }) %>
+                                    </div>
+                                </div>
+
+                                <div class="picker-shell">
+                                    <div class="picker-toolbar">
+                                        <label class="block text-xs font-bold text-gray-400 uppercase">Funkcje dashboardu</label>
+                                        <div class="flex items-center gap-3">
+                                            <span class="picker-counter"><span id="dashboardPickerCount">0</span> wybranych</span>
+                                            <button type="button" class="picker-link" data-picker-action="clear" data-picker-target="dashboardPickerGrid">Wyczyść</button>
+                                        </div>
+                                    </div>
+                                    <input id="dashboardPickerSearch" type="text" placeholder="Szukaj funkcji dashboardu..." class="picker-search" />
+                                    <div id="dashboardPickerGrid" class="picker-grid">
+                                        <% const selectedDashboardFeatureKeys = new Set((selectiveMaintenanceSettings?.dashboardFeatureKeys || []).map(key => String(key))); %>
+                                        <% (dashboardFeatureOptions || []).forEach(option => { %>
+                                        <label
+                                            class="picker-card <%= selectedDashboardFeatureKeys.has(option.key) ? 'is-selected' : '' %>"
+                                            data-picker-item
+                                            data-picker-search="<%= `${option.label} ${option.key}`.toLowerCase() %>"
+                                        >
+                                            <div class="picker-card-head">
+                                                <input
+                                                    type="checkbox"
+                                                    class="picker-checkbox"
+                                                    name="dashboardFeatureKeys"
+                                                    value="<%= option.key %>"
+                                                    <%= selectedDashboardFeatureKeys.has(option.key) ? 'checked' : '' %>
+                                                />
+                                                <div>
+                                                    <div class="picker-card-title"><%= option.label %></div>
+                                                    <div class="picker-card-meta"><%= option.key %></div>
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <% }) %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-4 mt-6 flex-wrap">
+                                <p class="text-xs text-gray-500">Możesz wyszukać elementy, szybko je odhaczać i utrzymać w konserwacji tylko to, co faktycznie przebudowujesz.</p>
+                                <button class="px-6 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white font-bold rounded-lg text-sm transition-all" type="submit">
+                                    Zapisz ustawienia
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-8">
+                        <div class="admin-section-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold">Top strony</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Zakres od <%= new Date(activity.since).toLocaleString('pl-PL') %></p>
+                                </div>
+                            </div>
+                            <% if (!activity.topPaths || activity.topPaths.length === 0) { %>
+                            <div class="text-gray-500">Brak danych.</div>
+                            <% } else { %>
+                            <div class="space-y-3">
+                                <% activity.topPaths.forEach(item => { %>
+                                <div class="flex justify-between items-center rounded-lg border border-[#1f1f1f] bg-[#0a0a0a] px-4 py-3">
+                                    <span class="truncate pr-3"><%= item.path %></span>
+                                    <span class="px-2 py-1 rounded-md bg-[#FF3B5C]/15 text-[#FF8CA0] text-xs font-bold"><%= item.count %></span>
+                                </div>
+                                <% }) %>
+                            </div>
+                            <% } %>
+                        </div>
+
+                        <div class="admin-section-card p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-lg font-bold">Ostatnie zdarzenia</h3>
+                                    <p class="text-sm text-gray-400 mt-1">Najświeższe akcje i błędy z panelu.</p>
+                                </div>
+                            </div>
+                            <% if (!activity.recentEvents || activity.recentEvents.length === 0) { %>
+                            <div class="text-gray-500">Brak zdarzeń.</div>
+                            <% } else { %>
+                            <div class="space-y-3">
+                                <% activity.recentEvents.forEach(evt => { %>
+                                <div class="rounded-lg border border-[#1f1f1f] bg-[#0a0a0a] px-4 py-3">
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="font-medium">
+                                            <%= evt.label %>
+                                            <% if (evt.username) { %><span class="text-gray-500"> - <%= evt.username %></span><% } %>
+                                        </div>
+                                        <div class="text-xs text-gray-500 whitespace-nowrap"><%= new Date(evt.at).toLocaleString('pl-PL') %></div>
+                                    </div>
+                                    <% if (evt.path) { %>
+                                    <div class="text-xs text-gray-500 mt-2"><%= evt.method %> <%= evt.path %> • status <%= evt.status %></div>
+                                    <% } %>
+                                </div>
+                                <% }) %>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                        <a href="/admin/ads" class="admin-section-card p-6 hover:border-[#FF3B5C]/40 transition-all">
+                            <div class="text-[#FF3B5C] text-xl mb-4"><i class="fas fa-rectangle-ad"></i></div>
+                            <h3 class="font-bold text-lg">Reklamy</h3>
+                            <p class="text-sm text-gray-400 mt-2">Przejdź do zarządzania wszystkimi reklamami w systemie.</p>
+                        </a>
+                        <a href="/admin/comment-reports" class="admin-section-card p-6 hover:border-[#FF3B5C]/40 transition-all">
+                            <div class="text-[#FF3B5C] text-xl mb-4"><i class="fas fa-flag"></i></div>
+                            <h3 class="font-bold text-lg">Zgłoszenia</h3>
+                            <p class="text-sm text-gray-400 mt-2">Moderuj zgłoszenia komentarzy i podejmuj akcje.</p>
+                        </a>
+                        <a href="/admin/changelog" class="admin-section-card p-6 hover:border-[#FF3B5C]/40 transition-all">
+                            <div class="text-[#FF3B5C] text-xl mb-4"><i class="fas fa-code-branch"></i></div>
+                            <h3 class="font-bold text-lg">Changelog</h3>
+                            <p class="text-sm text-gray-400 mt-2">Oddzielny manager zmian systemowych, bez mieszania z ogłoszeniami.</p>
+                        </a>
+                    </div>
+                </div>
+
+                <div id="tab-users" class="tab-content hidden">
+                    <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Zarządzanie użytkownikami</h2>
+                            <p class="text-gray-400">Ładuj wszystkich znanych użytkowników systemu, wyszukuj ich i wykonuj akcje bez opuszczania panelu.</p>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="userSearch" placeholder="Szukaj po nazwie lub ID..." class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-lg px-4 py-2 pl-10 text-sm focus:outline-none focus:border-razor w-[280px]" />
+                            <i class="fas fa-search text-gray-500 absolute left-3 top-3"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-[#0a0a0a] border-b border-[#1f1f1f]">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Stan</th>
+                                    <th class="px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersList" class="divide-y divide-[#1f1f1f]">
+                                <tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Ładowanie użytkowników...</td></tr>
+                            </tbody>
+                        </table>
+                        <div class="flex items-center justify-between px-6 py-3 bg-[#0a0a0a] border-t border-[#1f1f1f]">
+                            <p class="text-sm text-gray-400" id="usersShowing">Pokazano 0 z 0</p>
+                            <div class="flex gap-2">
+                                <button id="usersPrev" class="px-3 py-1 text-sm text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded hover:bg-white/10">Poprzednia</button>
+                                <button id="usersNext" class="px-3 py-1 text-sm text-gray-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors rounded hover:bg-white/10">Następna</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-servers" class="tab-content hidden">
+                    <div class="flex items-center justify-between mb-6 gap-4 flex-wrap">
+                        <div>
+                            <h2 class="text-3xl font-bold mb-2">Zarządzanie serwerami</h2>
+                            <p class="text-gray-400">Lista serwerów z botem, szybki podgląd premium i akcje administratorskie jak w Razorze.</p>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="serverSearch" placeholder="Szukaj po nazwie, ID lub ownerze..." class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-lg px-4 py-2 pl-10 text-sm focus:outline-none focus:border-razor w-[320px]" />
+                            <i class="fas fa-search text-gray-500 absolute left-3 top-3"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-[#0a0a0a] border-b border-[#1f1f1f]">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Serwer</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Members</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Owner ID</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Premium</th>
+                                    <th class="px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="serversList" class="divide-y divide-[#1f1f1f]">
+                                <tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">Ładowanie serwerów...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-premium" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold mb-2">Zarządzanie premium</h2>
+                        <p class="text-gray-400">Nadaj, usuń i przeglądaj premium wpisów serwerów lub botów w jednym miejscu.</p>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 mb-6">
+                        <h3 class="text-lg font-bold mb-6">Dodaj premium</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">ID serwera lub client ID bota</label>
+                                <input type="text" id="premiumId" placeholder="Wpisz ID..." class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Plan</label>
+                                <input type="text" id="premiumPlan" value="manual" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Dni</label>
+                                <input type="number" id="premiumDays" value="30" min="1" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                            </div>
+                        </div>
+                        <div class="flex gap-3 flex-wrap">
+                            <button id="premiumAddBtn" class="px-6 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white font-bold rounded-lg text-sm transition-all">Nadaj premium</button>
+                            <div class="relative ml-auto">
+                                <input type="text" id="premiumSearch" placeholder="Szukaj wpisów premium..." class="bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2 pl-10 text-sm focus:outline-none focus:border-razor w-[260px]" />
+                                <i class="fas fa-search text-gray-500 absolute left-3 top-3"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-[#0a0a0a] border-b border-[#1f1f1f]">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Typ</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Plan</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Wygasa</th>
+                                    <th class="px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="premiumList" class="divide-y divide-[#1f1f1f]">
+                                <tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">Ładowanie wpisów premium...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-broadcast" class="tab-content hidden">
+                    <div class="mb-6">
+                        <h2 class="text-3xl font-bold mb-2">Ogłoszenia</h2>
+                        <p class="text-gray-400">Panel ogłoszeń systemowych dla Ptaszunio. Changelog pozostaje osobno.</p>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl p-6 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-3 uppercase">Kolor</label>
+                                <input type="text" name="color" form="alertCreateForm" placeholder="#FF3B5C" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-3 uppercase">Uwaga</label>
+                                <div class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm text-gray-400">
+                                    To działa jak systemowe ogłoszenia panelu, nie jako osobny manager changeloga.
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="alertCreateForm" method="post" action="/admin/devpanel/alerts/create">
+                            <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Treść ogłoszenia</label>
+                            <textarea name="content" rows="6" placeholder="Wpisz treść ogłoszenia..." class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-razor resize-none" required></textarea>
+
+                            <div class="flex items-center justify-between gap-4 mt-6 flex-wrap">
+                                <p class="text-xs text-[#FF3B5C] flex items-center gap-2">
+                                    <i class="fas fa-triangle-exclamation"></i>
+                                    Zachowaj ostrożność. To trafia do systemu alertów.
+                                </p>
+                                <button class="px-8 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white font-bold rounded-lg text-sm transition-all flex items-center gap-2" type="submit">
+                                    <i class="fas fa-bullhorn"></i>
+                                    Dodaj ogłoszenie
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-xl overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-[#0a0a0a] border-b border-[#1f1f1f]">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Data</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Treść</th>
+                                    <th class="px-6 py-4 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Kolor</th>
+                                    <th class="px-6 py-4 text-right text-xs font-bold text-gray-400 uppercase tracking-wider">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#1f1f1f]">
+                                <% if (!alerts || alerts.length === 0) { %>
+                                <tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Brak ogłoszeń</td></tr>
+                                <% } else { %>
+                                <% alerts.forEach(alert => { %>
+                                <tr class="hover:bg-[#0a0a0a] transition-colors">
+                                    <td class="px-6 py-4 text-sm text-gray-300"><%= alert.timestamp %></td>
+                                    <td class="px-6 py-4 text-sm text-gray-300"><%= alert.content %></td>
+                                    <td class="px-6 py-4 text-sm text-gray-300"><%= alert.color %></td>
+                                    <td class="px-6 py-4 text-right">
+                                        <form method="post" action="/admin/devpanel/alerts/delete">
+                                            <input type="hidden" name="alertId" value="<%= alert.alertId %>" />
+                                            <button class="px-4 py-1.5 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white rounded-lg text-sm font-medium transition-all" type="submit">Usuń</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div id="confirmationModal" class="modal-shell fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[200]">
+            <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl max-w-sm w-full mx-4 p-6 shadow-2xl">
+                <div class="flex flex-col items-center text-center">
+                    <div class="w-12 h-12 bg-[#FF3B5C]/10 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-triangle-exclamation text-[#FF3B5C] text-xl"></i>
+                    </div>
+                    <h3 id="confirmTitle" class="text-xl font-bold mb-2">Czy na pewno?</h3>
+                    <p id="confirmMessage" class="text-gray-400 text-sm mb-6">Ta akcja nie może zostać cofnięta.</p>
+                    <div class="flex w-full gap-3">
+                        <button onclick="closeConfirmationModal()" class="flex-1 py-2.5 bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg font-medium transition-all text-sm">Anuluj</button>
+                        <button id="confirmBtn" class="flex-1 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg font-medium transition-all text-sm shadow-[0_0_15px_rgba(255,59,92,0.3)]">Potwierdź</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="userModal" class="modal-shell fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl max-w-5xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-[#1f1f1f] flex items-center justify-between">
+                    <button onclick="closeUserModal()" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="text-xl font-bold">Szczegóły użytkownika</h2>
+                    <div class="w-5"></div>
+                </div>
+
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-8 gap-4 flex-wrap">
+                        <div class="flex items-center gap-4">
+                            <img id="modalUserAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png" class="w-20 h-20 rounded-2xl object-cover" />
+                            <div>
+                                <h3 class="text-2xl font-bold mb-1" id="modalUserName">Użytkownik</h3>
+                                <p class="text-sm text-gray-400">ID: <span id="modalUserId" class="font-mono">0</span></p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="adminUserAction('logout')" class="px-4 py-2 bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg text-sm font-medium">Wyloguj</button>
+                            <button onclick="adminUserAction('ban')" class="px-4 py-2 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg text-sm font-medium">Zablokuj</button>
+                            <button onclick="adminUserAction('unban')" class="px-4 py-2 bg-[#1a1a1a] hover:bg-[#252525] border border-[#2c2c2c] text-white rounded-lg text-sm font-medium">Odblokuj</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-xl p-6">
+                            <h4 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                <i class="fas fa-user"></i> Informacje o koncie
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between py-2 border-b border-[#1f1f1f]"><span class="text-gray-400">Utworzone</span><span id="modalCreated">Brak danych</span></div>
+                                <div class="flex justify-between py-2 border-b border-[#1f1f1f]"><span class="text-gray-400">Dołączył do systemu</span><span id="modalJoined">Brak danych</span></div>
+                                <div class="flex justify-between py-2 border-b border-[#1f1f1f]"><span class="text-gray-400">Poziom</span><span id="modalLevel">0</span></div>
+                                <div class="flex justify-between py-2 border-b border-[#1f1f1f]"><span class="text-gray-400">XP</span><span id="modalExp">0</span></div>
+                                <div class="flex justify-between py-2 border-b border-[#1f1f1f]"><span class="text-gray-400">Ostatnie IP</span><span id="modalIp" class="font-mono">Brak danych</span></div>
+                                <div class="flex justify-between py-2"><span class="text-gray-400">Status bana</span><span id="modalBanStatus">Brak</span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-xl p-6">
+                            <h4 class="text-lg font-bold mb-4 flex items-center gap-2 text-[#FF3B5C]">
+                                <i class="fas fa-shield"></i> Ostatnie sesje
+                            </h4>
+                            <div id="modalUserSessions" class="space-y-3">
+                                <div class="text-sm text-gray-500">Ładowanie sesji...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-xl p-6">
+                        <h4 class="text-lg font-bold mb-4">Powiązane serwery</h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="border-b border-[#1f1f1f]">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase">Serwer</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase">Members</th>
+                                        <th class="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase">Rola</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modalLinkedServers" class="divide-y divide-[#1f1f1f]">
+                                    <tr><td colspan="4" class="px-4 py-6 text-center text-gray-500 text-sm">Ładowanie...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="serverModal" class="modal-shell fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl max-w-2xl w-full mx-4">
+                <div class="p-6 border-b border-[#1f1f1f] flex items-center justify-between">
+                    <h2 class="text-xl font-bold">Informacje o serwerze</h2>
+                    <button onclick="closeServerModal()" class="text-gray-400 hover:text-white"><i class="fas fa-xmark text-xl"></i></button>
+                </div>
+
+                <div class="p-6">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img id="modalServerIcon" src="https://cdn.discordapp.com/embed/avatars/0.png" class="w-20 h-20 rounded-xl object-cover" />
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold mb-1" id="modalServerName">Serwer</h3>
+                            <p class="text-sm text-gray-400 mb-2">ID: <span id="modalServerId" class="font-mono">0</span></p>
+                            <div class="flex gap-2 flex-wrap" id="modalServerBadges"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Właściciel</p><p class="font-bold text-sm" id="modalServerOwner">-</p></div>
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Utworzono</p><p class="font-bold text-sm" id="modalServerCreated">-</p></div>
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Members</p><p class="font-bold text-sm" id="modalServerMembers">0</p></div>
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Kanały</p><p class="font-bold text-sm" id="modalServerChannels">0</p></div>
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Role</p><p class="font-bold text-sm" id="modalServerRoles">0</p></div>
+                        <div class="bg-[#0a0a0a] border border-[#1f1f1f] rounded-lg p-4"><p class="text-sm text-gray-400 mb-1">Emoji</p><p class="font-bold text-sm" id="modalServerEmojis">0</p></div>
+                    </div>
+
+                    <div class="flex gap-3 flex-wrap">
+                        <button onclick="openGrantPremiumModal(currentServerId)" class="px-4 py-2 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg text-sm font-medium transition-all">Nadaj premium</button>
+                        <button onclick="leaveCurrentServer()" class="px-4 py-2 bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg text-sm font-medium transition-all">Opuść serwer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="grantPremiumModal" class="modal-shell fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl max-w-md w-full mx-4 p-6">
+                <h2 class="text-xl font-bold mb-6">Nadaj premium</h2>
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">ID</label>
+                        <input type="text" id="grantPremiumId" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Plan</label>
+                        <input type="text" id="grantPremiumPlan" value="manual" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Dni</label>
+                        <input type="number" id="grantPremiumDays" value="30" min="1" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeGrantPremiumModal()" class="flex-1 py-2.5 bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg font-medium transition-all">Anuluj</button>
+                    <button onclick="confirmGrantPremium()" class="flex-1 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg font-medium transition-all">Nadaj</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="maintenanceModal" class="modal-shell fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50">
+            <div class="bg-[#0f0f0f] border border-[#1f1f1f] rounded-2xl max-w-md w-full mx-4 p-6">
+                <h2 class="text-xl font-bold mb-3">Włącz tryb konserwacji</h2>
+                <p class="text-sm text-gray-400 mb-5">Podaj powód, który będzie widoczny dla użytkowników podczas maintenance mode, i zdecyduj czy owner ma mieć bypass.</p>
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">Powód</label>
+                    <input type="text" id="maintenanceReasonInput" placeholder="np. Aktualizacja systemu" class="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-razor" />
+                </div>
+                <label class="mt-4 flex items-start gap-3 rounded-xl border border-[#232323] bg-[#0a0a0a] px-4 py-3 cursor-pointer">
+                    <input type="checkbox" id="maintenanceBypassOwnersInput" class="mt-1 h-4 w-4 accent-[#FF3B5C]" checked />
+                    <span>
+                        <span class="block text-sm font-semibold text-white">Owner bypass</span>
+                        <span class="block text-xs text-gray-400 mt-1">Gdy włączone, właściciele nadal mogą testować panel i komendy mimo maintenance.</span>
+                    </span>
+                </label>
+                <div class="flex gap-3 mt-6">
+                    <button onclick="closeMaintenanceModal(true)" class="flex-1 py-2.5 bg-[#2a2a2a] hover:bg-[#3a3a3a] rounded-lg font-medium transition-all">Anuluj</button>
+                    <button onclick="confirmMaintenanceEnable()" class="flex-1 py-2.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg font-medium transition-all">Włącz</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            let currentUserPage = 1;
+            let currentUserId = null;
+            let currentServerId = null;
+            let maintenanceStates = <%- JSON.stringify(maintenanceStates || { dashboard: { enabled: false, reason: null }, site: { enabled: false, reason: null } }) %>;
+            let maintenancePendingScope = 'dashboard';
+            let usersSearchTimer = null;
+            let serverSearchTimer = null;
+            let premiumSearchTimer = null;
+
+	            function showToast(message, type = 'success') {
+	                if (typeof window.showToast === 'function') return window.showToast(message, type);
+	                alert(message);
+	            }
+
+            function formatDate(value) {
+                if (!value) return 'Brak danych';
+                const date = new Date(Number(value) || value);
+                if (Number.isNaN(date.getTime())) return 'Brak danych';
+                return date.toLocaleString('pl-PL');
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function openModal(id) {
+                const element = document.getElementById(id);
+                element.classList.remove('hidden');
+                element.classList.add('flex');
+            }
+
+            function closeModal(id) {
+                const element = document.getElementById(id);
+                element.classList.add('hidden');
+                element.classList.remove('flex');
+            }
+
+            function showConfirmation(title, message, onConfirm) {
+                document.getElementById('confirmTitle').innerText = title;
+                document.getElementById('confirmMessage').innerText = message;
+                openModal('confirmationModal');
+
+                const confirmBtn = document.getElementById('confirmBtn');
+                const clone = confirmBtn.cloneNode(true);
+                confirmBtn.parentNode.replaceChild(clone, confirmBtn);
+                clone.addEventListener('click', async () => {
+                    await onConfirm();
+                    closeConfirmationModal();
+                });
+            }
+
+            function closeConfirmationModal() {
+                closeModal('confirmationModal');
+            }
+
+            function switchTab(tab, updateHash = true) {
+                document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
+                const active = document.getElementById(`tab-${tab}`);
+                if (active) active.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.remove('active'));
+                const activeBtn = document.querySelector(`[data-tab-target="${tab}"]`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                if (updateHash) {
+                    window.location.hash = tab;
+                }
+
+                if (tab === 'users') loadUsers();
+                if (tab === 'servers') loadServers();
+                if (tab === 'premium') loadPremium();
+            }
+
+            async function requestJson(url, options = {}) {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(options.headers || {}),
+                    },
+                    ...options,
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Operacja nie powiodła się.');
+                }
+                return data;
+            }
+
+            async function loadUsers(page = currentUserPage) {
+                currentUserPage = page;
+                const search = document.getElementById('userSearch').value.trim();
+                const data = await requestJson(`/admin/api/users?search=${encodeURIComponent(search)}&page=${page}&limit=12`);
+                const tbody = document.getElementById('usersList');
+
+                if (!data.users.length) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-gray-500">Brak użytkowników do wyświetlenia</td></tr>';
+                } else {
+                    tbody.innerHTML = data.users
+                        .map((user) => `
+                            <tr class="hover:bg-[#0a0a0a] transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        ${user.avatarURL ? `<img src="${escapeHtml(user.avatarURL)}" class="w-10 h-10 rounded-lg object-cover" alt="">` : `<div class="w-10 h-10 rounded-lg bg-[#1f1f1f] flex items-center justify-center text-gray-500"><i class="fas fa-user"></i></div>`}
+                                        <div>
+                                            <div class="font-medium">${escapeHtml(user.globalName || user.username)}</div>
+                                            <div class="text-xs text-gray-500">${escapeHtml(user.tag || user.username)}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-300 font-mono">${escapeHtml(user.userId)}</td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap gap-2">
+                                        ${user.banned ? '<span class="px-2 py-1 bg-red-500/15 text-red-300 text-xs font-bold rounded">Zablokowany</span>' : '<span class="px-2 py-1 bg-green-500/15 text-green-300 text-xs font-bold rounded">Aktywny</span>'}
+                                        <span class="px-2 py-1 bg-white/5 text-gray-300 text-xs font-bold rounded">${user.activeSessions || 0} sesji</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button onclick="openUserModal('${escapeHtml(user.userId)}')" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white rounded-lg text-sm font-medium transition-all">Podgląd</button>
+                                        <button onclick="quickUserAction('${escapeHtml(user.userId)}', '${user.banned ? 'unban' : 'ban'}')" class="px-3 py-1.5 ${user.banned ? 'bg-[#2a2a2a] hover:bg-[#3a3a3a]' : 'bg-[#FF3B5C] hover:bg-[#ff1f45]'} text-white rounded-lg text-sm font-medium transition-all">${user.banned ? 'Odblokuj' : 'Zablokuj'}</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `)
+                        .join('');
+                }
+
+                document.getElementById('usersShowing').innerText = `Pokazano ${data.pagination.showingFrom}-${data.pagination.showingTo} z ${data.pagination.total}`;
+                document.getElementById('usersPrev').disabled = data.pagination.page <= 1;
+                document.getElementById('usersNext').disabled = data.pagination.page >= data.pagination.totalPages;
+            }
+
+            async function openUserModal(userId) {
+                currentUserId = userId;
+                openModal('userModal');
+                const data = await requestJson(`/admin/api/users/${userId}`);
+                const user = data.user;
+
+                document.getElementById('modalUserAvatar').src = user.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
+                document.getElementById('modalUserName').innerText = user.globalName || user.username;
+                document.getElementById('modalUserId').innerText = user.userId;
+                document.getElementById('modalCreated').innerText = formatDate(user.createdAt);
+                document.getElementById('modalJoined').innerText = formatDate(user.joinedBotAt);
+                document.getElementById('modalLevel').innerText = user.level || 0;
+                document.getElementById('modalExp').innerText = user.exp || 0;
+                document.getElementById('modalIp').innerText = user.lastIpAddress || 'Brak danych';
+                document.getElementById('modalBanStatus').innerText = user.banned ? `Aktywny${user.banReason ? ` - ${user.banReason}` : ''}` : 'Brak';
+
+                const sessions = document.getElementById('modalUserSessions');
+                sessions.innerHTML = !user.sessions.length
+                    ? '<div class="text-sm text-gray-500">Brak aktywnych lub zapisanych sesji.</div>'
+                    : user.sessions
+                          .map(
+                              (session) => `
+                                <div class="rounded-lg border border-[#1f1f1f] bg-[#060606] px-4 py-3">
+                                    <div class="text-sm font-medium">${escapeHtml(session.ipAddress || 'unknown')}</div>
+                                    <div class="text-xs text-gray-500 mt-1">${escapeHtml(session.userAgent || 'Brak user-agenta')}</div>
+                                    <div class="text-xs text-gray-500 mt-2">Aktywność: ${escapeHtml(formatDate(session.lastActivityAt))}</div>
+                                </div>
+                            `,
+                          )
+                          .join('');
+
+                const guilds = document.getElementById('modalLinkedServers');
+                guilds.innerHTML = !user.mutualGuilds.length
+                    ? '<tr><td colspan="4" class="px-4 py-6 text-center text-gray-500 text-sm">Brak powiązanych serwerów w cache bota</td></tr>'
+                    : user.mutualGuilds
+                          .map(
+                              (guild) => `
+                                <tr>
+                                    <td class="px-4 py-3 font-medium">${escapeHtml(guild.name)}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-400 font-mono">${escapeHtml(guild.guildId)}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-300">${escapeHtml(String(guild.memberCount || 0))}</td>
+                                    <td class="px-4 py-3 text-sm text-gray-300">${guild.owner ? 'Właściciel' : 'Członek'}</td>
+                                </tr>
+                            `,
+                          )
+                          .join('');
+            }
+
+            function closeUserModal() {
+                closeModal('userModal');
+            }
+
+            async function quickUserAction(userId, action) {
+                if (action === 'ban') {
+                    return showConfirmation('Zablokować użytkownika?', `Użytkownik ${userId} zostanie zablokowany w usługach Ptaszunio.`, async () => {
+                        await requestJson(`/admin/api/users/${userId}/ban`, { method: 'POST', body: JSON.stringify({ reason: 'Manualny ban z admina' }) });
+                        showToast('Użytkownik został zablokowany.');
+                        await loadUsers();
+                        if (currentUserId === userId) await openUserModal(userId);
+                    });
+                }
+
+                if (action === 'unban') {
+                    return showConfirmation('Odblokować użytkownika?', `Ban użytkownika ${userId} zostanie zdjęty.`, async () => {
+                        await requestJson(`/admin/api/users/${userId}/unban`, { method: 'POST', body: JSON.stringify({}) });
+                        showToast('Użytkownik został odblokowany.');
+                        await loadUsers();
+                        if (currentUserId === userId) await openUserModal(userId);
+                    });
+                }
+            }
+
+            async function adminUserAction(action) {
+                if (!currentUserId) return;
+                if (action === 'logout') {
+                    return showConfirmation('Wylogować użytkownika?', 'Wszystkie aktywne sesje tego użytkownika zostaną cofnięte.', async () => {
+                        await requestJson(`/admin/api/users/${currentUserId}/logout`, { method: 'POST', body: JSON.stringify({}) });
+                        showToast('Sesje użytkownika zostały cofnięte.');
+                        await openUserModal(currentUserId);
+                        await loadUsers();
+                    });
+                }
+                return quickUserAction(currentUserId, action);
+            }
+
+            async function loadServers() {
+                const search = document.getElementById('serverSearch').value.trim();
+                const data = await requestJson(`/admin/api/servers?search=${encodeURIComponent(search)}`);
+                const tbody = document.getElementById('serversList');
+
+                if (!data.servers.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">Brak serwerów do wyświetlenia</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.servers
+                    .map(
+                        (server) => `
+                        <tr class="hover:bg-[#0a0a0a] transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    ${server.iconURL ? `<img src="${escapeHtml(server.iconURL)}" class="w-10 h-10 rounded-lg object-cover" alt="">` : `<div class="w-10 h-10 rounded-lg bg-[#1f1f1f] flex items-center justify-center text-gray-500"><i class="fas fa-server"></i></div>`}
+                                    <div>
+                                        <div class="font-medium">${escapeHtml(server.name)}</div>
+                                        <div class="text-xs text-gray-500 font-mono">${escapeHtml(server.guildId)}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-300">${escapeHtml(String(server.memberCount || 0))}</td>
+                            <td class="px-6 py-4 text-sm text-gray-300 font-mono">${escapeHtml(server.ownerId || 'Brak')}</td>
+                            <td class="px-6 py-4">
+                                ${server.premium ? `<span class="px-2 py-1 ${server.premium.active ? 'bg-green-500/15 text-green-300' : 'bg-red-500/15 text-red-300'} text-xs font-bold rounded">${server.premium.label}</span>` : '<span class="text-xs text-gray-500">Brak</span>'}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex justify-end gap-2">
+                                    <button onclick="openServerModal('${escapeHtml(server.guildId)}')" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-white rounded-lg text-sm font-medium transition-all">Podgląd</button>
+                                    <button onclick="openGrantPremiumModal('${escapeHtml(server.guildId)}')" class="px-3 py-1.5 bg-[#FF3B5C] hover:bg-[#ff1f45] text-white rounded-lg text-sm font-medium transition-all">Premium</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `,
+                    )
+                    .join('');
+            }
+
+            async function openServerModal(guildId) {
+                currentServerId = guildId;
+                openModal('serverModal');
+                const data = await requestJson(`/admin/api/servers/${guildId}`);
+                const server = data.server;
+                document.getElementById('modalServerIcon').src = server.iconURL || 'https://cdn.discordapp.com/embed/avatars/0.png';
+                document.getElementById('modalServerName').innerText = server.name;
+                document.getElementById('modalServerId').innerText = server.guildId;
+                document.getElementById('modalServerOwner').innerText = server.ownerTag;
+                document.getElementById('modalServerCreated').innerText = formatDate(server.createdAt);
+                document.getElementById('modalServerMembers').innerText = server.memberCount || 0;
+                document.getElementById('modalServerChannels').innerText = server.channelCount || 0;
+                document.getElementById('modalServerRoles').innerText = server.roleCount || 0;
+                document.getElementById('modalServerEmojis').innerText = server.emojiCount || 0;
+
+                const badges = document.getElementById('modalServerBadges');
+                const items = [];
+                if (server.premium) {
+                    items.push(`<span class="px-2 py-1 ${server.premium.active ? 'bg-green-500/15 text-green-300' : 'bg-red-500/15 text-red-300'} text-xs font-bold rounded">${escapeHtml(server.premium.label)}</span>`);
+                }
+                if (server.hasAd) {
+                    items.push('<span class="px-2 py-1 bg-white/5 text-gray-200 text-xs font-bold rounded">Ma reklamę</span>');
+                }
+                badges.innerHTML = items.join('');
+            }
+
+            function closeServerModal() {
+                closeModal('serverModal');
+            }
+
+            async function leaveCurrentServer() {
+                if (!currentServerId) return;
+                showConfirmation('Opuścić serwer?', 'Bot opuści wybrany serwer. Tej akcji nie da się cofnąć z panelu.', async () => {
+                    await requestJson(`/admin/api/servers/${currentServerId}/leave`, { method: 'POST', body: JSON.stringify({}) });
+                    closeServerModal();
+                    showToast('Bot opuścił serwer.');
+                    await loadServers();
+                });
+            }
+
+            async function loadPremium() {
+                const search = document.getElementById('premiumSearch').value.trim();
+                const data = await requestJson(`/admin/api/premium?search=${encodeURIComponent(search)}`);
+                const tbody = document.getElementById('premiumList');
+
+                if (!data.entries.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-10 text-center text-gray-500">Brak wpisów premium</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.entries
+                    .map(
+                        (entry) => `
+                        <tr class="hover:bg-[#0a0a0a] transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="font-medium">${escapeHtml(entry.name)}</div>
+                                <div class="text-xs text-gray-500 font-mono">${escapeHtml(entry.guildId)}</div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-300">${entry.type === 'server' ? 'Serwer' : 'Bot / Client'}</td>
+                            <td class="px-6 py-4 text-sm text-gray-300">${escapeHtml(entry.premium)}</td>
+                            <td class="px-6 py-4 text-sm text-gray-300">${escapeHtml(formatDate(entry.expiresAt))}</td>
+                            <td class="px-6 py-4 text-right">
+                                <button onclick="removePremium('${escapeHtml(entry.guildId)}')" class="px-3 py-1.5 bg-[#2a2a2a] hover:bg-[#3a3a3a] text-white rounded-lg text-sm font-medium transition-all">Usuń</button>
+                            </td>
+                        </tr>
+                    `,
+                    )
+                    .join('');
+            }
+
+            function openGrantPremiumModal(guildId = '') {
+                document.getElementById('grantPremiumId').value = guildId || '';
+                document.getElementById('grantPremiumPlan').value = 'manual';
+                document.getElementById('grantPremiumDays').value = 30;
+                openModal('grantPremiumModal');
+            }
+
+            function closeGrantPremiumModal() {
+                closeModal('grantPremiumModal');
+            }
+
+            async function confirmGrantPremium() {
+                const guildId = document.getElementById('grantPremiumId').value.trim();
+                const label = document.getElementById('grantPremiumPlan').value.trim();
+                const days = document.getElementById('grantPremiumDays').value;
+                await requestJson('/admin/api/premium/add', {
+                    method: 'POST',
+                    body: JSON.stringify({ guildId, label, days }),
+                });
+                closeGrantPremiumModal();
+                showToast('Premium zostało nadane.');
+                await loadPremium();
+                if (!document.getElementById('tab-servers').classList.contains('hidden')) {
+                    await loadServers();
+                }
+            }
+
+            async function addPremiumFromPanel() {
+                const guildId = document.getElementById('premiumId').value.trim();
+                const label = document.getElementById('premiumPlan').value.trim();
+                const days = document.getElementById('premiumDays').value;
+                await requestJson('/admin/api/premium/add', {
+                    method: 'POST',
+                    body: JSON.stringify({ guildId, label, days }),
+                });
+                showToast('Premium zostało nadane.');
+                await loadPremium();
+            }
+
+            async function removePremium(guildId) {
+                showConfirmation('Usunąć premium?', `Premium dla wpisu ${guildId} zostanie usunięte.`, async () => {
+                    await requestJson('/admin/api/premium/remove', {
+                        method: 'POST',
+                        body: JSON.stringify({ guildId }),
+                    });
+                    showToast('Premium zostało usunięte.');
+                    await loadPremium();
+                    if (!document.getElementById('tab-servers').classList.contains('hidden')) {
+                        await loadServers();
+                    }
+                });
+            }
+
+            async function reloadCommands() {
+                const button = document.getElementById('reloadCommandsBtn');
+                const original = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Przeładowywanie...</span>';
+
+                try {
+                    const data = await requestJson('/admin/api/system/reload-commands', { method: 'POST', body: JSON.stringify({}) });
+                    showToast(`Komendy przeładowane (${data.result?.method || 'ok'}).`);
+                } catch (error) {
+                    showToast(error.message, 'error');
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = original;
+                }
+            }
+
+            async function restartBot() {
+                showConfirmation('Zrestartować bota?', 'Proces bota zostanie zrestartowany. Jeśli środowisko nie obsługuje autorestartu, bot może się nie podnieść sam.', async () => {
+                    const button = document.getElementById('restartBotBtn');
+                    const original = button.innerHTML;
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Restartowanie...</span>';
+
+                    try {
+                        const data = await requestJson('/admin/api/system/restart-bot', { method: 'POST', body: JSON.stringify({}) });
+                        showToast(data.message || `Restart uruchomiony (${data.mode || 'ok'}).`);
+                    } catch (error) {
+                        showToast(error.message, 'error');
+                    } finally {
+                        button.disabled = false;
+                        button.innerHTML = original;
+                    }
+                });
+            }
+
+            async function loadMaintenance() {
+                const data = await requestJson('/admin/api/maintenance');
+                maintenanceStates = data.maintenance || { dashboard: { enabled: false }, site: { enabled: false } };
+
+                const scopes = [
+                    {
+                        key: 'dashboard',
+                        toggle: 'maintenanceToggleDashboard',
+                        status: 'maintenanceStatusDashboard',
+                        reason: 'maintenanceReasonDashboard',
+                        bypass: 'maintenanceBypassDashboard',
+                    },
+                    {
+                        key: 'site',
+                        toggle: 'maintenanceToggleSite',
+                        status: 'maintenanceStatusSite',
+                        reason: 'maintenanceReasonSite',
+                        bypass: 'maintenanceBypassSite',
+                    },
+                ];
+
+                scopes.forEach((scope) => {
+                    const state = maintenanceStates?.[scope.key] || { enabled: false, reason: null, bypassOwners: true };
+                    document.getElementById(scope.toggle).checked = Boolean(state.enabled);
+                    document.getElementById(scope.status).innerText = state.enabled ? 'Włączony' : 'Wyłączony';
+                    document.getElementById(scope.status).className = `maintenance-badge ${state.enabled ? 'text-[#FF8CA0] border-[#5b2626] bg-[#1a1010]' : 'text-[#86efac] border-[#234431] bg-[#0e1712]'}`;
+                    document.getElementById(scope.reason).innerText = state.reason || 'Brak';
+                    document.getElementById(scope.bypass).innerText = state.bypassOwners === false ? 'Wyłączony' : 'Włączony';
+                });
+            }
+
+            function getMaintenanceState(scope) {
+                return maintenanceStates?.[scope] || { enabled: false, reason: null, bypassOwners: true };
+            }
+
+            function openMaintenanceModal(scope) {
+                maintenancePendingScope = scope;
+                const currentState = getMaintenanceState(scope);
+                document.getElementById('maintenanceReasonInput').value = currentState.reason || '';
+                document.getElementById('maintenanceBypassOwnersInput').checked = currentState.bypassOwners !== false;
+                openModal('maintenanceModal');
+            }
+
+            function closeMaintenanceModal(resetToggle = false) {
+                closeModal('maintenanceModal');
+                if (resetToggle) {
+                    const scope = maintenancePendingScope || 'dashboard';
+                    const toggleId = scope === 'site' ? 'maintenanceToggleSite' : 'maintenanceToggleDashboard';
+                    document.getElementById(toggleId).checked = Boolean(getMaintenanceState(scope).enabled);
+                }
+            }
+
+            async function setMaintenanceMode(scope, enabled, reason = '', bypassOwners = true) {
+                const data = await requestJson('/admin/api/maintenance/toggle', {
+                    method: 'POST',
+                    body: JSON.stringify({ scope, enabled, reason, bypassOwners }),
+                });
+                maintenanceStates[scope] = data.maintenance;
+                await loadMaintenance();
+                showToast(enabled ? 'Tryb konserwacji został włączony.' : 'Tryb konserwacji został wyłączony.');
+            }
+
+            async function confirmMaintenanceEnable() {
+                const reason = document.getElementById('maintenanceReasonInput').value.trim() || 'Prace serwisowe.';
+                const bypassOwners = document.getElementById('maintenanceBypassOwnersInput').checked;
+                closeMaintenanceModal();
+                await setMaintenanceMode(maintenancePendingScope, true, reason, bypassOwners);
+            }
+
+            function updatePickerCardState(checkbox) {
+                const card = checkbox.closest('.picker-card');
+                if (!card) return;
+                card.classList.toggle('is-selected', checkbox.checked);
+            }
+
+            function updatePickerCount(gridId, countId) {
+                const grid = document.getElementById(gridId);
+                const counter = document.getElementById(countId);
+                if (!grid || !counter) return;
+                counter.innerText = String(grid.querySelectorAll('input[type="checkbox"]:checked').length);
+            }
+
+            function attachPicker(searchId, gridId, countId) {
+                const search = document.getElementById(searchId);
+                const grid = document.getElementById(gridId);
+                if (!search || !grid) return;
+
+                const checkboxes = [...grid.querySelectorAll('input[type="checkbox"]')];
+                checkboxes.forEach((checkbox) => {
+                    updatePickerCardState(checkbox);
+                    checkbox.addEventListener('change', () => {
+                        updatePickerCardState(checkbox);
+                        updatePickerCount(gridId, countId);
+                    });
+                });
+
+                search.addEventListener('input', () => {
+                    const query = search.value.trim().toLowerCase();
+                    grid.querySelectorAll('[data-picker-item]').forEach((item) => {
+                        const haystack = item.dataset.pickerSearch || '';
+                        item.classList.toggle('hidden', Boolean(query) && !haystack.includes(query));
+                    });
+                });
+
+                updatePickerCount(gridId, countId);
+            }
+
+            document.querySelectorAll('[data-tab-target]').forEach((button) => {
+                button.addEventListener('click', () => switchTab(button.dataset.tabTarget));
+            });
+
+            document.getElementById('usersPrev').addEventListener('click', () => loadUsers(Math.max(1, currentUserPage - 1)));
+            document.getElementById('usersNext').addEventListener('click', () => loadUsers(currentUserPage + 1));
+            document.getElementById('premiumAddBtn').addEventListener('click', addPremiumFromPanel);
+            document.getElementById('reloadCommandsBtn').addEventListener('click', () => reloadCommands());
+            document.getElementById('restartBotBtn').addEventListener('click', () => restartBot());
+
+            document.getElementById('userSearch').addEventListener('input', () => {
+                clearTimeout(usersSearchTimer);
+                usersSearchTimer = setTimeout(() => loadUsers(1).catch((error) => showToast(error.message, 'error')), 220);
+            });
+
+            document.getElementById('serverSearch').addEventListener('input', () => {
+                clearTimeout(serverSearchTimer);
+                serverSearchTimer = setTimeout(() => loadServers().catch((error) => showToast(error.message, 'error')), 220);
+            });
+
+            document.getElementById('premiumSearch').addEventListener('input', () => {
+                clearTimeout(premiumSearchTimer);
+                premiumSearchTimer = setTimeout(() => loadPremium().catch((error) => showToast(error.message, 'error')), 220);
+            });
+
+            attachPicker('commandPickerSearch', 'commandPickerGrid', 'commandPickerCount');
+            attachPicker('dashboardPickerSearch', 'dashboardPickerGrid', 'dashboardPickerCount');
+
+            document.querySelectorAll('[data-picker-action="clear"]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const gridId = button.dataset.pickerTarget;
+                    const grid = document.getElementById(gridId);
+                    if (!grid) return;
+                    grid.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+                        checkbox.checked = false;
+                        updatePickerCardState(checkbox);
+                    });
+
+                    const countId = gridId === 'commandPickerGrid' ? 'commandPickerCount' : 'dashboardPickerCount';
+                    updatePickerCount(gridId, countId);
+                });
+            });
+
+            document.querySelectorAll('.maintenance-toggle').forEach((toggle) => {
+                toggle.addEventListener('change', async (event) => {
+                    const scope = event.target.dataset.scope || 'dashboard';
+
+                    try {
+                        if (event.target.checked) {
+                            openMaintenanceModal(scope);
+                            return;
+                        }
+
+                        await setMaintenanceMode(scope, false, '', getMaintenanceState(scope).bypassOwners !== false);
+                    } catch (error) {
+                        event.target.checked = Boolean(getMaintenanceState(scope).enabled);
+                        showToast(error.message, 'error');
+                    }
+                });
+            });
+
+            const initialTab = window.location.hash ? window.location.hash.slice(1) : 'overview';
+            switchTab(initialTab, false);
+            loadMaintenance().catch((error) => showToast(error.message, 'error'));
+
+            window.addEventListener('hashchange', () => {
+                const nextTab = window.location.hash ? window.location.hash.slice(1) : 'overview';
+                switchTab(nextTab, false);
+            });
+
+            <% if (message) { %>showToast(<%- JSON.stringify(message) %>, 'success');<% } %>
+            <% if (error) { %>showToast(<%- JSON.stringify(error) %>, 'error');<% } %>
+        </script>
+    </body>
+</html>

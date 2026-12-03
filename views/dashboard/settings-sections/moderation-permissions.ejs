@@ -1,0 +1,174 @@
+<section id="section-moderation-permissions" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Staff Moderacji
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="moderation-permissions-form" data-api="moderation_permissions" class="section-form section-form-lg">
+                        <div class="staff-role-card">
+                            <details open>
+                                <summary>
+                                    <span>Wyrzuć (Kick)</span>
+                                    
+                                </summary>
+                                <div class="staff-role-grid">
+                                    <div>
+                                        <label class="field-label">Dozwolone role</label>
+                                        <select name="kick_role_ids" class="form-input moderation-multi-select" multiple size="8">
+                                            <% roles?.forEach(role => { %>
+                                                <% if (role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                        <div class="multi-select-hint">Klikaj role, aby zaznaczać/odznaczać. Pole wyszukiwania jest nad listą.</div>
+                                    </div>
+                                    <div>
+                                        <label class="field-label">Limity per rola</label>
+                                        <div class="moderation-limits" data-action="kick"></div>
+                                        <div class="multi-select-hint">Limity pojawiają się automatycznie po wybraniu roli.</div>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <details>
+                                <summary>
+                                    <span>Zbanuj (Ban)</span>
+                                    
+                                </summary>
+                                <div class="staff-role-grid">
+                                    <div>
+                                        <label class="field-label">Dozwolone role</label>
+                                        <select name="ban_role_ids" class="form-input moderation-multi-select" multiple size="8">
+                                            <% roles?.forEach(role => { %>
+                                                <% if (role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="field-label">Limity per rola</label>
+                                        <div class="moderation-limits" data-action="ban"></div>
+                                        <div class="multi-select-hint">Limity pojawiają się automatycznie po wybraniu roli.</div>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <details>
+                                <summary>
+                                    <span>Wycisz (Mute)</span>
+                                    
+                                </summary>
+                                <div class="staff-role-grid">
+                                    <div>
+                                        <label class="field-label">Dozwolone role</label>
+                                        <select name="mute_role_ids" class="form-input moderation-multi-select" multiple size="8">
+                                            <% roles?.forEach(role => { %>
+                                                <% if (role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="field-label">Limity per rola</label>
+                                        <div class="moderation-limits" data-action="mute"></div>
+                                        <div class="multi-select-hint">Limity pojawiają się automatycznie po wybraniu roli.</div>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <details>
+                                <summary>
+                                    <span>Odbanuj (Unban)</span>
+                                    
+                                </summary>
+                                <div class="staff-role-grid">
+                                    <div>
+                                        <label class="field-label">Dozwolone role</label>
+                                        <select name="unban_role_ids" class="form-input moderation-multi-select" multiple size="8">
+                                            <% roles?.forEach(role => { %>
+                                                <% if (role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="field-label">Limity per rola</label>
+                                        <div class="moderation-limits" data-action="unban"></div>
+                                        <div class="multi-select-hint">Limity pojawiają się automatycznie po wybraniu roli.</div>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <h3 class="text-base font-semibold mb-3">Dostęp do Dashboardu</h3>
+                            <label class="field-label">Role z dostępem do panelu</label>
+                            <select name="dashboard_access_role_ids" class="form-input moderation-multi-select" multiple size="8">
+                                <% roles?.forEach(role => { %>
+                                    <% if (role.id !== guild.id) { %>
+                                        <option value="<%= role.id %>">@<%= role.name %></option>
+                                    <% } %>
+                                <% }) %>
+                            </select>
+                            <div class="multi-select-hint">Jeśli nic nie wybierzesz, działa fallback na uprawnienia Discord.</div>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <h3 class="text-base font-semibold mb-3">Logi moderacyjne</h3>
+                            <label class="field-label">Kanał logów moderacji</label>
+                            <select name="moderation_log_channel_id" class="form-input channel-select">
+                                <option value="">-- Nie wysyłaj logów --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                            <div class="multi-select-hint">Na ten kanał będą wysyłane logi ban/kick/mute/unban wykonane z panelu i komendy moderacji.</div>
+                        </div>
+
+                        <div class="staff-role-card">
+                            <h3 class="text-base font-semibold mb-3">Dostęp do sekcji</h3>
+                            <p class="text-xs text-gray-400 mb-3">
+                                Ustaw dostęp do poszczególnych sekcji panelu dla ról. Jeśli rola ma dostęp do panelu, ale nie ma dostępu do danej sekcji, nie będzie jej widzieć w menu i nie będzie mógł z niej korzystać.
+                            </p>
+                            <div class="staff-role-grid">
+                                <% [
+                                    { key: 'overview', label: 'Przegląd', desc: 'Strona główna serwera z podsumowaniem i najważniejszymi danymi.' },
+                                    { key: 'stats', label: 'Statystyki', desc: 'Wykresy, zestawienia i ogólne liczby aktywności.' },
+                                    { key: 'members', label: 'Członkowie', desc: 'Lista członków, poziomy i aktywność użytkowników.' },
+                                    { key: 'settings', label: 'Ustawienia', desc: 'Cały dział ustawień serwera: powitania, logi, poziomy, partnerstwa i reszta konfiguracji.' }
+                                ].forEach(section => { %>
+                                    <div class="section-access-card">
+                                        <div class="section-access-head">
+                                            <div class="section-access-title"> <%= section.label %></div>
+                                            <span class="section-access-code"><%= section.key %></span>
+                                        </div>
+                                        <div class="section-access-desc"><%= section.desc %></div>
+                                        <select name="section_access__<%= section.key %>" class="form-input moderation-multi-select" multiple size="6">
+                                            <% roles?.forEach(role => { %>
+                                                <% if (role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </section>

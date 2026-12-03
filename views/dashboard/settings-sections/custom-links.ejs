@@ -1,0 +1,638 @@
+<section id="section-custom-links" class="card">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">
+                Krótkie linki
+            </h2>
+        </div>
+    </div>
+
+    <div class="section-form">
+        <div id="link-container" class="content-stack">
+            <div class="surface-panel">
+                <div class="text-center py-8">
+                    <p class="text-gray-400">Załadowuję...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .custom-links-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        background: rgba(8, 10, 18, 0.72);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+    }
+
+    .custom-links-modal.open {
+        display: flex;
+    }
+
+    .custom-links-modal-card {
+        width: min(620px, 100%);
+        max-height: 92vh;
+        background: #171725;
+        border: 1px solid #2a2a3a;
+        border-radius: 1rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .custom-links-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1rem 0.9rem;
+        border-bottom: 1px solid #2a2a3a;
+    }
+
+    .custom-links-modal-head h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #f3f4f6;
+    }
+
+    .custom-links-modal-head p {
+        margin: 0.2rem 0 0;
+        color: #9ca3af;
+        font-size: 0.8rem;
+        line-height: 1.6;
+    }
+
+    .custom-links-modal-close {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.8rem;
+        border: 1px solid #2a2a3a;
+        background: #1d1d2d;
+        color: #f3f4f6;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .custom-links-modal-body {
+        padding: 1rem;
+        overflow: auto;
+    }
+
+    .custom-links-modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0 1rem 1rem;
+    }
+
+    .custom-links-modal-footer button {
+        flex: 1;
+    }
+
+    @media (max-width: 640px) {
+        .custom-links-modal-head {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<script>
+const guildId = '<%= guildId %>';
+const domainUrl = '<%= instance.siteUrl %>/s/';
+let currentLink = null;
+
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+const checkSlugAvailability = debounce(async function(slug, statusEl, originalSlug) {
+    if (!statusEl) return;
+    
+    if (!slug || slug.length < 3) {
+        statusEl.textContent = '';
+        statusEl.className = 'text-xs mt-2';
+        return;
+    }
+
+    if (originalSlug && slug === originalSlug) {
+        statusEl.textContent = 'Bez zmian';
+        statusEl.className = 'text-xs mt-2 text-gray-400';
+        return;
+    }
+
+    if (!/^[a-zA-Z0-9_-]{3,64}$/.test(slug)) {
+        statusEl.textContent = 'Nieprawidłowy format';
+        statusEl.className = 'text-xs mt-2 text-red-400';
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/custom-links/check/${slug}`);
+        const data = await res.json();
+        
+        if (data.available) {
+            statusEl.textContent = 'Dostępny';
+            statusEl.className = 'text-xs mt-2 text-green-400';
+        } else {
+            statusEl.textContent = 'Zajęty';
+            statusEl.className = 'text-xs mt-2 text-red-400';
+        }
+    } catch (err) {
+        statusEl.textContent = '';
+        statusEl.className = 'text-xs mt-2';
+        console.error('Error checking slug:', err);
+    }
+}, 500);
+
+function renderLoadingState() {
+    const container = document.getElementById('link-container');
+    if (!container) return;
+    container.innerHTML = `
+        <div class="surface-panel">
+            <div class="text-center py-8">
+                <p class="text-gray-400">Załadowuję...</p>
+            </div>
+        </div>
+    `;
+}
+
+async function fetchCurrentLink() {
+    const res = await fetch(`/api/custom-links/${guildId}`);
+    const data = await res.json();
+    if (!data?.success || !Array.isArray(data.links) || data.links.length === 0) return null;
+    return data.links[0];
+}
+
+async function loadLink() {
+    try {
+        renderLoadingState();
+        const link = await fetchCurrentLink();
+        currentLink = link;
+
+        if (!link) {
+            showCreateForm();
+        } else {
+            showExistingLink(link);
+        }
+    } catch (err) {
+        console.error('Error loading link:', err);
+        showCreateForm();
+    }
+}
+
+function showCreateForm() {
+    const container = document.getElementById('link-container');
+    container.innerHTML = `
+        <div class="surface-panel content-stack">
+            <div>
+                <div class="field-label">Utwórz link</div>
+                <p class="field-description">Każdy serwer może mieć tylko jeden link. Link przekierowuje na stronę serwera.</p>
+            </div>
+
+            <div class="field-block">
+                <label for="custom-link-slug" class="field-label">Nazwa linku</label>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-gray-400">${escapeHtml(domainUrl)}</span>
+                    <input
+                        id="custom-link-slug"
+                        type="text"
+                        class="form-input flex-1 min-w-[220px]"
+                        placeholder="wlasna-nazwa"
+                        maxlength="64"
+                        autocomplete="off"
+                    />
+                </div>
+                <p class="field-description">Użyj tylko liter, cyfr, myślników i podkreśleń (3-64 znaki).</p>
+                <div id="slug-status" class="text-xs mt-2"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-create-link" class="btn btn-secondary">Utwórz link</button>
+            </div>
+        </div>
+    `;
+
+    const slugInput = document.getElementById('custom-link-slug');
+    const slugStatus = document.getElementById('slug-status');
+
+    slugInput?.addEventListener('input', (e) => {
+        checkSlugAvailability(e.target.value.trim(), slugStatus);
+    });
+    document.getElementById('btn-create-link').addEventListener('click', createLink);
+}
+
+function showExistingLink(link) {
+    const container = document.getElementById('link-container');
+    currentLink = link;
+    container.innerHTML = `
+        <div class="surface-panel content-stack">
+            <div>
+                <div class="field-label">Twój aktywny link</div>
+                <p class="field-description">Zarządzaj linkiem i podejrzyj statystyki kliknięć w modalu.</p>
+            </div>
+
+            <div class="subtle-panel">
+                <div class="field-description">Adres</div>
+                <div class="mt-2 font-mono text-sm break-all text-purple-200">${escapeHtml(domainUrl)}${escapeHtml(link.slug)}</div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-copy-link" class="btn btn-secondary">
+                    Kopiuj link
+                </button>
+                <button type="button" id="btn-stats-link" class="btn btn-secondary">
+                    Statystyki
+                </button>
+                <button type="button" id="btn-edit-link" class="btn btn-secondary">
+                    Edytuj
+                </button>
+                <button type="button" id="btn-delete-link" class="btn btn-secondary">
+                    Usuń
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('btn-copy-link')?.addEventListener('click', () => copyToClipboard(`${domainUrl}${link.slug}`));
+    document.getElementById('btn-stats-link')?.addEventListener('click', () => openStatsModal(link.id));
+    document.getElementById('btn-edit-link')?.addEventListener('click', () => openEditModal(link.id, link.slug));
+    document.getElementById('btn-delete-link')?.addEventListener('click', () => openDeleteModal(link));
+}
+
+async function createLink() {
+    const slug = document.getElementById('custom-link-slug').value.trim();
+
+    if (!slug) {
+        if (typeof window.showToast === 'function') window.showToast('Wpisz nazwę linku.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/custom-links', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                guildId,
+                slug
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            loadLink();
+        } else {
+            if (typeof window.showToast === 'function') window.showToast('Błąd: ' + data.message, 'error');
+        }
+    } catch (err) {
+        if (typeof window.showToast === 'function') window.showToast('Błąd serwera.', 'error');
+        console.error('Error creating link:', err);
+    }
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        if (typeof window.showToast === 'function') window.showToast('Skopiowano do schowka.', 'success');
+    });
+}
+
+function openDeleteModal(link) {
+    const modal = document.getElementById('custom-link-delete-modal');
+    const urlEl = document.getElementById('custom-link-delete-url');
+    const statusEl = document.getElementById('custom-link-delete-status');
+    const confirmBtn = document.getElementById('custom-link-delete-confirm');
+
+    if (!modal || !urlEl || !statusEl || !confirmBtn) return;
+
+    modal.dataset.linkId = String(link?.id ?? '');
+    statusEl.textContent = '';
+    statusEl.className = 'text-xs mt-3';
+    confirmBtn.disabled = false;
+    confirmBtn.innerHTML = '<i class="fas fa-trash mr-2"></i>Usuń link';
+
+    const url = `${domainUrl}${link?.slug ?? ''}`;
+    urlEl.textContent = url;
+
+    wireModal('custom-link-delete-modal');
+    modal.classList.add('open');
+}
+
+function closeDeleteModal() {
+    closeModalById('custom-link-delete-modal');
+}
+
+async function confirmDeleteLink() {
+    const modal = document.getElementById('custom-link-delete-modal');
+    const statusEl = document.getElementById('custom-link-delete-status');
+    const confirmBtn = document.getElementById('custom-link-delete-confirm');
+
+    const linkId = modal?.dataset?.linkId;
+    if (!linkId || !statusEl || !confirmBtn) return;
+
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'Usuwam...';
+    statusEl.textContent = '';
+    statusEl.className = 'text-xs mt-3';
+
+    try {
+        const res = await fetch(`/api/custom-links/${encodeURIComponent(linkId)}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => null);
+
+        if (data?.success) {
+            closeDeleteModal();
+            loadLink();
+            return;
+        }
+
+        statusEl.textContent = data?.message || 'Nie udało się usunąć linku.';
+        statusEl.className = 'text-xs mt-3 text-red-400';
+    } catch (err) {
+        console.error('Error deleting link:', err);
+        statusEl.textContent = 'Błąd serwera. Spróbuj ponownie.';
+        statusEl.className = 'text-xs mt-3 text-red-400';
+    } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = '<i class="fas fa-trash mr-2"></i>Usuń link';
+    }
+}
+
+function closeModalById(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.classList.remove('open');
+}
+
+function wireModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal || modal.dataset.wired === '1') return;
+    modal.dataset.wired = '1';
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModalById(modalId);
+    });
+}
+
+function openEditModal(linkId, slug) {
+    const modal = document.getElementById('custom-link-modal');
+    const input = document.getElementById('edit-link-slug');
+    const status = document.getElementById('edit-slug-status');
+
+    if (!modal || !input) return;
+
+    modal.dataset.linkId = linkId;
+    modal.dataset.originalSlug = slug;
+    input.value = slug;
+    status.textContent = '';
+    status.className = 'text-xs mt-2';
+
+    if (!input.dataset.bound) {
+        input.addEventListener('input', (e) => {
+            checkSlugAvailability(e.target.value.trim(), status, modal.dataset.originalSlug);
+        });
+        input.dataset.bound = '1';
+    }
+
+    wireModal('custom-link-modal');
+    modal.classList.add('open');
+}
+
+function closeEditModal() {
+    closeModalById('custom-link-modal');
+}
+
+async function submitEditLink() {
+    const modal = document.getElementById('custom-link-modal');
+    const input = document.getElementById('edit-link-slug');
+    const status = document.getElementById('edit-slug-status');
+    const linkId = modal?.dataset.linkId;
+    const slug = input?.value.trim();
+
+    if (!linkId || !slug) {
+        status.textContent = 'Nazwa linku nie może być pusta.';
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/custom-links/${linkId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ slug })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            closeEditModal();
+            loadLink();
+        } else {
+            status.textContent = data.message || 'Błąd podczas aktualizacji.';
+        }
+    } catch (err) {
+        status.textContent = 'Błąd serwera. Spróbuj ponownie.';
+        console.error('Error updating link:', err);
+    }
+}
+
+function formatDate(value) {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+async function openStatsModal(linkId) {
+    const modal = document.getElementById('custom-link-stats-modal');
+    const body = document.getElementById('custom-link-stats-body');
+    if (!modal || !body) return;
+
+    wireModal('custom-link-stats-modal');
+    modal.classList.add('open');
+    body.innerHTML = `
+        <div class="surface-panel">
+            <div class="text-center py-8">
+                <p class="text-gray-400">Ładuję statystyki...</p>
+            </div>
+        </div>
+    `;
+
+    try {
+        const link = await fetchCurrentLink();
+        if (!link || (linkId && String(link.id) !== String(linkId))) {
+            body.innerHTML = `
+                <div class="surface-panel">
+                    <div class="text-center py-8">
+                        <p class="text-gray-400">Nie znaleziono linku.</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const fullUrl = `${domainUrl}${link.slug}`;
+        const isActive = link.is_active ? 'Aktywny' : 'Wyłączony';
+        const clicks = (link.clicks ?? 0);
+
+        body.innerHTML = `
+            <div class="content-stack">
+                <div class="subtle-panel">
+                    <div class="field-description">Adres</div>
+                    <div class="mt-2 font-mono text-sm break-all text-purple-200">${escapeHtml(fullUrl)}</div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-secondary" id="btn-copy-link-modal">
+                            Kopiuj
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="subtle-panel">
+                        <div class="field-description">Kliknięcia</div>
+                        <div class="mt-2 text-lg font-semibold text-gray-100">${escapeHtml(clicks)}</div>
+                    </div>
+                    <div class="subtle-panel">
+                        <div class="field-description">Utworzono</div>
+                        <div class="mt-2 font-semibold text-gray-100">${escapeHtml(formatDate(link.created_at))}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('btn-copy-link-modal')?.addEventListener('click', () => copyToClipboard(fullUrl));
+    } catch (err) {
+        console.error('Error loading stats:', err);
+        body.innerHTML = `
+            <div class="surface-panel">
+                <div class="text-center py-8">
+                    <p class="text-gray-400">Nie udało się pobrać statystyk.</p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function closeStatsModal() {
+    closeModalById('custom-link-stats-modal');
+}
+
+if (!window.__customLinksEscBound) {
+    window.__customLinksEscBound = true;
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        closeEditModal();
+        closeStatsModal();
+        closeDeleteModal();
+    });
+}
+
+loadLink();
+</script>
+
+<div id="custom-link-modal" class="custom-links-modal" role="dialog" aria-modal="true" aria-labelledby="custom-link-modal-title">
+    <div class="custom-links-modal-card">
+        <div class="custom-links-modal-head">
+            <div>
+                <h3 id="custom-link-modal-title">Edytuj link</h3>
+                <p>Zmiana tej nazwy zaktualizuje istniejący link. Nowy adres będzie nadal przekierowywał do tej samej strony serwera.</p>
+            </div>
+            <button type="button" class="custom-links-modal-close" onclick="closeEditModal()" aria-label="Zamknij modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="custom-links-modal-body">
+            <div class="field-block">
+                <label class="field-label">Nazwa linku</label>
+                <div class="flex items-center gap-2 flex-wrap mt-2">
+                    <span class="text-gray-400"><%= instance.siteUrl %>/s/</span>
+                    <input id="edit-link-slug" type="text" class="form-input flex-1 min-w-[220px]" maxlength="64" autocomplete="off" />
+                </div>
+                <div id="edit-slug-status" class="text-xs mt-2"></div>
+            </div>
+        </div>
+        <div class="custom-links-modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="submitEditLink()">
+                Zapisz zmiany
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Anuluj</button>
+        </div>
+    </div>
+</div>
+
+<div id="custom-link-stats-modal" class="custom-links-modal" role="dialog" aria-modal="true" aria-labelledby="custom-link-stats-title">
+    <div class="custom-links-modal-card">
+        <div class="custom-links-modal-head">
+            <div>
+                <h3 id="custom-link-stats-title">Statystyki linku</h3>
+                <p>Podgląd podstawowych danych skrótu.</p>
+            </div>
+            <button type="button" class="custom-links-modal-close" onclick="closeStatsModal()" aria-label="Zamknij modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="custom-link-stats-body" class="custom-links-modal-body"></div>
+        <div class="custom-links-modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeStatsModal()">Zamknij</button>
+        </div>
+    </div>
+</div>
+
+<div id="custom-link-delete-modal" class="custom-links-modal" role="dialog" aria-modal="true" aria-labelledby="custom-link-delete-title">
+    <div class="custom-links-modal-card">
+        <div class="custom-links-modal-head">
+            <div>
+                <h3 id="custom-link-delete-title">Usuń link</h3>
+                <p>Tej operacji nie da się cofnąć.</p>
+            </div>
+            <button type="button" class="custom-links-modal-close" onclick="closeDeleteModal()" aria-label="Zamknij modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="custom-links-modal-body">
+            <div class="content-stack">
+                <div class="subtle-panel">
+                    <div class="field-description">Adres</div>
+                    <div id="custom-link-delete-url" class="mt-2 font-mono text-sm break-all text-purple-200"></div>
+                </div>
+                <div class="surface-panel">
+                    <div class="field-label">Na pewno chcesz usunąć ten link?</div>
+                    <p class="field-description">Po usunięciu będziesz mógł utworzyć nowy link dla tego serwera.</p>
+                    <div id="custom-link-delete-status" class="text-xs mt-3"></div>
+                </div>
+            </div>
+        </div>
+        <div class="custom-links-modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Anuluj</button>
+            <button type="button" id="custom-link-delete-confirm" class="btn btn-secondary" onclick="confirmDeleteLink()">
+                Usuń link
+            </button>
+        </div>
+    </div>
+</div>

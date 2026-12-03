@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth" itemscope itemtype="https://schema.org/WebSite">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="mobile-web-app-capable" content="yes" />
+
+        <title>Odznaki — Kolekcja Osiągnięć Ptaszunio</title>
+        <meta
+            name="description"
+            content="Odkryj kolekcję odznak na platformie Ptaszunio. Zdobywaj rare osiągnięcia, wyróżniaj się w społeczności Discord i pokazuj swoje sukcesy."
+        />
+        <meta
+            name="keywords"
+            content="odznaki discord, osiągnięcia discord, kolekcja odznak, rare achievements, system odznak, ranking odznak ptaszunio, statystyki Discord"
+        />
+
+        <meta name="author" content="Ptaszunio" />
+        <meta name="copyright" content="Copyright © 2026 Ptaszunio. Wszelkie prawa zastrzeżone." />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+        <meta name="revisit-after" content="7 days" />
+
+        <meta name="geo.region" content="PL" />
+        <meta name="geo.placename" content="Polska" />
+
+        <link rel="canonical" href="<%= instance.siteUrl %>/odznaki" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+
+        <link rel="canonical" href="<%= instance.siteUrl %>/odznaki" />
+        <link rel="alternate" hreflang="pl" href="<%= instance.siteUrl %>/odznaki" />
+
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/banner.png"
+        />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/banner.png"
+        />
+        <link
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/banner.png"
+        />
+        <meta name="theme-color" content="#a855f7" />
+
+        <meta property="og:locale" content="pl_PL" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="<%= instance.siteUrl %>/odznaki" />
+        <meta property="og:site_name" content="Ptaszunio - Odznaki" />
+        <meta property="og:title" content="Odznaki - Ptaszunio" />
+        <meta property="og:description" content="Kolekcja odznak Ptaszunio - zdobywaj rzadkie osiągnięcia" />
+        <meta property="og:image" content="<%= instance.siteUrl %>/images/og-badges.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Kolekcja odznak Discord Ptaszunio" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Odznaki - Ptaszunio" />
+        <meta name="twitter:description" content="Kolekcja odznak i osiągnięć Discord. Zdobywaj rzadkie trofea!" />
+        <meta name="twitter:image" content="<%= instance.siteUrl %>/images/twitter-badges.jpg" />
+        <meta name="twitter:image:alt" content="Odznaki Discord Ptaszunio" />
+
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "CollectionPage",
+                "name": "Kolekcja Odznak - Ptaszunio",
+                "description": "Kolekcja odznak i osiągnięć platformy Discord Ptaszunio",
+                "url": "<%= instance.siteUrl %>/odznaki",
+                "publisher": {
+                    "@type": "Organization",
+                    "name": "Ptaszunio",
+                    "logo": "<%= instance.siteUrl %>/logo.png"
+                }
+            }
+        </script>
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+                --warning-color: #f59e0b;
+
+                --rarity-common: #9ca3af;
+                --rarity-uncommon: #10b981;
+                --rarity-rare: #3b82f6;
+                --rarity-epic: #8b5cf6;
+                --rarity-legendary: #f59e0b;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            .gradient-text {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .container-custom {
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 0 1.5rem;
+                width: 100%;
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .btn-secondary {
+                background: #1e1e2a;
+                color: var(--text-light);
+                border: 1px solid var(--border-color);
+            }
+
+            .btn-secondary:hover {
+                background: #2a2a3a;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                transition: all 0.2s ease;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .badges-hero {
+                padding: 5rem 0 3rem;
+                text-align: center;
+            }
+
+            .badges-hero h1 {
+                font-size: 2.5rem;
+                font-weight: 800;
+                margin-bottom: 1rem;
+            }
+
+            @media (max-width: 768px) {
+                .badges-hero {
+                    padding: 3rem 0 2rem;
+                }
+                .badges-hero h1 {
+                    font-size: 2rem;
+                }
+            }
+
+            .badges-hero p {
+                font-size: 1.125rem;
+                color: var(--text-muted);
+                max-width: 700px;
+                margin: 0 auto 2rem;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                margin: 3rem auto 0;
+            }
+
+            @media (min-width: 640px) {
+                .stats-grid {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+
+            .stat-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.5rem 1rem;
+                text-align: center;
+                transition: border-color 0.2s;
+            }
+
+            .stat-card:hover {
+                border-color: var(--primary-color);
+            }
+
+            .stat-number {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 0.25rem;
+            }
+
+            .stat-label {
+                font-size: 0.875rem;
+                color: var(--text-muted);
+            }
+
+            .filter-buttons {
+                display: flex;
+                justify-content: center;
+                gap: 1rem;
+                margin: 2rem 0 3rem;
+                flex-wrap: wrap;
+            }
+
+            .filter-btn {
+                background: var(--dark-card);
+                border: 1px solid var(--border-color);
+                color: var(--text-light);
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+
+            .filter-btn:hover {
+                background: #2a2a3a;
+                border-color: var(--primary-color);
+            }
+
+            .filter-btn.active {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                border-color: transparent;
+                color: white;
+            }
+
+            .category-section {
+                margin-bottom: 4rem;
+            }
+
+            .category-title {
+                font-size: 1.75rem;
+                font-weight: 700;
+                margin-bottom: 2rem;
+                padding-bottom: 0.75rem;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .badge-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 1.5rem;
+            }
+
+            @media (max-width: 1024px) {
+                .badge-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                }
+            }
+
+            @media (max-width: 768px) {
+                .badge-grid {
+                    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                    gap: 1rem;
+                }
+            }
+
+            @media (max-width: 480px) {
+                .badge-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            .badge-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                overflow: hidden;
+                transition: all 0.2s ease;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+            }
+
+            .badge-card.unlocked:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .badge-card.locked {
+                opacity: 0.6;
+                filter: grayscale(40%);
+            }
+
+            .badge-content {
+                padding: 1.5rem;
+                flex-grow: 1;
+                display: flex;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .badge-icon-wrapper {
+                height: 80px;
+                margin-bottom: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .badge-icon-text {
+                font-size: 4rem;
+                line-height: 1;
+            }
+
+            .badge-icon-img {
+                height: 64px;
+                width: 64px;
+                object-fit: contain;
+            }
+
+            .badge-name {
+                font-size: 1.1rem;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+                color: var(--text-light);
+            }
+
+            .badge-stars {
+                margin-bottom: 0.75rem;
+                font-size: 0.9rem;
+            }
+
+            .badge-description {
+                font-size: 0.85rem;
+                color: var(--text-muted);
+                flex-grow: 1;
+                margin-bottom: 1rem;
+                line-height: 1.5;
+            }
+
+            .badge-status {
+                padding: 0.75rem;
+                border-radius: 0.5rem;
+                font-size: 0.9rem;
+                font-weight: 600;
+                margin-top: auto;
+            }
+
+            .badge-status--unlocked {
+                background: rgba(16, 185, 129, 0.1);
+                color: var(--success-color);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+            }
+
+            .badge-status--locked {
+                background: rgba(155, 138, 175, 0.1);
+                color: var(--text-muted);
+                border: 1px solid var(--border-color);
+            }
+
+            .badge-status--locked .howto {
+                font-size: 0.75rem;
+                font-weight: 400;
+                font-style: italic;
+                color: var(--primary-color);
+                margin-top: 0.5rem;
+            }
+
+            .badge-rarity-tag {
+                padding: 0.75rem;
+                background: rgba(0, 0, 0, 0.3);
+                border-top: 1px solid var(--border-color);
+                font-size: 0.8rem;
+                font-weight: 600;
+                text-align: center;
+            }
+
+            .badge-rarity-tag .fa-gem {
+                margin-right: 0.5rem;
+            }
+
+            .rarity-common {
+                color: var(--rarity-common);
+            }
+            .rarity-uncommon {
+                color: var(--rarity-uncommon);
+            }
+            .rarity-rare {
+                color: var(--rarity-rare);
+            }
+            .rarity-epic {
+                color: var(--rarity-epic);
+            }
+            .rarity-legendary {
+                color: var(--rarity-legendary);
+            }
+
+            .cta-section {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 3rem 2rem;
+                text-align: center;
+                margin: 4rem 0;
+            }
+
+            .cta-section h2 {
+                font-size: 2rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            @media (max-width: 768px) {
+                .cta-section h2 {
+                    font-size: 1.75rem;
+                }
+            }
+
+            .cta-section p {
+                font-size: 1.125rem;
+                color: var(--text-muted);
+                max-width: 700px;
+                margin: 0 auto 2rem;
+            }
+
+            .cta-buttons {
+                display: flex;
+                gap: 1rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .badge-hidden {
+                display: none !important;
+            }
+
+            .category-hidden {
+                display: none !important;
+            }
+
+            .no-results {
+                text-align: center;
+                padding: 4rem 2rem;
+            }
+
+            .no-results i {
+                font-size: 4rem;
+                color: var(--text-muted);
+                margin-bottom: 1rem;
+                opacity: 0.5;
+            }
+
+            .no-results h3 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+                color: var(--text-light);
+            }
+
+            .no-results p {
+                color: var(--text-muted);
+                font-size: 1rem;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen" itemscope itemtype="https://schema.org/WebPage">
+        <meta itemprop="name" content="Odznaki - Ptaszunio" />
+        <meta itemprop="description" content="Kolekcja odznak i osiągnięć platformy Discord" />
+
+        <%- include('partials/header', { locals, eaid: 3 }) %>
+
+        <section class="badges-hero">
+            <div class="container-custom">
+                <h1 class="gradient-text">Galeria Odznak</h1>
+                <p>Zdobywaj rzadkie osiągnięcia, pokazuj swoją aktywność i wyróżnij się w społeczności Discord!</p>
+            </div>
+        </section>
+
+        <main class="container-custom" style="padding-top: 2rem; padding-bottom: 4rem">
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-number" id="total-badges">0</div>
+                    <div class="stat-label">Wszystkich Odznak</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="unlocked-badges">0</div>
+                    <div class="stat-label">Twoich Odznak</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="completion-rate">0%</div>
+                    <div class="stat-label">Ukończenia</div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-number" id="rarest-badge">-</div>
+                    <div class="stat-label">Najrzadsza Odznaka</div>
+                </div>
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Wszystkie</button>
+                <button class="filter-btn" data-filter="unlocked">Odblokowane</button>
+                <button class="filter-btn" data-filter="locked">Zablokowane</button>
+                <button class="filter-btn" data-filter="legendary">Legendarne</button>
+                <button class="filter-btn" data-filter="rare">Rzadkie</button>
+            </div>
+
+            <% if (badgesByCategory && Object.keys(badgesByCategory).length > 0) { %> <% for (const category in badgesByCategory) { %>
+            <div class="category-section" data-category="<%= category %>">
+                <h2 class="category-title gradient-text"><%= category %></h2>
+                <div class="badge-grid">
+                    <% badgesByCategory[category].forEach((badge) => { %>
+                    <% const isUnlocked = unlockedBadgeIds.includes(badge.badgeId); %>
+                    <% const badgeRarity = badge.rarity || 50; %>
+                    <% let rarityClass = 'common'; %>
+                    <% let rarityName = 'Powszechna'; %>
+                    <% if (badgeRarity < 1) { %>
+                    <% rarityClass = 'legendary'; rarityName = 'Legendarna'; %>
+                    <% } else if (badgeRarity < 5) { %>
+                    <% rarityClass = 'epic'; rarityName = 'Epicka'; %>
+                    <% } else if (badgeRarity < 20) { %>
+                    <% rarityClass = 'rare'; rarityName = 'Rzadka'; %>
+                    <% } else if (badgeRarity < 50) { %>
+                    <% rarityClass = 'uncommon'; rarityName = 'Niepowszechna'; %>
+                    <% } %>
+
+                    <div
+                        class="badge-card <%= isUnlocked ? 'unlocked' : 'locked' %>"
+                        data-badge-id="<%= badge.badgeId %>"
+                        data-unlocked="<%= isUnlocked %>"
+                        data-rarity="<%= rarityClass %>"
+                        data-category="<%= category %>"
+                        title="<%= badge.name %>"
+                    >
+                        <div class="badge-content">
+                            <div class="badge-icon-wrapper">
+                                <% if (badge.isCustom) { %>
+                                <img src="<%= badge.imageUrl %>" alt="Odznaka <%= badge.name %>" class="badge-icon-img" />
+                                <% } else { %>
+                                <span class="badge-icon-text" style="color: <%= isUnlocked ? (badge.color || 'var(--primary-color)') : '#4a4a52' %>;">
+                                    <%= badge.emoji %>
+                                </span>
+                                <% } %>
+                            </div>
+                            <h3 class="badge-name"><%= badge.name %></h3>
+                            <% if (badge.tier && badge.tier > 0) { %>
+                            <div class="badge-stars rarity-<%= rarityClass %>">
+                                <% for(let i = 0; i < badge.tier; i++) { %>
+                                <i class="fa-solid fa-star"></i>
+                                <% } %>
+                            </div>
+                            <% } %>
+                            <p class="badge-description"><%= badge.description %></p>
+
+                            <div class="badge-status <%= isUnlocked ? 'badge-status--unlocked' : 'badge-status--locked' %>">
+                                <% if (isUnlocked) { %>
+                                <span>
+                                    <i class="fa-solid fa-check-circle"></i>
+                                    Odblokowano
+                                </span>
+                                <% } else { %>
+                                <div>
+                                    <i class="fa-solid fa-lock"></i>
+                                    Zablokowane
+                                </div>
+                                <% if (badge.howto) { %>
+                                <div class="howto"><%= badge.howto %></div>
+                                <% } %> <% } %>
+                            </div>
+                        </div>
+
+                        <div class="badge-rarity-tag rarity-<%= rarityClass %>">
+                            <i class="fa-solid fa-gem"></i>
+                            <%= rarityName %> (<%= parseFloat(badge.rarity || 0).toFixed(1) %>%)
+                        </div>
+                    </div>
+                    <% }); %>
+                </div>
+            </div>
+            <% } %> <% } else { %>
+            <div class="no-results">
+                <i class="fas fa-trophy"></i>
+                <h3>Brak odznak do wyświetlenia</h3>
+                <p>Odznaki wkrótce będą dostępne!</p>
+            </div>
+            <% } %>
+
+            <section class="cta-section">
+                <h2 class="gradient-text">Zacznij kolekcjonować odznaki!</h2>
+                <p>Aktywnie korzystaj z Ptaszunio, wykonuj zadania i zdobywaj rzadkie osiągnięcia, aby uzupełnić swoją kolekcję.</p>
+                <div class="cta-buttons">
+                    <a href="/catalog" class="btn btn-primary">
+                        <i class="fas fa-compass"></i>
+                        Odkryj Katalog
+                    </a>
+                    <a href="/profil" class="btn btn-secondary">
+                        <i class="fas fa-user"></i>
+                        Sprawdź Profil
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+
+        <div id="cookieConsent" class="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 p-4 z-40 hidden">
+            <div class="container-custom flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-gray-300 text-sm">
+                    Strona używa plików cookies.
+                    <a href="/privacy#cookies" class="text-purple-400 hover:text-purple-300">Więcej informacji</a>
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="acceptCookies()" class="btn btn-primary py-2 px-4 text-sm">Akceptuję</button>
+                    <button onclick="declineCookies()" class="btn btn-secondary py-2 px-4 text-sm">Odrzuć</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function checkCookies() {
+                if (!localStorage.getItem('cookiesAccepted')) {
+                    document.getElementById('cookieConsent').classList.remove('hidden');
+                }
+            }
+
+            function acceptCookies() {
+                localStorage.setItem('cookiesAccepted', 'true');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(true);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            function declineCookies() {
+                localStorage.setItem('cookiesAccepted', 'false');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(false);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', checkCookies);
+        </script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', () => {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+                function calculateBadgeStats() {
+                    const totalBadges = document.querySelectorAll('.badge-card').length;
+                    const unlockedBadges = document.querySelectorAll('.badge-card.unlocked').length;
+                    const completionRate = totalBadges > 0 ? Math.round((unlockedBadges / totalBadges) * 100) : 0;
+                    const badges = document.querySelectorAll('.badge-card');
+                    let rarestBadge = '-';
+                    let lowestRarity = Infinity;
+
+                    badges.forEach((badge) => {
+                        const rarityText = badge.querySelector('.badge-rarity-tag').textContent;
+                        const rarityMatch = rarityText.match(/\(([\d.]+)%\)/);
+                        if (rarityMatch) {
+                            const rarity = parseFloat(rarityMatch[1]);
+                            if (rarity < lowestRarity) {
+                                lowestRarity = rarity;
+                                rarestBadge = badge.querySelector('.badge-name').textContent;
+                            }
+                        }
+                    });
+
+                    document.getElementById('total-badges').textContent = totalBadges;
+                    document.getElementById('unlocked-badges').textContent = unlockedBadges;
+                    document.getElementById('completion-rate').textContent = completionRate + '%';
+                    document.getElementById('rarest-badge').textContent = rarestBadge.length > 10 ? rarestBadge.substring(0, 10) + '...' : rarestBadge;
+                }
+                function applyFilter(filter) {
+                    const badgeCards = document.querySelectorAll('.badge-card');
+                    const categorySections = document.querySelectorAll('.category-section');
+
+                    let totalVisible = 0;
+
+                    badgeCards.forEach((card) => {
+                        const isUnlocked = card.classList.contains('unlocked');
+                        const rarity = card.dataset.rarity;
+
+                        let shouldShow = false;
+
+                        switch (filter) {
+                            case 'all':
+                                shouldShow = true;
+                                break;
+                            case 'unlocked':
+                                shouldShow = isUnlocked;
+                                break;
+                            case 'locked':
+                                shouldShow = !isUnlocked;
+                                break;
+                            case 'legendary':
+                                shouldShow = rarity === 'legendary';
+                                break;
+                            case 'epic':
+                                shouldShow = rarity === 'epic';
+                                break;
+                            case 'rare':
+                                shouldShow = rarity === 'rare';
+                                break;
+                            default:
+                                shouldShow = true;
+                        }
+
+                        if (shouldShow) {
+                            card.classList.remove('badge-hidden');
+                            totalVisible++;
+                        } else {
+                            card.classList.add('badge-hidden');
+                        }
+                    });
+                    categorySections.forEach((category) => {
+                        const visibleCardsInCategory = category.querySelectorAll('.badge-card:not(.badge-hidden)');
+                        if (visibleCardsInCategory.length > 0) {
+                            category.classList.remove('category-hidden');
+                        } else {
+                            category.classList.add('category-hidden');
+                        }
+                    });
+                    const existingMessage = document.getElementById('no-results-message');
+                    if (totalVisible === 0) {
+                        if (!existingMessage) {
+                            const message = document.createElement('div');
+                            message.id = 'no-results-message';
+                            message.className = 'no-results';
+                            message.innerHTML = `
+                            <i class="fas fa-search"></i>
+                            <h3>Brak odznak spełniających kryteria</h3>
+                            <p>Spróbuj zmienić filtr, aby zobaczyć więcej odznak.</p>
+                        `;
+                            document.querySelector('main').appendChild(message);
+                        }
+                    } else if (existingMessage) {
+                        existingMessage.remove();
+                    }
+                }
+                const filterButtons = document.querySelectorAll('.filter-btn');
+
+                filterButtons.forEach((button) => {
+                    button.addEventListener('click', function () {
+                        filterButtons.forEach((btn) => btn.classList.remove('active'));
+                        this.classList.add('active');
+
+                        applyFilter(this.dataset.filter);
+                    });
+                });
+                document.addEventListener(
+                    'error',
+                    function (e) {
+                        if (e.target.tagName === 'IMG' && e.target.classList.contains('badge-icon-img')) {
+                            e.target.style.display = 'none';
+                            const fallback = document.createElement('span');
+                            fallback.className = 'badge-icon-text';
+                            fallback.style.color = e.target.closest('.badge-card').classList.contains('unlocked') ? 'var(--primary-color)' : '#4a4a52';
+                            fallback.textContent = '📊';
+                            e.target.parentNode.appendChild(fallback);
+                        }
+                    },
+                    true,
+                );
+                calculateBadgeStats();
+            });
+        </script>
+        <script>
+            (function () {
+                function c() {
+                    var b = a.contentDocument || a.contentWindow.document;
+                    if (b) {
+                        var d = b.createElement('script');
+                        d.innerHTML =
+                            "window.__CF$cv$params={r:'9bb7fb21dd283754',t:'MTc2ODAwNDEzNw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+                        b.getElementsByTagName('head')[0].appendChild(d);
+                    }
+                }
+                if (document.body) {
+                    var a = document.createElement('iframe');
+                    a.height = 1;
+                    a.width = 1;
+                    a.style.position = 'absolute';
+                    a.style.top = 0;
+                    a.style.left = 0;
+                    a.style.border = 'none';
+                    a.style.visibility = 'hidden';
+                    document.body.appendChild(a);
+                    if ('loading' !== document.readyState) c();
+                    else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+                    else {
+                        var e = document.onreadystatechange || function () {};
+                        document.onreadystatechange = function (b) {
+                            e(b);
+                            'loading' !== document.readyState && ((document.onreadystatechange = e), c());
+                        };
+                    }
+                }
+            })();
+        </script>
+        <script>
+            (function () {
+                function c() {
+                    var b = a.contentDocument || a.contentWindow.document;
+                    if (b) {
+                        var d = b.createElement('script');
+                        d.innerHTML =
+                            "window.__CF$cv$params={r:'9bbd67a1ab5ee460',t:'MTc2ODA2MTAxMA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+                        b.getElementsByTagName('head')[0].appendChild(d);
+                    }
+                }
+                if (document.body) {
+                    var a = document.createElement('iframe');
+                    a.height = 1;
+                    a.width = 1;
+                    a.style.position = 'absolute';
+                    a.style.top = 0;
+                    a.style.left = 0;
+                    a.style.border = 'none';
+                    a.style.visibility = 'hidden';
+                    document.body.appendChild(a);
+                    if ('loading' !== document.readyState) c();
+                    else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c);
+                    else {
+                        var e = document.onreadystatechange || function () {};
+                        document.onreadystatechange = function (b) {
+                            e(b);
+                            'loading' !== document.readyState && ((document.onreadystatechange = e), c());
+                        };
+                    }
+                }
+            })();
+        </script>
+    </body>
+</html>

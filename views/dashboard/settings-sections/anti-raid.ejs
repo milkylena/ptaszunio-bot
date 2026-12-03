@@ -1,0 +1,127 @@
+<section id="section-anti-raid" class="card" data-premium-access="<%= isPremium ? '1' : '0' %>" style="position: relative; overflow: hidden;">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Anti-Raid <span style="color: #fbbf24; font-size: 0.8em;">+</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="premium-lock-shell <%= !isPremium ? 'is-locked' : '' %>">
+                        <div class="premium-lock-content section-form">
+                            <div class="surface-panel">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div>
+                                        <label class="field-label">Włącz Anti-Raid</label>
+                                        <p class="field-description">Główna kontrola modułu ochrony.</p>
+                                    </div>
+                                    <label class="ai-switch">
+                                        <input type="checkbox" id="anti-raid-enabled">
+                                        <span class="ai-switch-track"></span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="anti-raid-content" class="content-stack hidden">
+                                <div class="surface-panel">
+                                    <label class="field-label">Detekcje</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-sm">
+                                        <label class="switch-line"><input type="checkbox" name="detect_member_joins" data-switch="1" checked> Dołączenia</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_channel_creates" data-switch="1" checked> Tworzenie kanałów</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_channel_deletes" data-switch="1" checked> Usuwanie kanałów</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_role_creates" data-switch="1" checked> Tworzenie ról</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_role_deletes" data-switch="1" checked> Usuwanie ról</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_mass_bans" data-switch="1" checked> Masowe bany</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_mass_kicks" data-switch="1" checked> Masowe kicki</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_bulk_deletes" data-switch="1" checked> Bulk delete</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_mention_spam" data-switch="1" checked> Mention spam</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_channel_updates" data-switch="1" checked> Edycje kanałów</label>
+                                        <label class="switch-line"><input type="checkbox" name="detect_guild_updates" data-switch="1" checked> Edycje serwera</label>
+                                    </div>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <label class="field-label">Akcja po wykryciu</label>
+                                    <select id="action-type" class="form-input mt-2">
+                                        <option value="notify">Powiadom</option>
+                                        <option value="timeout">Timeout</option>
+                                        <option value="kick">Kick</option>
+                                        <option value="ban">Ban</option>
+                                    </select>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <label class="field-label">Progi detekcji</label>
+                                    <div id="thresholds-container" class="mt-3 grid gap-3"></div>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <label class="field-label">Whitelist użytkowników</label>
+                                    <div class="flex gap-2 mt-2">
+                                        <select id="user-select" class="form-input">
+                                            <option value="">Wybierz użytkownika</option>
+                                        </select>
+                                        <button type="button" class="btn btn-secondary" onclick="addUserToWhitelist()">Dodaj</button>
+                                    </div>
+                                    <div id="whitelist-users-container" class="mt-3 grid gap-2"></div>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <label class="field-label">Whitelist ról</label>
+                                    <div class="flex gap-2 mt-2">
+                                        <select id="role-select" class="form-input">
+                                            <option value="">Wybierz rolę</option>
+                                        </select>
+                                        <button type="button" class="btn btn-secondary" onclick="addRoleToWhitelist()">Dodaj</button>
+                                    </div>
+                                    <div id="whitelist-roles-container" class="mt-3 grid gap-2"></div>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="field-label">Kanał logów</label>
+                                            <select id="logs-channel-id" class="form-input mt-2">
+                                                <option value="">Brak</option>
+                                            </select>
+                                        </div>
+                                        <div class="text-sm pt-7 space-y-2">
+                                            <label class="switch-line block"><input type="checkbox" name="notify_owner" data-switch="1" checked> Powiadamiaj właściciela</label>
+                                            <label class="switch-line block"><input type="checkbox" name="notify_admins" data-switch="1" checked> Powiadamiaj administrację</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="surface-panel">
+                                    <label class="field-label">Statystyki</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 text-sm">
+                                        <div class="subtle-panel">Łącznie: <strong id="total-incidents">0</strong></div>
+                                        <div class="subtle-panel">Ten tydzień: <strong id="week-incidents">0</strong></div>
+                                        <div class="subtle-panel">Ostatni incydent: <strong id="last-incident">-</strong></div>
+                                    </div>
+                                    <div id="incidents-container" class="mt-3 grid gap-2"></div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-primary" onclick="saveAntiRaidConfig()">Zapisz Anti-Raid</button>
+                                    <button type="button" class="btn btn-secondary" onclick="resetAntiRaid()">Resetuj</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <% if (!isPremium) { %>
+                            <div class="premium-lock-overlay">
+                                <div>
+                                    <div class="text-sm font-semibold uppercase tracking-[0.18em] text-yellow-300 mb-3">Premium</div>
+                                    <div class="premium-lock-title">Anti-Raid dostępny w Premium</div>
+                                    <div class="premium-lock-text">Odblokuj automatyczne blokowanie podejrzanych akcji i szczegółowe logi incydentów.</div>
+                                    <a href="/premium" class="btn btn-primary mt-5 inline-flex items-center gap-2">
+                                        
+                                        Odblokuj Premium
+                                    </a>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>

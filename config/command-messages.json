@@ -1,0 +1,1159 @@
+{
+  "__shared": {
+    "supportButtons": {
+      "supportLabel": "Serwer Wsparcia",
+      "supportUrl": "{{site.support}}",
+      "supportProjectLabel": "Wesprzyj Ptaszunio",
+      "supportProjectUrl": "{{site.donate}}",
+      "catalogLabel": "Katalog Ptaszunio",
+      "catalogUrl": "{{site.site}}/catalog"
+    },
+    "lines": {
+      "arrow": "{{emoji.arrowBlue}}",
+      "arrowPad": "{{emoji.arrowBlue}} ",
+      "arrowWide": "{{emoji.arrowBlue}}  "
+    },
+    "titles": {
+      "genericError": "## Wystąpił błąd",
+      "error": "## Wystąpił błąd",
+      "validationError": "## Błąd Walidacji",
+      "executionError": "## Błąd podczas wykonywania",
+      "help": "# Pomoc"
+    }
+  },
+  "8ball": {
+    "responses": {
+      "positive": [
+        "Zdecydowanie tak.",
+        "To jest pewne.",
+        "Bez wątpienia.",
+        "Tak, absolutnie.",
+        "Możesz na to liczyć.",
+        "Tak.",
+        "Wszystko na to wskazuje.",
+        "Tak, tak, tak.",
+        "Wydaje się to prawdopodobne."
+      ],
+      "negative": [
+        "Nie jest to takie pewne.",
+        "Moja odpowiedź brzmi: nie.",
+        "Moje źródła mówią: nie.",
+        "Nie liczy na to.",
+        "Bardzo wątpliwe.",
+        "Nie.",
+        "Absolutnie nie."
+      ],
+      "neutral": [
+        "Nie potrafię teraz przewidzieć.",
+        "Zapytaj później.",
+        "Lepiej nie mówić Ci teraz.",
+        "Skoncentruj się i zapytaj ponownie."
+      ]
+    },
+    "container": {
+      "title": "## Ptaszunio - 8Ball\n{{emoji.arrowBlue}} **Sekcja:** {{sectionName}}",
+      "sectionName": "Losowanie odpowiedzi",
+      "body": "### Twoje pytanie\n`{{question}}`\n\n### Odpowiedź kuli\n`{{answer}}`\n\n-# Odpowiedzi 8Ball są losowe i mają charakter zabawowy."
+    },
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas próby użycia Magicznej Kuli 8. Spróbuj ponownie później.`"
+    }
+  },
+  "kotek": {
+    "errors": {
+      "missingImage": "> {{emoji.warn}} **・** `Nie udało się znaleźć kotka. Spróbuj ponownie.`",
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas próby pobrania kotka. Spróbuj ponownie później.`"
+    }
+  },
+  "piesek": {
+    "errors": {
+      "missingImage": "> {{emoji.warn}} **・** `Nie udało się znaleźć odpowiedniego obrazka pieska. Spróbuj ponownie.`",
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas próby pobrania pieska. Spróbuj ponownie później.`"
+    }
+  },
+  "kradnij": {
+    "container": {
+      "title": "## Ptaszunio - Kradnij",
+      "successSectionName": "Dodawanie emoji",
+      "successBody": "> {{emoji.yes}} **・** `Pomyślnie dodano emoji` {{emojiMention}} `o nazwie {{name}}`."
+    },
+    "errors": {
+      "noPermissions": "> {{emoji.error}} `Nie masz uprawnień do zarządzania emoji.`",
+      "invalidEmoji": "> {{emoji.error}} `Podane emoji jest nieprawidłowe. Użyj niestandardowego emoji, np. <:nazwa:123456789012345678>.`",
+      "defaultEmoji": "> {{emoji.error}} `Nie możesz dodawać domyślnych emoji. Użyj niestandardowego emoji z innego serwera.`",
+      "createFailed": "> {{emoji.error}} `Nie udało się dodać emoji. Możliwe przyczyny: limit emoji na serwerze, nieprawidłowa nazwa lub błąd serwera.`",
+      "generic": "> {{emoji.error}} `Wystąpił krytyczny błąd podczas wykonywania komendy. Spróbuj ponownie później.`"
+    }
+  },
+  "tłumacz": {
+    "container": {
+      "title": "## Ptaszunio - Tłumacz",
+      "body": "> {{emoji.szukanie}} **・** `Przetłumaczony tekst \"{{translatedText}}\"`"
+    },
+    "errors": {
+      "generic": "> {{emoji.error}} **・**  `Wystąpił błąd podczas tłumaczenia tekstu: {{errorMessage}}. Spróbuj ponownie później.`"
+    }
+  },
+  "poziom": {
+    "errors": {
+      "guildOnly": "> {{emoji.error}} **・** `Ta komenda dziala tylko na serwerach!`",
+      "systemDisabled": "> {{emoji.error}} **・** `System leveli nie jest włączony na tym serwerze!`",
+      "noLevelSelf": "> {{emoji.error}} **・** `Nie masz jeszcze zadnego poziomu na tym serwerze.`",
+      "noLevelOther": "> {{emoji.error}} **・** `{{username}} nie ma jeszcze zadnego poziomu na tym serwerze.`",
+      "renderFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas generowania karty rankingowej.`"
+    }
+  },
+  "odznaki-lista": {
+    "link": {
+      "url": "{{site.site}}/odznaki",
+      "buttonLabel": "Otwórz listę odznak"
+    },
+    "container": {
+      "header": "## {{emoji.booster}}  Lista Odznak\n{{emoji.arrowBlue}} **Użytkownik:** {{userTag}}\n{{emoji.arrowBlue}} **Sekcja:** Przegląd odznak",
+      "body": "Lista odznak została przeniesiona na stronę WWW, aby nie spamować czatu długą wiadomością.\n\n[Przejdź do listy odznak]({{badgesUrl}})"
+    },
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas wyświetlania listy odznak. Proszę spróbować ponownie później.`"
+    }
+  },
+  "link": {
+    "errors": {
+      "invalidUrl": "> {{emoji.error}} **・** `Podaj poprawny link HTTP/HTTPS.`",
+      "downloadFailed": "> {{emoji.error}} **・** `Nie udało się pobrać filmu jako plik. Spróbuj innego linku lub krótszego materiału.\nSzczegóły: {{details}}`"
+    }
+  },
+  "opinia": {
+    "modal": {
+      "title": "Podziel się swoją opinią o Ptaszunio",
+      "label": "Twoja opinia (min. 50, max. 1000 znaków)",
+      "placeholder": "Napisz, co myślisz o bocie Ptaszunio..."
+    },
+    "errors": {
+      "guildOnly": "> {{emoji.error}} **・** `Komenda **/opinia** może być używana tylko na serwerze.`",
+      "alreadyReviewed": "> {{emoji.warn}} **・** `Już przesłałeś opinię!`",
+      "invalidLength": "> {{emoji.error}} **・** `Twoja opinia musi mieć od 50 do 1000 znaków.`",
+      "submitFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas przesyłania Twojej opinii. Spróbuj ponownie później. Upewnij się, żę używasz jej na serwerze.`",
+      "openFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas otwierania formularza opinii. Spróbuj ponownie później.  Upewnij się, żę używasz jej na serwerze.`"
+    },
+    "success": {
+      "saved": "> {{emoji.yes}} **・** `Dziękujemy za Twoją opinię! Została ona pomyślnie zapisana.`"
+    }
+  },
+  "ping": {
+    "buttons": {
+      "refresh": "Odśwież",
+      "refreshExpired": "Odśwież (wygasło)"
+    },
+    "container": {
+      "title": "## Ptaszunio - Ping\n{{shared.lines.arrowPad}}Sprawdzenie opóźnień bota i bazy danych.",
+      "body": "{{shared.lines.arrowPad}}**Opóźnienie bota:** `{{wsPing}}ms`\n{{shared.lines.arrowPad}}**Opóźnienie bazy danych:** `{{dbPing}}ms`\n\n",
+      "errorTitle": "{{shared.titles.error}}\n{{message}}"
+    },
+    "errors": {
+      "dbUnavailable": "> {{emoji.error}} **・** `Baza danych nie jest dostępna. Skontaktuj się z administratorem.`",
+      "dbCheckFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas sprawdzania pingu bazy danych: {{details}}.`",
+      "refreshFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas odświeżania: {{details}}.`",
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas sprawdzania opóźnień: {{details}}.`"
+    }
+  },
+  "bot-info": {
+    "menu": {
+      "placeholder": "Wybierz sekcję informacji...",
+      "generalLabel": "Ogólne",
+      "generalDescription": "Podstawowe informacje o bocie.",
+      "teamLabel": "Team",
+      "teamDescription": "Zespół zarządzający projektem.",
+      "statsLabel": "Statystyki",
+      "statsDescription": "Statystyki działania bota.",
+      "linksLabel": "Linki",
+      "linksDescription": "Linki do dodania bota, supportu i strony WWW.",
+      "technologyLabel": "Technologia",
+      "technologyDescription": "Szczegóły dotyczące technologii bota (Node.js, OS, RAM)."
+    },
+    "sections": {
+      "title": "## {{emoji.infoBlue}} Ptaszunio - Bot Info",
+      "profile": "{{emoji.arrowBlue}} **Profil bota:** {{botName}}",
+      "section": "{{emoji.arrowBlue}} **Sekcja:** {{sectionName}}",
+      "general": "Ogólne informacje",
+      "team": "Team",
+      "stats": "Statystyki",
+      "links": "Przydatne linki",
+      "technology": "Technologia"
+    },
+    "views": {
+      "general": "<:arrow:1486065122639216720> Ptaszunio to polski bot do reklamowania serwerów, moderacji i zabawy, z panelem WWW do konfiguracji. Rozwija się wraz z propozycjami społeczności.\n\n{{emoji.arrowBlue}} Użyj selektora powyżej, aby przejść do innych sekcji.\n\n-# Dziękujemy za sprawdzenie informacji!",
+      "team": "## Zespół\n{{teamList}}",
+      "stats": "## Statystyki działania\n{{shared.lines.arrowPad}}**Serwery:** `{{guilds}}`\n{{shared.lines.arrowPad}}**Użytkownicy:** `{{users}}`\n{{shared.lines.arrowPad}}**Kanały:** `{{channels}}`\n{{shared.lines.arrowPad}}**Shard (ten serwer):** `#{{shardId}}/{{shardCount}}`\n{{shared.lines.arrowPad}}**Uptime:** `{{uptime}}`\n{{shared.lines.arrowPad}}**Ping API:** `{{ping}}`",
+      "links": "## Przydatne Linki\n{{shared.lines.arrowPad}}[Dodaj Bota]({{inviteUrl}})\n{{shared.lines.arrowPad}}[Serwer Wsparcia]({{site.support}})\n{{shared.lines.arrowPad}}[Strona WWW]({{site.site}}/)\n\n-# Dzięki za zainteresowanie projektem!",
+      "technology": "## {{emoji.gear}} Technologia\n{{shared.lines.arrowPad}}**Node.js:** `{{nodeJsVersion}}`\n{{shared.lines.arrowPad}}**Discord.js:** `{{discordJsVersion}}`\n{{shared.lines.arrowPad}}**OS:** `{{platform}} ({{arch}})`\n{{shared.lines.arrowPad}}**CPU:** `{{cpuCores}} rdzeni`\n{{shared.lines.arrowPad}}**Shard (ten serwer):** `#{{shardId}}/{{shardCount}}`\n{{shared.lines.arrowPad}}**RAM używane:** `{{usedMemory}} GB`\n\n-# Zasilane z pasji i Node.js"
+    },
+    "errors": {
+      "unknownSection": "## Błąd\nNieznana sekcja.",
+      "sectionLoadFailed": "## Wystąpił błąd\nWystąpił błąd podczas ładowania tej sekcji: {{errorMessage}}.",
+      "initFailed": "## Wystąpił błąd\nWystąpił błąd podczas przygotowywania informacji o bocie. Spróbuj ponownie później."
+    }
+  },
+  "kalkulator": {
+    "container": {
+      "title": "## Ptaszunio - Kalkulator",
+      "section": "{{shared.lines.arrowPad}}**Sekcja:** {{sectionName}}",
+      "screen": "### Ekran kalkulatora\n`{{displayText}}`\n\n-# Używaj przycisków poniżej do wykonywania obliczeń."
+    },
+    "texts": {
+      "sectionName": "Interaktywny kalkulator",
+      "displayPlaceholder": "Wyniki są wyświetlane tutaj",
+      "evalError": "> {{emoji.error}} **・** `Wystąpił błąd. Naciśnij Wyczyść, aby zrestartować.`",
+      "errorTitle": "## Wystąpił błąd",
+      "calculatorErrorTitle": "## Błąd kalkulatora",
+      "operationFailed": "> {{emoji.error}} **・** `Wystąpił błąd podczas przetwarzania operacji. Naciśnij Wyczyść, aby zrestartować.`",
+      "timeoutTitle": "## Ptaszunio - Kalkulator",
+      "timeoutBody": "Kalkulator wyłączony, ponieważ minął czas na interakcję.",
+      "startFailed": "Wystąpił błąd podczas uruchamiania kalkulatora. Spróbuj ponownie później."
+    }
+  },
+  "meme": {
+    "errors": {
+      "missingImage": "Nie udało się pobrać mema. Spróbuj ponownie.",
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd podczas pobierania mema. Spróbuj ponownie później.`"
+    }
+  },
+  "okragly": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować okrągłego avataru.`"
+    }
+  },
+  "ship": {
+    "content": {
+      "result": "> {{emoji.arrowBlue}} **・** `{{userOne}} + {{userTwo}} = {{percent}}%`"
+    },
+    "errors": {
+      "sameUser": "> {{emoji.warn}} **・** `Wybierz dwie różne osoby do shipu.`",
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować shipu.`"
+    }
+  },
+  "nsfw-shared": {
+    "content": {
+      "footer": "Tylko dla kanałów NSFW."
+    },
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się pobrać treści NSFW. Spróbuj ponownie za chwilę.`"
+    }
+  },
+  "nsfw-waifu": {
+    "meta": {
+      "title": "NSFW • Waifu"
+    }
+  },
+  "nsfw-neko": {
+    "meta": {
+      "title": "NSFW • Neko"
+    }
+  },
+  "nsfw-trap": {
+    "meta": {
+      "title": "NSFW • Trap"
+    }
+  },
+  "nsfw-blowjub": {
+    "meta": {
+      "title": "NSFW • Blowjob"
+    }
+  },
+  "nsfw-wetgif-random": {
+    "slash": {
+      "description": "Losowy gif NSFW z dowolnej kategorii WetGIF.",
+      "options": {
+        "category": "Slug kategorii, np. anal, blowjob, milf, creampie, gangbang"
+      }
+    },
+    "meta": {
+      "title": "NSFW • WetGIF • {{slug}}"
+    },
+    "errors": {
+      "invalidCategory": "> {{emoji.warn}} **・** `Nie znam kategorii WetGIF: {{slug}}. Użyj /nsfw wetgif lista.`",
+      "generic": "> {{emoji.error}} **・** `Nie udało się pobrać gifa z WetGIF dla tej kategorii.`"
+    }
+  },
+  "nsfw-wetgif-lista": {
+    "slash": {
+      "description": "Pokazuje przykładowe slugi kategorii z WetGIF."
+    },
+    "content": {
+      "intro": "Przykładowe slugi WetGIF do `/nsfw wetgif random`:",
+      "outro": "Pełna lista kategorii jest na `https://wetgif.com/`."
+    },
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się pobrać listy kategorii WetGIF.`"
+    }
+  },
+  "passed": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować efektu Passed.`"
+    }
+  },
+  "piksele": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować efektu pikseli.`"
+    }
+  },
+  "teczowy": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować tęczowego efektu.`"
+    }
+  },
+  "triggered": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować efektu Triggered.`"
+    }
+  },
+  "wasted": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować efektu Wasted.`"
+    }
+  },
+  "wiezienie": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować efektu więzienia.`"
+    }
+  },
+  "tweet": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować tweeta. Spróbuj ponownie później.`"
+    }
+  },
+  "ytkomentarz": {
+    "errors": {
+      "generic": "> {{emoji.error}} **・** `Nie udało się wygenerować komentarza YouTube. Spróbuj ponownie później.`"
+    }
+  },
+  "muzyka": {
+    "loopLabels": {
+      "off": "Wyłączone",
+      "track": "Utwór",
+      "queue": "Kolejka"
+    },
+    "filterChoices": {
+      "off": "Wyłączone",
+      "nightcore": "Nightcore",
+      "vaporwave": "Vaporwave",
+      "karaoke": "Karaoke",
+      "tremolo": "Tremolo",
+      "vibrato": "Vibrato",
+      "rotation": "8D",
+      "bassboost": "Bassboost",
+      "lowpass": "Low Pass"
+    },
+    "cards": {
+      "unavailable": "> {{emoji.error}} **・** `Muzyka niedostępna`",
+      "lavalinkUnavailable": "> {{emoji.error}} **・** `Lavalink niedostępny`",
+      "noVoice": "> {{emoji.error}} **・** `Brak kanału głosowego`",
+      "noResults": "> {{emoji.error}} **・** `{{emoji.no}} Nic nie znaleziono`",
+      "playFailed": "> {{emoji.error}} **・** `Nie udało się odtworzyć utworu`",
+      "noPlayback": "> {{emoji.error}} **・** `Brak odtwarzania`",
+      "stopped": "Odtwarzanie zatrzymane",
+      "skipped": "Utwór pominięty",
+      "alreadyPaused": "Już wstrzymane",
+      "paused": "Odtwarzanie wstrzymane",
+      "alreadyPlaying": "Już odtwarza",
+      "resumed": "Odtwarzanie wznowione",
+      "emptyQueue": "Kolejka jest pusta",
+      "loopUpdated": "Tryb zapętlania ustawiony",
+      "stayUpdatedYes": "{{emoji.yes}} Tryb zostania zaktualizowany",
+      "stayUpdatedNo": "{{emoji.infoBlue}} Tryb zostania zaktualizowany",
+      "volumeUpdated": "Głośność ustawiona",
+      "filterUnavailable": "Filtr niedostępny",
+      "filterUpdated": "Filtr zaktualizowany",
+      "addedTrack": "{{emoji.music}} Dodano do kolejki",
+      "addedPlaylist": "{{emoji.music}} Dodano playlistę",
+      "nowPlaying": "Teraz Odtwarzane",
+      "queueTitle": "{{emoji.music}} Kolejka • {{guildName}}"
+    },
+    "lines": {
+      "moduleNotInit": "{{emoji.arrowBlue}} Moduł muzyki nie został jeszcze zainicjalizowany.",
+      "nodeNotReady": "{{emoji.arrowBlue}} Połączenie z węzłem muzycznym nie jest jeszcze gotowe.",
+      "retryLater": "{{emoji.arrowBlue}} Spróbuj ponownie za chwilę.",
+      "joinVoice": "{{emoji.arrowBlue}} Dołącz do kanału głosowego, aby sterować muzyką.",
+      "queryNotFound": "{{emoji.arrowBlue}} Nie udało się znaleźć wyniku dla zapytania: **{{query}}**",
+      "playFailedDetail": "{{emoji.arrowBlue}} {{details}}",
+      "queryLabel": "{{emoji.arrowBlue}} Zapytanie: **{{query}}**",
+      "nothingPlaying": "{{emoji.arrowBlue}} Obecnie nic nie gra.",
+      "nothingCurrent": "{{emoji.arrowBlue}} Nie ma aktualnie odtwarzanego utworu.",
+      "stopped": "{{emoji.arrowBlue}} Opróżniono odtwarzacz i rozłączono bota z kanału głosowego.",
+      "skipped": "{{emoji.arrowBlue}} Odtwarzacz przeszedł do następnej pozycji w kolejce.",
+      "alreadyPaused": "{{emoji.arrowBlue}} Odtwarzanie jest już wstrzymane.",
+      "paused": "{{emoji.arrowBlue}} Muzyka została chwilowo zatrzymana.",
+      "alreadyPlaying": "{{emoji.arrowBlue}} Odtwarzanie już trwa.",
+      "resumed": "{{emoji.arrowBlue}} Muzyka ponownie gra na kanale głosowym.",
+      "addTrackHint": "{{emoji.arrowBlue}} Dodaj utwór komendą **/muzyka odtwórz**.",
+      "startMusicFirst": "{{emoji.arrowBlue}} Najpierw uruchom muzykę komendą **/muzyka odtwórz**.",
+      "loopMode": "{{emoji.arrowBlue}} Nowy tryb: **{{mode}}**",
+      "stayYes": "{{emoji.arrowBlue}} Bot zostanie na kanale i nie wyjdzie po końcu kolejki.",
+      "stayNo": "{{emoji.arrowBlue}} Bot wyjdzie po końcu kolejki, jeśli nic nowego nie zostanie dodane.",
+      "volume": "{{emoji.arrowBlue}} Nowa głośność: **{{percent}}%**",
+      "filterFailed": "{{emoji.arrowBlue}} Nie udało się zastosować filtra **{{filter}}**.",
+      "filterFailedReason": "{{emoji.arrowBlue}} {{reason}}",
+      "filterActive": "{{emoji.arrowBlue}} Aktywny filtr: **{{filter}}**",
+      "filterAll": "{{emoji.arrowBlue}} Wszystkie aktywne filtry: **{{filters}}**",
+      "trackTitle": "### {{title}}",
+      "addedTrackMeta": "{{emoji.arrowBlue}} `{{duration}}` • {{requester}}",
+      "addedTrackChannel": "{{emoji.arrowBlue}} Kanał: <#{{channelId}}>",
+      "addedTrackQueue": "{{emoji.arrowBlue}} W kolejce po tym utworze: **{{queueSize}}**",
+      "addedPlaylistTitle": "### {{title}}",
+      "addedPlaylistTracks": "{{emoji.arrowBlue}} Utwory: **{{count}}**",
+      "addedPlaylistChannel": "{{emoji.arrowBlue}} Kanał: <#{{channelId}}>",
+      "addedPlaylistStart": "{{emoji.arrowBlue}} Start odtwarzania nastąpi automatycznie, jeśli nic jeszcze nie gra.",
+      "queueNowPlayingEmpty": "### Nic teraz nie gra",
+      "queueNowPlayingProgress": "{{progress}} `{{position}} / {{duration}}`",
+      "queueAddHint": "{{emoji.arrowBlue}} Dodaj utwór komendą **/muzyka odtwórz**.",
+      "queueChannel": "{{emoji.arrowBlue}} Kanał: {{channel}}",
+      "queueLoop": "{{emoji.arrowBlue}} Pętla: **{{loop}}**",
+      "queueVolume": "{{emoji.arrowBlue}} Głośność: **{{volume}}%**",
+      "queueStay": "{{emoji.arrowBlue}} Zostań: **{{stay}}**",
+      "queueFilters": "{{emoji.arrowBlue}} Filtry: **{{filters}}**",
+      "queueRequester": "{{emoji.arrowBlue}} Dodał(a): {{requester}}",
+      "queueCount": "{{emoji.arrowBlue}} Oczekujące utwory: **{{count}}**",
+      "queueDuration": "{{emoji.arrowBlue}} Łączny czas kolejki: **{{duration}}**",
+      "queueNothingElse": "{{emoji.arrowBlue}} Po aktualnym utworze nie ma nic więcej w kolejce.",
+      "queueItem": "`{{index}}.` **{{title}}** • `{{duration}}`",
+      "queueMore": "{{emoji.arrowBlue}} I jeszcze **{{count}}** kolejnych utworów..."
+    },
+    "errors": {
+      "unknownFilter": "> {{emoji.warn}} **・** `Nieznany filtr.`"
+    }
+  },
+  "moderacja": {
+    "cards": {
+      "limitReachedTitle": "## {{emoji.no}} Limit osiągnięty",
+      "limitReachedBody": "<a:strzalkaniebienka:1486064312786092163>  Masz limit dla {{label}}: **{{maxActions}}** akcji / **{{windowMinutes}}** min.",
+      "noPermissionTitle": "## {{emoji.no}} Brak uprawnień",
+      "noPermissionBody": "<a:strzalkaniebienka:1486064312786092163>  Nie masz dostępu do {{label}} użytkowników. Właściciel serwera musi nadać Ci permisję w Dashboardzie.",
+      "invalidUser": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nieprawidłowy użytkownik. Podaj mention lub ID.",
+      "clearNoPerm": "## {{emoji.no}} Brak uprawnień\n<a:strzalkaniebienka:1486064312786092163>  Musisz mieć uprawnienie **Zarządzanie wiadomościami**.",
+      "clearBotNoPerm": "## {{emoji.no}} Brak uprawnień bota\n<a:strzalkaniebienka:1486064312786092163>  Bot potrzebuje uprawnienia **Zarządzanie wiadomościami** w tym kanale.",
+      "clearBotRestriction": "## {{emoji.infoBlue}} Ograniczenie\n<a:strzalkaniebienka:1486064312786092163>  Nie usuwam własnych wiadomości.",
+      "clearNoMessagesUser": "## {{emoji.infoBlue}} Brak wiadomości\n<a:strzalkaniebienka:1486064312786092163>  Nie znaleziono wiadomości do usunięcia od tego użytkownika.",
+      "clearNoMessages": "## {{emoji.infoBlue}} Brak wiadomości\n<a:strzalkaniebienka:1486064312786092163>  Nie znaleziono wiadomości do usunięcia.",
+      "clearFailed": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie udało się usunąć wiadomości. Upewnij się, że są nowsze niż 14 dni.",
+      "clearSuccessTitle": "## {{emoji.yes}} Usunięto wiadomości",
+      "clearDeleted": "<a:strzalkaniebienka:1486064312786092163>  **Usunięto:** {{count}} {{label}}",
+      "clearChannel": "<a:strzalkaniebienka:1486064312786092163>  **Kanał:** <#{{channelId}}>",
+      "clearReason": "<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}",
+      "clearUser": "<a:strzalkaniebienka:1486064312786092163>  **Użytkownik:** <@{{userId}}>",
+      "pendingTitle": "## {{emoji.time}} Akcja oczekuje na zatwierdzenie",
+      "pendingBody": "<a:strzalkaniebienka:1486064312786092163> **{{actionLabel}}** użytkownika **{{userTag}}**.\n<a:strzalkaniebienka:1486064312786092163> **Powód:** {{reason}}",
+      "pendingUserDm": "## {{emoji.infoBlue}} Sprawa oczekuje na weryfikację\n<a:strzalkaniebienka:1486064312786092163> Na serwerze **{{guildName}}** złożono wobec Ciebie wniosek o akcję: **{{actionLabel}}**.\n\n<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}",
+      "pendingApproverDm": "## {{emoji.infoBlue}} Akcja moderacyjna do zatwierdzenia\n<a:strzalkaniebienka:1486064312786092163>  **Serwer:** {{guildName}}\n<a:strzalkaniebienka:1486064312786092163>  **Akcja:** {{actionLabel}}\n<a:strzalkaniebienka:1486064312786092163>  **Użytkownik:** {{targetTag}} (`{{targetId}}`)\n<a:strzalkaniebienka:1486064312786092163>  **Moderator:** {{moderatorTag}}\n<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}",
+      "selfKick": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyrzucić samego siebie.",
+      "botKick": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyrzucić bota.",
+      "notOnServer": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Użytkownik nie jest na tym serwerze.",
+      "higherRoleKick": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyrzucić użytkownika z wyższą lub równą rolą.",
+      "notKickable": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie mogę wyrzucić tego użytkownika.",
+      "kickDmTitle": "## <:shield:1486065112426221618> Zostałeś wyrzucony\nZostałeś wyrzucony z serwera **{{guildName}}**.",
+      "kickDmBody": "**Powód:** {{reason}}\n**Moderator:** {{moderatorTag}}",
+      "kickSuccessTitle": "## {{emoji.shield}} Użytkownik wyrzucony\n**{{userTag}}** został wyrzucony z serwera.",
+      "modBody": "<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}\n<a:strzalkaniebienka:1486064312786092163>  **Moderator:** {{moderatorTag}}",
+      "kickError": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Wystąpił błąd podczas wyrzucania użytkownika.",
+      "selfBan": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz zbanować samego siebie.",
+      "botBan": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz zbanować bota.",
+      "higherRoleBan": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz zbanować użytkownika z wyższą lub równą rolą.",
+      "banDmTitle": "## <:shield:1486065112426221618> Zostałeś zbanowany\nZostałeś zbanowany na serwerze **{{guildName}}**.",
+      "banDmBody": "**Powód:** {{reason}}\n**Usunięte wiadomości:** {{deleteDays}} dni\n**Moderator:** {{moderatorTag}}",
+      "banSuccessTitle": "## {{emoji.shield}} Użytkownik zbanowany\n**{{userTag}}** został zbanowany na serwerze.",
+      "banSuccessBody": "<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}\n<a:strzalkaniebienka:1486064312786092163>  **Usunięte wiadomości:** {{deleteDays}} dni\n<a:strzalkaniebienka:1486064312786092163>  **Moderator:** {{moderatorTag}}",
+      "banError": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Wystąpił błąd podczas banowania użytkownika.",
+      "unbanNotBanned": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Ten użytkownik nie jest zbanowany na tym serwerze.",
+      "unbanSuccessTitle": "## {{emoji.shield}} Użytkownik odbanowany\n<a:strzalkaniebienka:1486064312786092163>  **{{userTag}}** został odbanowany na serwerze.",
+      "unbanError": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Wystąpił błąd podczas odbanowywania użytkownika.",
+      "selfMute": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyciszyć samego siebie.",
+      "botMute": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyciszyć bota.",
+      "higherRoleMute": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie możesz wyciszyć użytkownika z wyższą lub równą rolą.",
+      "notMutable": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nie mogę wyciszyć tego użytkownika.",
+      "invalidTime": "## {{emoji.no}} Błąd\n<a:strzalkaniebienka:1486064312786092163>  Nieprawidłowy format czasu. Użyj np. 1h, 30m, 1d.",
+      "muteDmTitle": "## <:shield:1486065112426221618> Zostałeś wyciszony\n<a:strzalkaniebienka:1486064312786092163>  Zostałeś wyciszony na serwerze **{{guildName}}**.",
+      "muteDmBody": "<a:strzalkaniebienka:1486064312786092163>  **Czas:** {{duration}}\n<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}\n<a:strzalkaniebienka:1486064312786092163>  **Moderator:** {{moderatorTag}}",
+      "muteSuccessTitle": "## {{emoji.shield}} Użytkownik wyciszony\n**{{userTag}}** został wyciszony na serwerze.",
+      "muteSuccessBody": "<a:strzalkaniebienka:1486064312786092163>  **Czas:** {{duration}}\n<a:strzalkaniebienka:1486064312786092163>  **Powód:** {{reason}}\n<a:strzalkaniebienka:1486064312786092163>  **Moderator:** {{moderatorTag}}",
+      "muteError": "## {{emoji.no}} Błąd\nWystąpił błąd podczas wyciszania użytkownika.",
+      "logTitle": "## {{emoji.shield}} {{actionLabel}}\n**Użytkownik:** <@{{userId}}> (`{{userId}}`)",
+      "logBody": "<a:strzalkaniebienka:1486064312786092163> **Moderator:** <@{{moderatorId}}> (`{{moderatorId}}`)\n<a:strzalkaniebienka:1486064312786092163> **Powód:** {{reason}}{{extraText}}"
+    },
+    "buttons": {
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć z powodem"
+    }
+  },
+  "ranking": {
+    "categories": {
+      "exp": {
+        "title": "Ranking EXP",
+        "subtitle": "Najwyzsze poziomy i doswiadczenie",
+        "metricLabel": "EXP",
+        "accent": "#8b5cf6"
+      },
+      "partnerships": {
+        "title": "Ranking Partnerstw",
+        "subtitle": "Najaktywniejsi realizatorzy partnerstw",
+        "metricLabel": "partnerstw",
+        "accent": "#22c55e"
+      },
+      "voters": {
+        "title": "Ranking Glosujacych",
+        "subtitle": "Uzytkownicy z najwieksza liczba oddanych glosow",
+        "metricLabel": "glosow",
+        "accent": "#f59e0b"
+      },
+      "badges": {
+        "title": "Ranking Odznak",
+        "subtitle": "Najwieksi kolekcjonerzy odznak",
+        "metricLabel": "odznak",
+        "accent": "#06b6d4"
+      }
+    },
+    "buttons": {
+      "exp": "EXP",
+      "partnerships": "Partnerstwa",
+      "voters": "Glosujacy",
+      "badges": "Odznaki",
+      "guildLevels": "Levele serwera"
+    },
+    "messages": {
+      "noData": "> {{emoji.error}} **・** `Brak danych do wyswietlenia w tym rankingu.`",
+      "error": "> {{emoji.error}} **・** `Wystapil blad podczas generowania rankingu.`"
+    },
+    "guildLevels": {
+      "title": "Ranking Leveli Serwera",
+      "subtitle": "Top poziomow z {{guildName}}",
+      "metricLabel": "XP",
+      "accent": "#4ade80"
+    }
+  },
+  "compv2": {
+    "errors": {
+      "noPermissions": "> {{emoji.error}} **・** `Brak uprawnień do zarządzania serwerem!`",
+      "syntax": "> {{emoji.error}} **・** `Błąd syntaxu w linii nr. {{line}}\n```{{rawMessage}}````",
+      "analysisFailed": "> {{emoji.error}} **・** `Podczas analizy wystąpił błąd...`",
+      "generic": "> {{emoji.error}} **・** `Wystąpił błąd: {{message}}`"
+    },
+    "success": {
+      "sent": "Wysłano pomyślnie wiadomość z komponentami v2"
+    },
+    "modal": {
+      "title": "Wprowadź składnię compV2",
+      "label": "Składnia"
+    }
+  },
+  "devtools-reload": {
+    "embeds": {
+      "noPermissionsTitle": "Brak uprawnien",
+      "noPermissionsDescription": "> {{emoji.warn}} **・** `Ta komenda jest dostepna tylko dla wlascicieli bota.`",
+      "missingTitle": "Nieznany plik",
+      "missingDescription": "> {{emoji.warn}} **・** `Ten plik nie istnieje. Sprawdz sciezke.`",
+      "successTitle": "Plik przeladowany",
+      "successDescription": "> {{emoji.yes}} **・** `Pomyslnie przeladowano: {{normalizedLoc}}.{{extraInfo}}`",
+      "errorTitle": "Blad przeladowania",
+      "errorDescription": "> {{emoji.error}} **・** `Nie udalo sie przeladowac {{normalizedLoc}}: {{errorMessage}}`",
+      "dependentEventsReloaded": "\nPrzeladowano eventy zalezne: {{count}}.",
+      "noDependentEvents": "\nNie znaleziono aktywnych eventow zaleznych od tego utilsa."
+    }
+  },
+  "devtools-reset-glosy": {
+    "embeds": {
+      "noPermissionsTitle": "Brak Uprawnień",
+      "noPermissionsDescription": "> {{emoji.no}} **・** `Nie masz uprawnień do użycia tej komendy! Jest ona dostępna tylko dla właścicieli bota.`",
+      "invalidIdTitle": "Nieprawidłowe ID",
+      "invalidIdDescription": "> {{emoji.no}} **・** `Podane ID serwera/bota jest nieprawidłowe! Musi być numeryczne (17-19 cyfr).`",
+      "invalidClientIdTitle": "Brak/Nieprawidłowe Client ID Bota",
+      "invalidClientIdDescription": "> {{emoji.no}} **・** `Dla reklam botów musisz podać prawidłowe Client ID bota (17-19 cyfr).`",
+      "invalidTypeTitle": "Nieprawidłowy Typ",
+      "invalidTypeDescription": "> {{emoji.no}} **・** `Nieprawidłowy typ reklamy. Wybierz serwer lub bot.`",
+      "notFoundTitle": "Reklama Nie Znaleziona",
+      "notFoundDescription": "> {{emoji.no}} **・** `Nie znaleziono aktywnej reklamy {{adType}} o ID {{targetId}} (lub Client ID {{clientId}}) do zresetowania głosów. Upewnij się, że ID jest poprawne i reklama istnieje w bazie.`",
+      "successTitle": "Głosy Zresetowane!",
+      "successDescription": "> {{emoji.yes}} **・** `Pomyślnie zresetowano głosy dla reklamy {{adType}} {{itemName}} ({{itemGuildId}}) do 0!`",
+      "errorTitle": "Wystąpił Błąd",
+      "errorDescription": "> {{emoji.error}} **・** `Wystąpił błąd podczas resetowania głosów dla reklamy. Proszę spróbować ponownie później. Kod błędu: {{errorMessage}}`"
+    },
+    "fields": {
+      "adType": "Typ Reklamy",
+      "serverId": "ID Serwera",
+      "botClientId": "Client ID Bota",
+      "name": "Nazwa"
+    }
+  },
+  "devtools-gen-invite": {
+    "embeds": {
+      "noPermissionsTitle": "Brak Uprawnień",
+      "noPermissionsDescription": "> {{emoji.no}} **・** `Nie masz uprawnień do użycia tej komendy!`",
+      "guildNotFoundTitle": "Nie znaleziono serwera",
+      "guildNotFoundDescription": "> {{emoji.no}} **・** `Nie mogę znaleźć serwera o ID {{guildId}} w moim cache.`",
+      "successTitle": "Zaproszenie Wygenerowane",
+      "successDescription": "> {{emoji.yes}} **・** `Pomyślnie wygenerowano zaproszenie dla serwera` [{{guildName}}]({{inviteUrl}}).",
+      "errorTitle": "Błąd",
+      "errorDescription": "> {{emoji.no}} **・** `Nie udało się wygenerować zaproszenia. Kod błędu: {{errorMessage}}`",
+      "inviteField": "Link",
+      "dbField": "Zapisano do DB",
+      "dbValue": "`guilds.invite`",
+      "footer": "Guild ID: {{guildId}}"
+    }
+  },
+  "devtools-dodaj-odznake": {
+    "embeds": {
+      "successTitle": "{{emoji.yes}} Odznaka Dodana Pomyślnie!",
+      "errorTitle": "{{emoji.no}} Błąd Dodawania Odznaki"
+    },
+    "fields": {
+      "badgeId": "ID Odznaki",
+      "name": "Nazwa",
+      "emoji": "Emoji",
+      "emojiMissing": "Brak",
+      "tier": "Poziom",
+      "category": "Kategoria",
+      "secret": "Ukryta?",
+      "secretYes": "Tak",
+      "secretNo": "Nie",
+      "description": "Opis",
+      "descriptionMissing": "Brak"
+    }
+  },
+  "devtools-eval": {
+    "embeds": {
+      "noPermissionsTitle": "Brak Uprawnień",
+      "noPermissionsDescription": "> {{emoji.no}} **・** `Nie masz uprawnień do użycia tej komendy!`"
+    },
+    "modal": {
+      "title": "Eval - Wykonaj kod JavaScript",
+      "label": "Kod JavaScript do wykonania"
+    }
+  },
+  "devtools-premium": {
+    "notifyOwner": {
+      "nadano": {
+        "title": "Status Premium Nadany!",
+        "description": "> {{emoji.yes}} **・** `Premium dla Twojego serwera {{guildName}} został nadany{{durationText}}!`"
+      },
+      "usunięto": {
+        "title": "Status Premium Usunięty!",
+        "description": "> {{emoji.warn}} **・** `Premium dla Twojego serwera {{guildName}} został usunięty!`"
+      },
+      "wygasło": {
+        "title": "Status Premium Wygasł!",
+        "description": "> {{emoji.warn}} **・** `Premium dla Twojego serwera {{guildName}} wygasł. Aby przedłużyć, odwiedź naszą stronę!`"
+      },
+      "default": {
+        "title": "Aktualizacja Statusu Premium",
+        "description": "> {{emoji.warn}} **・** `Premium dla serwera {{guildName}} - {{action}}.`"
+      }
+    },
+    "embeds": {
+      "noPermissionsTitle": "Brak Uprawnień",
+      "noPermissionsDescription": "> {{emoji.no}} **・** `Nie masz uprawnień do użycia tej komendy! Jest ona dostępna tylko dla właścicieli bota.`",
+      "invalidGuildIdTitle": "Nieprawidłowe ID Serwera",
+      "invalidGuildIdDescription": "> {{emoji.no}} **・** `Podane ID serwera ({{guildId}}) jest nieprawidłowe! ID serwera musi być numeryczne i składać się z 17-19 cyfr.`",
+      "guildNotFoundTitle": "Serwer Nie Znaleziony",
+      "guildNotFoundDescription": "> {{emoji.no}} **・** `Nie znaleziono serwera o ID {{guildId}}! Upewnij się, że bot jest na tym serwerze i ID jest prawidłowe.`",
+      "alreadyPermanentTitle": "Serwer Już Ma Permanentne Premium",
+      "alreadyPermanentDescription": "> {{emoji.warn}} **・** `Serwer {{guildName}} ({{guildId}}) już posiada permanentny status premium!`",
+      "grantSuccessTitle": "Status Premium Nadany!",
+      "grantSuccessDescription": "> {{emoji.yes}} **・** `Status premium został pomyślnie nadany serwerowi {{guildName}} ({{guildId}}) na {{durationText}}!`",
+      "removeMissingTitle": "Serwer Nie Posiada Premium",
+      "removeMissingDescription": "> {{emoji.warn}} **・** `Serwer {{guildName}} ({{guildId}}) nie posiada aktywnego statusu premium!`",
+      "removeSuccessTitle": "Status Premium Usunięty!",
+      "removeSuccessDescription": "> {{emoji.warn}} **・** `Status premium został pomyślnie usunięty z serwera {{guildName}} ({{guildId}})!`",
+      "errorTitle": "Wystąpił Błąd",
+      "errorDescription": "> {{emoji.warn}} **・** `Wystąpił błąd podczas przetwarzania żądania statusu premium.** Proszę spróbować ponownie później. Kod błędu: `{{errorMessage}}`"
+    },
+    "fields": {
+      "guildName": "Nazwa Serwera",
+      "guildId": "ID Serwera"
+    }
+  },
+  "devtools-przypisz-odznake": {
+    "embeds": {
+      "badgeNotFoundTitle": "Wystąpił Błąd",
+      "badgeNotFoundDescription": "> {{emoji.no}} **・** `Odznaka o ID {{badgeId}} nie istnieje w systemie.`",
+      "successTitle": "Odznaka Przyznana Użytkownikowi!",
+      "errorTitle": "Błąd Przyznawania Odznaki",
+      "successDescription": "> {{emoji.yes}} **・** `Odznaka **{{badgeName}}** (ID: `{{badgeId}}`) została pomyślnie przypisana użytkownikowi.`"
+    },
+    "fields": {
+      "user": "Użytkownik",
+      "badge": "Odznaka",
+      "assignedBy": "Przyznana przez",
+      "badgeTier": "Poziom Odznaki"
+    }
+  },
+  "ankieta": {
+    "status": {
+      "creating": "> {{emoji.warn}} **・** `Przygotowuję ankietę Discorda...`",
+      "created": "> {{emoji.yes}} **・** `Ankieta Discorda została wysłana na ten kanał.`"
+    },
+    "errors": {
+      "noPermission": "> {{emoji.no}} **・** `Nie masz uprawnienia do wysyłania ankiet Discorda.`",
+      "minOptions": "> {{emoji.no}} **・** `Ankieta musi mieć co najmniej 2 odpowiedzi.`",
+      "maxOptions": "> {{emoji.no}} **・** `Maksymalnie możesz ustawić 5 odpowiedzi.`",
+      "invalidChannel": "> {{emoji.no}} **・** `Na tym kanale nie mogę wysłać ankiety.`",
+      "createFailed": "> {{emoji.no}} **・** `Nie udało się utworzyć ankiety Discorda.`"
+    }
+  },
+  "devtools-alert": {
+    "defaults": {
+      "badge": "Ważna informacja",
+      "title": "Komunikat od zespołu Ptaszunio",
+      "dashboardLabel": "Dashboard",
+      "supportLabel": "Support"
+    },
+    "texts": {
+      "authorMeta": "od zespołu Ptaszunio • {{date}}",
+      "previewTitle": "**Podgląd wysyłki**",
+      "previewRecipients": "• odbiorcy: {{count}} właścicieli",
+      "previewColor": "• kolor: `{{color}}`",
+      "previewChannel": "• kanał: DM",
+      "previewWarnings": "**Uwagi**\n• {{warnings}}",
+      "noPermissions": "{{emoji.no}} Nie masz uprawnień do użycia tej komendy.",
+      "invalidHexWarning": "Podany kolor nie jest poprawnym formatem HEX (np. #FF0000). Użyto domyślnego koloru.",
+      "modalTitle": "Przygotuj alert",
+      "modalAlertTitle": "Tytuł alertu",
+      "modalAlertContent": "Treść alertu",
+      "timeoutContent": "{{emoji.no}} Czas na wprowadzenie treści minął lub wystąpił błąd.",
+      "confirmTimeout": "{{emoji.no}} Czas na potwierdzenie minął. Wysłanie alertu anulowane.",
+      "cancelled": "{{emoji.no}} Wysłanie alertu zostało anulowane.",
+      "sendingTitle": "Alert w trakcie wysyłki",
+      "sendingDescription": "Rozpoczęto wysyłanie wiadomości do {{count}} właścicieli.\nRaport pojawi się tutaj po zakończeniu operacji.",
+      "noRecipientsTitle": "Nie znaleziono odbiorców",
+      "noRecipientsDescription": "Nie udało się znaleźć żadnych właścicieli serwerów do powiadomienia. Bot może nie być na żadnym serwerze albo wystąpił błąd podczas pobierania danych.",
+      "summaryTitle": "Raport z wysyłki alertu",
+      "summaryDescription": "Wysyłka alertu została zakończona.\n\n• wysłano pomyślnie: **{{sentCount}}**\n• nie dostarczono: **{{failedCount}}**\n• kanał: **DM**",
+      "summaryFailures": "\n\n**Nieudane dostarczenia**\n• {{failedOwners}}",
+      "confirmButton": "Wyślij alert",
+      "cancelButton": "Anuluj wysyłkę"
+    }
+  },
+  "konkurs": {
+    "container": {
+      "newTitle": "## Nowy Konkurs!",
+      "prizeLine": "- <a:purplepresent:1449123585909067989> **Nagroda:** {{prize}}",
+      "hostLine": "- <a:purpleribbon:1449123587918139402> **Organizator:** <@{{hostId}}>",
+      "winnerLine": "- <:pixelheartpurple:1449123584462033037> **Wygrywa:** {{count}} {{label}}",
+      "endedLine": "- <:lavenderstar:1449099854411464756> Konkurs został zakończony",
+      "endsLine": "- <:lavenderstar:1449099854411464756> Kończy się <t:{{timestamp}}:R>",
+      "entriesLine": "- <:wifilovepurple:1449099851923984424> Uczestników: {{count}}",
+      "winnersLine": "\n\n- Zwycięzcy: {{winners}}",
+      "noWinnersLine": "\n\n- Brak zwycięzców.",
+      "joinButton": "Dołącz do konkursu! ({{chance}}% szansa)",
+      "listButton": "Lista Uczestników ({{count}})",
+      "manageButton": "Zarządzaj",
+      "congratsTitle": "## Gratulacje!\n{{winners}}! Wygrałeś w konkursie o **{{prize}}**!",
+      "rerollCongratsTitle": "## Nowi zwycięzcy!\n{{winners}}! Wygrałeś w konkursie o **{{prize}}**!",
+      "creating": "## Tworzenie konkursu\n> {{emoji.warn}} **・** `Trwa tworzenie konkursu...`",
+      "created": "## Konkurs utworzony\n> {{emoji.yes}} **・** `Konkurs został wysłany do kanału.`",
+      "listHeader": "Aktywne konkursy na serwerze:\n\n",
+      "listEmpty": "- Brak aktywnych konkursów.",
+      "listLine": "• **{{prize}}** - Kończy <t:{{timestamp}}:R> (ID: `{{id}}`)\n",
+      "participantsHeader": "Lista uczestników:\n\n",
+      "participantsEmpty": "Brak uczestników.",
+      "participantsLine": "{{index}}. {{userTag}}\n",
+      "participantsUnknownLine": "{{index}}. Nieznany użytkownik\n",
+      "manageTitle": "## Zarządzanie konkursem\n**{{prize}}**\nID: `{{id}}`",
+      "endNowButton": "Zakończ teraz",
+      "rerollButton": "Reroll zwycięzców"
+    },
+    "errors": {
+      "missingPrize": "## Wystąpił Błąd\n> {{emoji.no}} **・** `Podaj nagrodę konkursu.`",
+      "missingTime": "## Wystąpił Błąd\n> {{emoji.no}} **・** `Podaj czas trwania konkursu.`",
+      "missingWinners": "## Wystąpił Błąd\n> {{emoji.no}} **・** `Podaj liczbę zwycięzców.`",
+      "createFailed": "## Wystąpił błąd\n> {{emoji.no}} **・** `Nie udało się utworzyć konkursu. Spróbuj ponownie.`",
+      "missingContest": "> {{emoji.no}} **・** `Konkurs nie istnieje lub wygasł.`",
+      "alreadyEnded": "> {{emoji.no}} **・** `Konkurs już się zakończył.`",
+      "joined": "> {{emoji.yes}} **・** `Dołączyłeś do konkursu **{{prize}}**!`",
+      "ended": "> {{emoji.yes}} **・** `Konkurs zakończony!`",
+      "rerolled": "> {{emoji.yes}} **・** `Zwycięzcy przerollowani!`",
+      "generic": "> {{emoji.warn}} **・** `Wystąpił błąd w konkursie.`"
+    }
+  },
+  "poziom-xp": {
+    "errors": {
+      "guildOnly": "> {{emoji.warn}} **・** `Ta komenda dziala tylko na serwerach!`",
+      "noPermissions": "> {{emoji.warn}} **・** `Tylko właściciel serwera może użyc tej komendy.`",
+      "botTarget": "> {{emoji.warn}} **・** `Nie mozesz modyfikowac poziomu/XP bota.`",
+      "updateFailed": "> {{emoji.warn}} **・** `Wystąpił błąd podczas aktualizacji poziomu/XP. Sprobuj ponownie pozniej.`"
+    },
+    "success": {
+      "updated": "{{emoji.yes}} **Zaktualizowano statystyki {{targetUser}}.**\n\n**Poziom:** {{currentLevel}} -> {{nextLevel}} ({{signLevel}}{{diffLevel}})\n**XP w poziomie:** {{currentExp}} -> {{nextExp}}\n**Laczne XP:** {{currentTotalXp}} -> {{nextTotalXp}} ({{signXp}}{{diffXp}})"
+    }
+  },
+  "profil": {
+    "sections": {
+      "headerTitle": "## Profil użytkownika",
+      "headerUser": "<a:strzalkaniebienka:1486064312786092163> **Użytkownik:** {{userTag}}",
+      "headerSection": "<a:strzalkaniebienka:1486064312786092163> **Sekcja:** {{sectionName}}",
+      "error": "Błąd",
+      "general": "Ogólne Informacje",
+      "levelExp": "Poziom i Doświadczenie",
+      "badges": "Odznaki Użytkownika",
+      "avatar": "Profilowe Użytkownika",
+      "avatarDownload": "Pobieranie avatara"
+    },
+    "menu": {
+      "placeholder": "Wybierz sekcję profilu...",
+      "generalLabel": "Ogólne Informacje",
+      "generalDescription": "Podstawowe dane o użytkowniku.",
+      "levelExpLabel": "Poziom & EXP",
+      "levelExpDescription": "Statystyki poziomu i doświadczenia.",
+      "badgesLabel": "Odznaki",
+      "badgesDescription": "Odznaki posiadane przez użytkownika.",
+      "avatarLabel": "Avatar",
+      "avatarDescription": "Pobierz avatar użytkownika w różnych formatach i rozmiarach.",
+      "downloadButton": "Pobierz",
+      "avatarFormatPlaceholder": "Wybierz format i rozmiar avatara..."
+    },
+    "body": {
+      "general": "### Dane podstawowe\nUżytkownik: {{userMention}} (`{{userId}}`)\nTyp konta: {{accountType}}\nKonto utworzone: {{creationDate}}\nDołączył do serwera: {{joinDate}}",
+      "levelExp": "### Statystyki poziomu\n<a:strzalkaniebienka:1486064312786092163> Poziom: `{{currentLevel}}`\n<a:strzalkaniebienka:1486064312786092163> Całkowite EXP: `{{currentExp}}`",
+      "badges": "### Publiczne odznaki\n{{badgeDisplay}}",
+      "avatar": "Kliknij przycisk \"Pobierz\", aby wybrać format i rozmiar avatara.",
+      "avatarDownload": "[Kliknij tutaj, aby pobrać avatar w formacie {{format}} ({{size}}x{{size}})]({{avatarUrl}})\n\nUwaga: jeśli GIF nie zadziałał, avatar użytkownika nie jest animowany."
+    },
+    "text": {
+      "joinDateMissing": "N/A",
+      "accountTypeUser": "Użytkownik",
+      "accountTypeBot": "Bot",
+      "noBadges": "Brak odznak.",
+      "noBadgeDescription": "Brak opisu.",
+      "unknownSection": "Nieznana sekcja.",
+      "sectionLoadFailed": "> {{emoji.warn}} **・** `Wystąpił błąd podczas ładowania tej sekcji: {{errorMessage}}.`",
+      "avatarPrepareFailed": "> {{emoji.warn}} **・** `Wystąpił błąd podczas przygotowywania opcji pobierania: {{errorMessage}}.`",
+      "avatarDownloadFailed": "> {{emoji.warn}} **・** `Wystąpił błąd podczas próby pobrania avatara: {{errorMessage}}.`",
+      "genericErrorTitle": "## Wystąpił błąd",
+      "genericErrorBody": "> {{emoji.warn}} **・** `Wystąpił błąd podczas wyświetlania profilu. Proszę spróbować ponownie później.`"
+    }
+  },
+  "pomoc": {
+    "footerButtons": {
+      "panel": "Panel",
+      "support": "Wsparcie",
+      "docs": "Dokumentacja",
+      "invite": "Dodaj bota"
+    },
+    "categories": {
+      "home": "Start",
+      "homeDescription": "Ekran startowy",
+      "commandsDescription": "Lista komend",
+      "emptyCategories": "_Brak kategorii do wyświetlenia_",
+      "emptyCommands": "_Brak komend do wyświetlenia_",
+      "unknown": "Inne"
+    },
+    "home": {
+      "title": "## Wszystkie komendy bota Ptaszunio",
+      "stats": "{{shared.lines.arrowPad}}**Serwery:** `{{servers}}`\n{{shared.lines.arrowPad}}**Użytkownicy:** `{{totalMembers}}`\n\n[`Dodaj Bota`]({{site.invite}}) | [`Wesprzyj Projekt`]({{site.donate}}) | [`Zagłosuj na bota`]({{site.vote}})",
+      "categoriesTitle": "### Kategorie"
+    },
+    "category": {
+      "title": "## Pomoc • {{categoryLabel}}",
+      "page": "{{shared.lines.arrowPad}}Strona `{{page}}` z `{{totalPages}}`",
+      "line": "{{shared.lines.arrowPad}}**{{mention}}** — {{description}}",
+      "noDescription": "Brak opisu"
+    },
+    "details": {
+      "title": "## Szczegóły komendy",
+      "command": "{{shared.lines.arrowPad}}**Komenda:** {{mention}}",
+      "usage": "{{shared.lines.arrowPad}}**Użycie:** `/{{path}}`",
+      "description": "{{shared.lines.arrowPad}}**Opis:** {{description}}",
+      "argsTitle": "### Argumenty",
+      "argLine": "- `{{name}}`{{requiredText}} — {{description}}",
+      "required": " *(wymagane)*",
+      "noDescription": "Brak opisu"
+    },
+    "search": {
+      "notFoundTitle": "## Nie znaleziono komendy",
+      "notFoundBody": "Nie udało się znaleźć komendy na podstawie: `{{query}}`.\nSpróbuj np. `/pomoc moderacja` albo `/pomoc bot info`."
+    },
+    "menu": {
+      "placeholder": "Wybierz kategorie komend...",
+      "interactionError": "Wystąpił błąd podczas obsługi menu pomocy."
+    }
+  },
+  "reakcja": {
+    "reactions": {
+      "głaskanie": {
+        "title": "Głaskanie!",
+        "description": "głaszcze"
+      },
+      "uścisk": {
+        "title": "Uścisk!",
+        "description": "przytula"
+      },
+      "pocałunek": {
+        "title": "Pocałunek!",
+        "description": "całuje"
+      },
+      "uśmiech": {
+        "title": "Uśmiech!",
+        "description": "uśmiecha się"
+      },
+      "smutek": {
+        "title": "Smutek!",
+        "description": "jest smutny/a"
+      },
+      "płacz": {
+        "title": "Płacz!",
+        "description": "płacze"
+      },
+      "śmiech": {
+        "title": "Śmiech!",
+        "description": "śmieje się"
+      },
+      "mrugnięcie": {
+        "title": "Puszczenie oczka!!",
+        "description": "Puszcza oczko"
+      },
+      "rumieniec": {
+        "title": "Rumieniec!",
+        "description": "rumieni się"
+      },
+      "klaskanie": {
+        "title": "Brawa!",
+        "description": "bije brawo"
+      },
+      "taniec": {
+        "title": "Taniec!",
+        "description": "tańczy"
+      },
+      "szczęście": {
+        "title": "Szczęście!",
+        "description": "jest szczęśliwy/a"
+      },
+      "miłość": {
+        "title": "Miłość!",
+        "description": "okazuje miłość"
+      },
+      "nie": {
+        "title": "Nie!",
+        "description": "mówi nie"
+      },
+      "tak": {
+        "title": "Tak!",
+        "description": "mówi tak"
+      },
+      "wzruszenie": {
+        "title": "Wzruszenie Ramion!",
+        "description": "wzrusza ramionami"
+      },
+      "machanie": {
+        "title": "Machanie!",
+        "description": "macha"
+      },
+      "szturchnięcie": {
+        "title": "Szturchnięcie!",
+        "description": "szturcha"
+      },
+      "klaps": {
+        "title": "Klaps!",
+        "description": "daje klapsa"
+      },
+      "przytulanie": {
+        "title": "Przytulanie!",
+        "description": "przytula"
+      },
+      "lizanie": {
+        "title": "Lizanie!",
+        "description": "liże"
+      },
+      "przeprosiny": {
+        "title": "Przeprosiny!",
+        "description": "przeprasza"
+      },
+      "spojrzenie": {
+        "title": "Intensywne Spojrzenie!",
+        "description": "patrzy intensywnie"
+      },
+      "kciuk": {
+        "title": "Kciuk w Górę!",
+        "description": "daje kciuk w górę"
+      },
+      "radość": {
+        "title": "Radość!",
+        "description": "cieszy się"
+      }
+    },
+    "container": {
+      "selfAction": "**<@{{userId}}>** {{reactionDescription}}!",
+      "targetAction": "**<@{{actorId}}>** {{reactionDescription}} **<@{{targetId}}>**!"
+    },
+    "errors": {
+      "unknownSubcommand": "> {{emoji.warn}} **・** `Nieznana podkomenda: {{subcommand}}`",
+      "title": "{{shared.titles.executionError}}",
+      "body": "**Rada:** Spróbuj ponownie za chwilę!",
+      "fallbackImage": "https://media.tenor.com/wpSo-8CrXqUAAAAC/pikachu-sad.gif"
+    }
+  },
+  "devtools-gban": {
+    "defaults": {
+      "noReason": "Nie podano powodu.",
+      "errorAuthor": "Wystąpił Błąd!",
+      "criticalErrorAuthor": "Krytyczny Błąd!",
+      "listTitle": "Lista Globalnych Banów",
+      "infoTitle": "Status Globalnego Bana",
+      "processingTitle": "Przetwarzanie żądania...",
+      "notifyOwnersTitle": "Incydent Rozesłany",
+      "serviceOnlyTitle": "Ban Usługi Nadany",
+      "unbanMissingTitle": "Operacja Niemożliwa",
+      "unbanSuccessTitle": "Globalny Ban Usunięty",
+      "pageLabel": "Strona",
+      "activeBansLabel": "Aktywne globalne bany"
+    },
+    "resolveUser": {
+      "tagNotFound": "> {{emoji.warn}} **・** `Nie znaleziono użytkownika o podanym znaczniku w cache bota.`",
+      "tagSearchFailed": "> {{emoji.warn}} **・** `Błąd podczas wyszukiwania użytkownika po znaczniku.`",
+      "usernameNotFound": "> {{emoji.warn}} **・** `Nie znaleziono użytkownika o podanej nazwie w cache bota. Użyj pełnego znacznika lub ID.`",
+      "usernameSearchFailed": "> {{emoji.warn}} **・** `Błąd podczas wyszukiwania użytkownika po nazwie.`",
+      "invalidFormat": "> {{emoji.warn}} **・** `Nieprawidłowy format użytkownika. Użyj ID, znacznika (username) lub mention (@user).`"
+    },
+    "list": {
+      "empty": "**Brak aktywnych globalnych banów.**",
+      "description": "**{{activeBansLabel}}:** {{totalCount}}\n**{{pageLabel}}:** {{page}}/{{totalPages}}",
+      "fieldName": "#{{position}} {{userTag}}",
+      "fieldValue": "**ID:** `{{userId}}`\n**Powód:** {{reason}}\n**Data:** {{timestamp}} ({{relativeTime}})",
+      "noReason": "Brak powodu",
+      "buttonDenied": "> {{emoji.warn}} **・** `Tylko osoba, która wywołała komendę może używać przycisków.`"
+    },
+    "errors": {
+      "noPermissions": "> {{emoji.warn}} **・** `Nie masz uprawnień do użycia tej komendy!` Tylko właściciele bota mogą zarządzać globalnymi banami.",
+      "infoMissingUser": "> {{emoji.warn}} **・** `Podaj użytkownika aby sprawdzić informacje o ban.`\nMożesz użyć: ID, znacznika (user#0000) lub mention (@user).",
+      "actionMissingUser": "> {{emoji.warn}} **・** `Podaj użytkownika aby {{actionLabel}} globalny ban.`\nMożesz użyć: ID, znacznika (user#0000) lub mention (@user).",
+      "userLookupFailed": "> {{emoji.warn}} **・** `Nie można znaleźć użytkownika:` {{userInput}}\n\n**Błąd:** {{errorMessage}}\n\nUżyj: ID, znacznika (user#0000) lub mention (@user).",
+      "selfAction": "> {{emoji.warn}} **・** `Nie możesz zastosować tej akcji na sobie!`",
+      "botAction": "> {{emoji.warn}} **・** `Nie możesz zbanować bota!`",
+      "criticalBan": "> **Krytyczny błąd podczas banu:** `{{errorMessage}}`",
+      "unbanDbFailed": "> {{emoji.warn}} **・** `Wystąpił błąd podczas usuwania bana z bazy danych.`",
+      "unknownUserFormat": "> {{emoji.warn}} **・** `Nieprawidłowy format użytkownika.`"
+    },
+    "info": {
+      "description": "**Użytkownik:** {{userTag}}\n**ID:** `{{userId}}`",
+      "fields": {
+        "status": "Status",
+        "bannedStatus": "**ZABLOKOWANY**",
+        "unbannedStatus": "**ODBLOKOWANY**",
+        "clearStatus": "**NIEZABLOKOWANY**",
+        "banDate": "Data bana",
+        "unbanDate": "Data unbana",
+        "elapsed": "Minęło",
+        "banReason": "Powód bana",
+        "unbanReason": "Powód unbana",
+        "bannedBy": "Nadany przez",
+        "unbannedBy": "Zdjęty przez",
+        "info": "Informacja",
+        "notBannedInfo": "Użytkownik nie ma aktywnego globalnego bana.",
+        "noReason": "Brak powodu"
+      }
+    },
+    "processing": {
+      "description": "**Przetwarzanie {{actionLabel}} dla {{userTag}}...**"
+    },
+    "notifyOwners": {
+      "fields": {
+        "user": "<a:strzalkaniebienka:1486064312786092163> Użytkownik",
+        "moderator": "<a:strzalkaniebienka:1486064312786092163> Moderator",
+        "date": "<a:strzalkaniebienka:1486064312786092163> Data",
+        "description": "<a:strzalkaniebienka:1486064312786092163> Opis incydentu",
+        "notificationScope": "<a:strzalkaniebienka:1486064312786092163> Zakres powiadomień",
+        "linkedAccounts": "<a:strzalkaniebienka:1486064312786092163> Konta powiązane / współdziałające",
+        "deliveryIssues": "<a:strzalkaniebienka:1486064312786092163> Problemy z doręczeniem"
+      },
+      "values": {
+        "notificationScope": "**Właściciele powiadomieni:** `{{sent}}`\n**Nieudane DM:** `{{failed}}`\n**Pominięte serwery:** `{{skipped}}`",
+        "linkedAccountLine": "• <@{{id}}> (`{{id}}`)",
+        "deliveryIssueLine": "• {{guildName}}: {{error}}",
+        "moreIssues": "\n... i {{count}} więcej"
+      }
+    },
+    "serviceOnly": {
+      "fields": {
+        "primaryUser": "<a:strzalkaniebienka:1486064312786092163> Użytkownik główny",
+        "moderator": "<a:strzalkaniebienka:1486064312786092163> Moderator",
+        "date": "<a:strzalkaniebienka:1486064312786092163> Data",
+        "reason": "<a:strzalkaniebienka:1486064312786092163> Powód",
+        "leftGuilds": "<a:strzalkaniebienka:1486064312786092163> Wyjście z serwerów ownera"
+      },
+      "values": {
+        "leftGuilds": "**Opuszczone serwery:** `{{leftCount}}`\n**Błędy opuszczania:** `{{failedCount}}`"
+      }
+    },
+    "unban": {
+      "missingActiveBan": "Użytkownik {{userTag}} **nie jest aktualnie globalnie zbanowany.**",
+      "successDescription": "Pomyślnie usunięto globalny ban użytkownikowi **{{userTag}}**.",
+      "fields": {
+        "user": "Użytkownik",
+        "moderator": "Moderator",
+        "date": "Data",
+        "reason": "Powód zdjęcia"
+      },
+      "footer": "GBan System • Ptaszunio"
+    }
+  },
+  "bump": {
+    "info": {
+      "title": "## Przypomnienia o bumpach",
+      "body": "> {{emoji.infoBlue}} **・** `Konfiguracja przypomnień została przeniesiona do dashboardu.`\n> {{emoji.arrowBlue}} **・** `Wejdź w Dashboard → Ustawienia → Przypomnienia o głosowaniu.`\n> {{emoji.time}} **・** `Disboard: {{disboardHours}}h • Ptaszunio: {{ptaszunioHours}}h`",
+      "footer": "\n\nObsługiwane komendy: `{{disboardCmd}}` oraz `{{ptaszunioCmd}}`"
+    }
+  },
+  "głosuj": {
+    "levelUp": {
+      "title": "## {{emoji.music}} Awans na Poziom {{level}}!",
+      "body": "{{emoji.arrowBlue}} Gratulacje, {{userMention}}! Osiągnąłeś nowy poziom: **{{level}}**!\n{{emoji.arrowBlue}} Kontynuuj głosowanie, aby zdobywać kolejne poziomy!"
+    },
+    "subcommands": {
+      "serwer": {
+        "successTitle": "Głos na Serwer",
+        "successDescription": "Dziękujemy za oddanie głosu na **{{itemName}}**!\nTwój głos pomaga zwiększyć jego widoczność i wspiera społeczność. Posiada on już **{{updatedVotes}}** głosów.",
+        "alreadyVoted": "Już zagłosowałeś na serwer **{{itemName}}**!"
+      },
+      "bot": {
+        "successTitle": "Głos na Bota",
+        "successDescription": "Dziękujemy za oddanie głosu na bota **{{itemName}}**!\nTwój głos pomaga zwiększyć jego widoczność i wspiera dewelopera.",
+        "alreadyVoted": "Już zagłosowałeś na bota **{{itemName}}**!"
+      }
+    },
+    "errors": {
+      "nonBotMention": {
+        "title": "{{shared.titles.validationError}}",
+        "body": "{{shared.lines.arrowPad}}Wzmianka musi dotyczyć **bota**, a nie zwykłego użytkownika!"
+      },
+      "notFound": {
+        "title": "## {{emoji.no}} Nie znaleziono w Bazie",
+        "body": "{{shared.lines.arrowPad}}Niestety, {{targetLabel}} **nie jest zarejestrowany** w naszej bazie reklam.\n{{shared.lines.arrowPad}}Upewnij się, że jest on prawidłowo dodany, zanim będziesz mógł na niego głosować."
+      },
+      "cooldown": {
+        "title": "## <a:serducho:1498046503514673384>  Cooldown Aktywny",
+        "body": "{{shared.lines.arrowPad}}{{alreadyVotedMessage}}\n{{shared.lines.arrowPad}}Możesz zagłosować ponownie <t:{{cooldownEndTimestamp}}:R>.\n{{shared.lines.arrowPad}}Dziękujemy za cierpliwość!"
+      },
+      "generic": {
+        "title": "## {{emoji.no}} Wystąpił Błąd",
+        "body": "{{shared.lines.arrowPad}}{{userMessage}}\n\n{{shared.lines.arrowPad}}**ID błędu:** {{errorId}}"
+      }
+    },
+    "log": {
+      "channelId": "",
+      "catalogUrl": "{{site.site}}/catalog",
+      "heroImageUrl": "https://i.imgur.com/nSx7wIl.png",
+      "title": "## Nowy głos na {{itemLabelLower}}!\n{{emoji.arrowBlue}} **{{itemLabelCapitalized}}:** {{itemName}}\n{{emoji.arrowBlue}} Chcesz zagłosować? Wejdź na stronę: [Ptaszunio]({{catalogUrl}})\n",
+      "body": "{{emoji.arrowBlue}} <:booster:1486065134978728152> **ID {{itemLabelGenitive}}:** `{{itemId}}`\n{{emoji.arrowBlue}} {{emojiMention}} **Głosujący:** `{{username}}` (`{{userId}}`)\n{{emoji.arrowBlue}} {{emoji.music}} **Łączna Liczba Głosów:** {{updatedVotes}}\n{{emoji.arrowBlue}} {{emoji.time}} **Następny głos możliwy:** <t:{{nextVoteTimestamp}}:R>",
+      "serverJoinButtonLabel": "Dołącz do serwera",
+      "visitItemButtonLabel": "Odwiedź Stronę {{itemLabelLower}}",
+      "itemPageUrl": "{{site.site}}/{{itemRoute}}/{{itemId}}"
+    },
+    "success": {
+      "heroImageUrl": "https://i.imgur.com/nSx7wIl.png",
+      "title": "## {{successTitle}}",
+      "body": " {{successDescription}}{{levelUpNotification}}\n\n[`Dodaj Bota`]({{site.invite}}) | [`Wesprzyj Projekt`]({{site.donate}}) | [`Zagłosuj na bota`]({{site.vote}})\n\n{{emoji.arrowBlue}} **Następny Głos:** Możesz zagłosować ponownie **<t:{{nextVoteTimestamp}}:R>**\n\n",
+      "buttons": {
+        "homeLabel": "Odwiedź Stronę Główną",
+        "homeUrl": "{{site.site}}/",
+        "supportLabel": "Wesprzyj Ptaszunio",
+        "supportUrl": "{{site.donate}}",
+        "visitItemLabel": "Odwiedź Stronę {{itemLabelLower}}",
+        "itemPageUrl": "{{site.site}}/{{itemRoute}}/{{itemId}}"
+      }
+    }
+  }
+}

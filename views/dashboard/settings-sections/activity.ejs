@@ -1,0 +1,240 @@
+<section id="section-activity" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Aktywność
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="activity-form" data-api="activity" class="section-form">
+                        <div class="activity-grid">
+                            <div class="activity-card" data-activity-type="counting">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Liczenie</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-counting">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Kanał, gdzie użytkownicy liczą po kolei: 1, 2, 3... bez pomyłek.</div>
+                                <select name="activity_counting_channelId" class="form-input channel-select activity-channel-input" data-activity-type="counting">
+                                    <option value="">-- Wyłącz liczenie --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="photo_channel">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Kanał Fotografii</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-photo_channel">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Kanał przeznaczony tylko na zdjęcia i obrazki.</div>
+                                <select name="activity_photo_channel_channelId" class="form-input channel-select activity-channel-input" data-activity-type="photo_channel">
+                                    <option value="">-- Wyłącz kanał fotografii --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="last_letter">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Ostatnia Litera</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-last_letter">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Gra słowna: kolejne słowo zaczyna się ostatnią literą poprzedniego.</div>
+                                <select name="activity_last_letter_channelId" class="form-input channel-select activity-channel-input" data-activity-type="last_letter">
+                                    <option value="">-- Wyłącz ostatnią literę --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="daily_questions">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Pytanie Dnia (AI)</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-daily_questions">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Codziennie o 05:00 (Europe/Warsaw) bot generuje pytanie dnia przez AI i publikuje je na wybranym kanale.</div>
+                                <select name="activity_daily_questions_channelId" class="form-input channel-select activity-channel-input" data-activity-type="daily_questions">
+                                    <option value="">-- Wyłącz pytanie dnia --</option>
+                                    <% if (textChannels?.length) { %>
+                                        <optgroup label="Kanały tekstowe">
+                                            <% textChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                    <% if (forumChannels?.length) { %>
+                                        <optgroup label="Kanały forum">
+                                            <% forumChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %> (forum)</option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                </select>
+                                <div class="mt-3">
+                                    <label class="form-label">Rola do pingowania (opcjonalnie)</label>
+                                    <select name="activity_daily_questions_roleId" class="form-input activity-role-input">
+                                        <option value="">-- Nie pinguj roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label">Dni publikacji</label>
+                                    <div class="flex flex-wrap gap-4">
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="1"> Pon</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="2"> Wt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="3"> Śr</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="4"> Czw</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="5"> Pt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="6"> Sob</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="daily_questions" value="0"> Nd</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="this_or_that">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Co wolisz? (AI)</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-this_or_that">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Codziennie o 05:00 (Europe/Warsaw) bot generuje pytanie „Co wolisz?” i publikuje je na wybranym kanale.</div>
+                                <select name="activity_this_or_that_channelId" class="form-input channel-select activity-channel-input" data-activity-type="this_or_that">
+                                    <option value="">-- Wyłącz Co wolisz? --</option>
+                                    <% if (textChannels?.length) { %>
+                                        <optgroup label="Kanały tekstowe">
+                                            <% textChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                    <% if (forumChannels?.length) { %>
+                                        <optgroup label="Kanały forum">
+                                            <% forumChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %> (forum)</option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                </select>
+                                <div class="mt-3">
+                                    <label class="form-label">Rola do pingowania (opcjonalnie)</label>
+                                    <select name="activity_this_or_that_roleId" class="form-input activity-role-input-this-or-that">
+                                        <option value="">-- Nie pinguj roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label">Dni publikacji</label>
+                                    <div class="flex flex-wrap gap-4">
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="1"> Pon</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="2"> Wt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="3"> Śr</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="4"> Czw</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="5"> Pt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="6"> Sob</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="this_or_that" value="0"> Nd</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="kit_hit">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Kit czy Hit (AI)</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-kit_hit">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Codziennie o 05:00 (Europe/Warsaw) bot generuje temat i publikuje Kit/Hit.</div>
+                                <select name="activity_kit_hit_channelId" class="form-input channel-select activity-channel-input" data-activity-type="kit_hit">
+                                    <option value="">-- Wyłącz Kit/Hit --</option>
+                                    <% if (textChannels?.length) { %>
+                                        <optgroup label="Kanały tekstowe">
+                                            <% textChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                    <% if (forumChannels?.length) { %>
+                                        <optgroup label="Kanały forum">
+                                            <% forumChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %> (forum)</option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                </select>
+                                <div class="mt-3">
+                                    <label class="form-label">Rola do pingowania (opcjonalnie)</label>
+                                    <select name="activity_kit_hit_roleId" class="form-input activity-role-input-kit-hit">
+                                        <option value="">-- Nie pinguj roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label">Dni publikacji</label>
+                                    <div class="flex flex-wrap gap-4">
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="1"> Pon</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="2"> Wt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="3"> Śr</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="4"> Czw</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="5"> Pt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="6"> Sob</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="kit_hit" value="0"> Nd</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="activity-card" data-activity-type="person_below">
+                                <div class="activity-card-head">
+                                    <div class="activity-card-title"> Czy osoba poniżej (AI)</div>
+                                    <span class="activity-card-badge is-off" id="activity-badge-person_below">Wyłączone</span>
+                                </div>
+                                <div class="activity-card-desc">Codziennie o 05:00 (Europe/Warsaw) bot publikuje pytanie „Czy osoba poniżej…”.</div>
+                                <select name="activity_person_below_channelId" class="form-input channel-select activity-channel-input" data-activity-type="person_below">
+                                    <option value="">-- Wyłącz Czy osoba poniżej --</option>
+                                    <% if (textChannels?.length) { %>
+                                        <optgroup label="Kanały tekstowe">
+                                            <% textChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                    <% if (forumChannels?.length) { %>
+                                        <optgroup label="Kanały forum">
+                                            <% forumChannels.forEach(channel => { %>
+                                                <option value="<%= channel.id %>">#<%= channel.name %> (forum)</option>
+                                            <% }) %>
+                                        </optgroup>
+                                    <% } %>
+                                </select>
+                                <div class="mt-3">
+                                    <label class="form-label">Rola do pingowania (opcjonalnie)</label>
+                                    <select name="activity_person_below_roleId" class="form-input activity-role-input-person-below">
+                                        <option value="">-- Nie pinguj roli --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <option value="<%= role.id %>">@<%= role.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div class="mt-3">
+                                    <label class="form-label">Dni publikacji</label>
+                                    <div class="flex flex-wrap gap-4">
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="1"> Pon</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="2"> Wt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="3"> Śr</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="4"> Czw</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="5"> Pt</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="6"> Sob</label>
+                                        <label class="switch-line"><input type="checkbox" data-switch="1" class="activity-days-input" data-activity="person_below" value="0"> Nd</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </section>

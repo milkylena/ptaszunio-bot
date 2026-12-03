@@ -1,0 +1,427 @@
+﻿<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+
+        <title>Logowanie — Ptaszunio</title>
+        <meta name="description" content="Zaloguj się na platformę Ptaszunio za pomocą Discord, aby zarządzać serwerem czy botem." />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="revisit-after" content="30 days" />
+
+        <link rel="canonical" href="<%= instance.siteUrl %>/login" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --discord-color: #5865f2;
+                --error-color: #ef4444;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0;
+                padding: 1rem;
+            }
+
+            .login-card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 2rem;
+                max-width: 450px;
+                width: 100%;
+                text-align: center;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            }
+
+            @media (min-width: 768px) {
+                .login-card {
+                    padding: 3rem;
+                }
+            }
+
+            .logo {
+                width: 6rem;
+                height: 6rem;
+                border-radius: 50%;
+                border: 3px solid var(--primary-color);
+                margin: 0 auto 1.5rem;
+                display: block;
+                object-fit: cover;
+            }
+
+            @media (min-width: 768px) {
+                .logo {
+                    width: 7rem;
+                    height: 7rem;
+                }
+            }
+
+            .gradient-text {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .error-message {
+                background-color: rgba(239, 68, 68, 0.1);
+                border: 1px solid rgba(239, 68, 68, 0.3);
+                color: #f87171;
+                padding: 0.75rem 1rem;
+                border-radius: 0.5rem;
+                font-size: 0.875rem;
+                margin-bottom: 1.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                text-align: left;
+            }
+
+            .error-message i {
+                font-size: 1rem;
+                flex-shrink: 0;
+            }
+
+            .discord-btn {
+                background-color: var(--discord-color);
+                color: white;
+                font-weight: 600;
+                font-size: 1rem;
+                padding: 0.875rem 1.5rem;
+                border-radius: 0.5rem;
+                width: 100%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.75rem;
+                text-decoration: none;
+                transition: opacity 0.2s;
+                border: none;
+                cursor: pointer;
+                margin: 1.5rem 0 1rem;
+            }
+
+            .discord-btn:hover {
+                opacity: 0.9;
+            }
+
+            .discord-btn i {
+                font-size: 1.25rem;
+            }
+
+            .security-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                background-color: rgba(16, 185, 129, 0.1);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+                color: #34d399;
+                padding: 0.5rem 1rem;
+                border-radius: 2rem;
+                font-size: 0.8rem;
+                margin: 1rem 0;
+            }
+
+            .security-badge i {
+                font-size: 0.9rem;
+            }
+
+            .footer-text {
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                margin-top: 1rem;
+            }
+
+            .footer-text a {
+                color: var(--primary-color);
+                text-decoration: underline;
+                transition: opacity 0.2s;
+            }
+
+            .footer-text a:hover {
+                opacity: 0.8;
+            }
+
+            .discord-btn.loading {
+                pointer-events: none;
+                opacity: 0.7;
+            }
+
+            .discord-btn.loading i {
+                animation: spin 1s linear infinite;
+            }
+
+            .support-optin {
+                margin: 0.75rem 0 1.1rem;
+                border: 1px solid rgba(139, 92, 246, 0.25);
+                background: rgba(139, 92, 246, 0.08);
+                border-radius: 0.75rem;
+                padding: 0.85rem 0.9rem;
+                text-align: left;
+            }
+
+            .support-optin-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.8rem;
+            }
+
+            .support-optin-label {
+                font-size: 0.92rem;
+                font-weight: 600;
+                color: #e5e7eb;
+                line-height: 1.35;
+            }
+
+            .support-optin-sub {
+                margin-top: 0.35rem;
+                font-size: 0.78rem;
+                color: #a5b4fc;
+                line-height: 1.4;
+            }
+
+            .support-switch {
+                position: relative;
+                width: 48px;
+                height: 28px;
+                border-radius: 999px;
+                border: 1px solid rgba(99, 102, 241, 0.45);
+                background: rgba(99, 102, 241, 0.2);
+                cursor: pointer;
+                transition: background 0.2s, border-color 0.2s;
+                flex-shrink: 0;
+            }
+
+            .support-switch::before {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: #fff;
+                transition: transform 0.2s;
+            }
+
+            .support-switch[aria-checked='true'] {
+                background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+                border-color: rgba(139, 92, 246, 0.8);
+            }
+
+            .support-switch[aria-checked='true']::before {
+                transform: translateX(20px);
+            }
+
+            .support-switch:focus-visible {
+                outline: 2px solid #8b5cf6;
+                outline-offset: 2px;
+            }
+
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            @media (max-width: 480px) {
+                .login-card {
+                    padding: 1.5rem;
+                }
+
+                h1 {
+                    font-size: 1.5rem;
+                }
+
+                .subtitle {
+                    font-size: 0.9rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="login-card">
+            <img
+                src="<%= favicon || 'Ptaszunio.ico' %>"
+                alt="Logo Ptaszunio"
+                class="logo"
+                onerror="
+                    this.onerror = null;
+                    this.src =
+                        'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22112%22%20height%3D%22112%22%20viewBox%3D%220%200%20112%20112%22%3E%3Crect%20width%3D%22112%22%20height%3D%22112%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%2256%22%20y%3D%2270%22%20font-size%3D%2256%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%3EP%3C%2Ftext%3E%3C%2Fsvg%3E';
+                "
+            />
+
+            <h1 class="text-2xl md:text-3xl font-bold gradient-text mb-2">Dostęp Wymaga Logowania</h1>
+            <p class="text-gray-400 mb-6">Aby kontynuować, zaloguj się za pomocą swojego konta Discord.</p>
+
+            <% if (locals.error_msg && error_msg.length > 0) { %>
+            <div class="error-message" role="alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span><%- error_msg %></span>
+            </div>
+            <% } %>
+
+            <a href="/auth/discord" class="discord-btn" id="discordBtn">
+                <i class="fab fa-discord"></i>
+                <span>Zaloguj się przez Discord</span>
+            </a>
+
+            <div class="support-optin">
+                <div class="support-optin-row">
+                    <div class="support-optin-label">Dołącz automatycznie do serwera supportu</div>
+                    <button type="button" id="supportJoinSwitch" class="support-switch" role="switch" aria-checked="true" aria-label="Automatyczne dołączenie do supportu"></button>
+                </div>
+                <div class="support-optin-sub">
+                    Domyślnie włączone. Po logowaniu dodamy Cię do supportu tylko jeśli opcja jest aktywna.
+                </div>
+                <input type="hidden" id="supportJoinInput" value="1" />
+            </div>
+
+            <div class="security-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Bezpieczne logowanie przez Discord</span>
+            </div>
+
+            <p class="footer-text">
+                Klikając przycisk, zostaniesz przekierowany do strony autoryzacji Discord.
+                <br />
+                <a href="/">Powrót na stronę główną</a>
+            </p>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const discordBtn = document.getElementById('discordBtn');
+                const supportJoinSwitch = document.getElementById('supportJoinSwitch');
+                const supportJoinInput = document.getElementById('supportJoinInput');
+                let returnToUrl = '<%= returnTo || "/" %>';
+                if (returnToUrl === '/') {
+                    const storedReturnTo = sessionStorage.getItem('loginReturnTo');
+                    if (storedReturnTo && storedReturnTo !== '/login') {
+                        returnToUrl = storedReturnTo;
+                        sessionStorage.removeItem('loginReturnTo');
+                    } else if (document.referrer && !document.referrer.includes('/login') && !document.referrer.includes('/auth/')) {
+                        try {
+                            const referrerUrl = new URL(document.referrer);
+                            if (referrerUrl.hostname === window.location.hostname) {
+                                returnToUrl = referrerUrl.pathname + referrerUrl.search;
+                            }
+                        } catch (e) {}
+                    }
+                }
+                const updateDiscordAuthUrl = () => {
+                    const autoJoinSupport = supportJoinInput?.value === '1' ? '1' : '0';
+                    discordBtn.href = `/auth/discord?returnTo=${encodeURIComponent(returnToUrl)}&autoJoinSupport=${autoJoinSupport}`;
+                };
+
+                const setSupportJoinSwitch = (enabled) => {
+                    if (supportJoinInput) supportJoinInput.value = enabled ? '1' : '0';
+                    if (supportJoinSwitch) supportJoinSwitch.setAttribute('aria-checked', enabled ? 'true' : 'false');
+                    updateDiscordAuthUrl();
+                };
+
+                if (supportJoinSwitch) {
+                    supportJoinSwitch.addEventListener('click', () => {
+                        const isEnabled = supportJoinSwitch.getAttribute('aria-checked') === 'true';
+                        setSupportJoinSwitch(!isEnabled);
+                    });
+                    supportJoinSwitch.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            const isEnabled = supportJoinSwitch.getAttribute('aria-checked') === 'true';
+                            setSupportJoinSwitch(!isEnabled);
+                        }
+                    });
+                }
+
+                setSupportJoinSwitch(true);
+                discordBtn.addEventListener('click', function (e) {
+                    this.classList.add('loading');
+                    const icon = this.querySelector('i');
+                    const text = this.querySelector('span');
+
+                    icon.className = 'fas fa-spinner';
+                    text.textContent = 'Przekierowywanie...';
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        discordBtn.click();
+                    }
+                });
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', function () {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+        <%- include('partials/toast') %>
+    </body>
+</html>

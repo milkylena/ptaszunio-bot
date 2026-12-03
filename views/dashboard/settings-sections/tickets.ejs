@@ -1,0 +1,186 @@
+<section id="section-tickets" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                System Ticketów
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="ticket-config-form" class="section-form subtle-panel mb-4">
+                        <h3 class="text-sm font-semibold text-white"> Ustawienia globalne ticketów</h3>
+                        <div class="field-block">
+                            <label class="field-label">Kanał transkrypcji (HTML)</label>
+                            <select id="ticket-transcript-channel" class="form-input">
+                                <option value="">-- Wyłącz transkrypcje --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                            <p class="field-description">Po zamknięciu ticketu bot wyśle plik HTML z wiadomościami i załącznikami.</p>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Przejmowanie ticketów</label>
+                            <label class="switch-line">
+                                <input type="checkbox" id="ticket-claim-enabled" data-switch="1">
+                                Włącz możliwość przejęcia ticketu przez administrację
+                            </label>
+                            <p class="field-description">Pozwala przypisać ticket do jednego opiekuna, żeby uniknąć chaosu.</p>
+                        </div>
+
+                        <div class="flex justify-end mt-4">
+                            <button type="submit" class="btn btn-primary">Zapisz ustawienia globalne</button>
+                        </div>
+                    </form>
+
+                    <div id="tickets-list" class="space-y-3 mb-6">
+                        <% if (!ticketPanels || ticketPanels.length === 0) { %>
+                            <p class="text-gray-500 text-sm italic" id="tickets-empty-msg">Brak paneli ticketów. Utwórz pierwszy poniżej.</p>
+                        <% } else { %>
+                            <p class="text-xs text-gray-500 mb-2">Kliknij panel, aby go edytować lub wysłać do kanału.</p>
+                            <% ticketPanels.forEach(panel => { %>
+                                <div class="ticket-panel-item bg-[#1a1a2e] border border-[#2a2a3e] rounded-lg p-4" data-ticket-id="<%= panel.friendlyId %>">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <span class="font-semibold text-white"><%= panel.friendlyId %></span>
+                                            <span class="text-xs text-gray-500 ml-2">kanał: <code><%= panel.channelsyntxname %></code></span>
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <button class="btn btn-sm btn-secondary ticket-edit-btn" data-id="<%= panel.friendlyId %>"
+                                                data-channelsyntxname="<%= panel.channelsyntxname %>"
+                                                data-category="<%= panel.category || '' %>"
+                                                data-mentions="<%= (panel.mentions || '').replace(/<@&(\d+)>/g, '$1').replace(/, /g, ',') %>"
+                                                data-cperms="<%= panel.cperms || 0 %>"
+                                                data-color="<%= panel.color != null ? '#' + (panel.color).toString(16).padStart(6,'0') : '' %>">
+                                                 Edytuj
+                                            </button>
+                                            <a class="btn btn-sm btn-secondary" href="/dashboard/<%= guildId %>/compv2-editor/ticket_<%= panel.friendlyId %>">
+                                                 Start ticketu
+                                            </a>
+                                            <a class="btn btn-sm btn-secondary" href="/dashboard/<%= guildId %>/compv2-editor/ticket_panel_<%= panel.friendlyId %>">
+                                                 Panel otwierający
+                                            </a>
+                                            <button class="btn btn-sm btn-danger ticket-delete-btn" data-id="<%= panel.friendlyId %>">
+                                                
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="ticket-send-panel mt-3 hidden">
+                                        <div class="flex gap-2 items-end">
+                                            <div class="flex-1">
+                                                <label class="block text-xs text-gray-400 mb-1">Wyślij przycisk do kanału</label>
+                                                <select class="form-input text-sm ticket-send-channel-select">
+                                                    <option value="">-- Wybierz kanał --</option>
+                                                    <% textChannels?.forEach(channel => { %>
+                                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                                    <% }) %>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs text-gray-400 mb-1">Etykieta przycisku</label>
+                                                <input type="text" class="form-input text-sm ticket-send-label-input" placeholder="Utwórz ticket" maxlength="80">
+                                            </div>
+                                            <button class="btn btn-primary ticket-send-btn" data-id="<%= panel.friendlyId %>">
+                                                 Wyślij
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="text-xs text-indigo-400 hover:text-indigo-300 mt-2 ticket-toggle-send-btn" data-id="<%= panel.friendlyId %>">
+                                        Wyślij panel do kanału
+                                    </button>
+                                </div>
+                            <% }) %>
+                        <% } %>
+                    </div>
+
+                    <div id="ticket-form-wrap" class="border border-[#2a2a3e] rounded-lg p-4 bg-[#16162a]">
+                        <h3 class="text-sm font-semibold text-white mb-4" id="ticket-form-title"> Nowy panel ticketów</h3>
+                        <form id="ticket-form" class="space-y-4">
+                            <input type="hidden" id="ticket-editing-id" value="">
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Identyfikator panelu <span class="text-red-400">*</span></label>
+                                    <input type="text" id="ticket-friendlyId" name="friendlyId" class="form-input" placeholder="np. support" minlength="5" maxlength="20" pattern="[a-z1-9.\-_]+" required>
+                                    <p class="field-description">5-20 znaków: małe litery, cyfry 1-9, <code>.</code> <code>-</code> <code>_</code>. Unikalny dla serwera.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Szablon nazwy kanału <span class="text-red-400">*</span></label>
+                                    <input type="text" id="ticket-channelsyntxname" name="channelsyntxname" class="form-input" placeholder="ticket-{{user}}" maxlength="100" required>
+                                    <p class="field-description">Użyj <code>{{user}}</code> dla nazwy użytkownika.</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Kategoria dla kanałów</label>
+                                    <select id="ticket-category" name="categoryId" class="form-input">
+                                        <option value="">-- Brak kategorii --</option>
+                                        <% categories?.forEach(cat => { %>
+                                            <option value="<%= cat.id %>"><%= cat.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Kolor akcentu (hex)</label>
+                                    <input type="color" id="ticket-color" name="color" class="form-input h-10" value="#5865f2">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Role wsparcia (ping + dostęp)</label>
+                                <div id="ticket-roles-wrap" class="space-y-2">
+                                    <div class="flex gap-2 ticket-role-row">
+                                        <select class="form-input flex-1 ticket-role-select">
+                                            <option value="">-- Brak --</option>
+                                            <% roles?.forEach(role => { %>
+                                                <% if(role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="ticketAddRole()">Dodaj rolę</button>
+                                    </div>
+                                </div>
+                                <p class="field-description">Maksymalnie 5 ról.</p>
+                            </div>
+
+                            <div>
+                                <label class="field-label">Dodatkowe uprawnienia zgłaszającego</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="ticket-perm-attachfiles" class="rounded" data-switch="1"> Załączniki
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="ticket-perm-embedlinks" class="rounded" data-switch="1"> Embedy
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="ticket-perm-reactions" class="rounded" data-switch="1"> Reakcje
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Wiadomość startowa ticketa (CompV2)</label>
+                                <div class="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
+                                    <p class="text-sm text-gray-200">Po zapisaniu panelu użyj dedykowanego edytora wizualnego CompV2 dla tego panelu.</p>
+                                    <a id="ticket-compv2-link" href="#" class="inline-flex items-center gap-2 mt-3 px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors hidden">
+                                        
+                                        Otwórz Edytor CompV2 dla tego panelu
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button type="submit" class="btn btn-primary" id="ticket-submit-btn">
+                                     Zapisz panel
+                                </button>
+                                <button type="button" class="btn btn-secondary hidden" id="ticket-cancel-edit-btn" onclick="ticketCancelEdit()">
+                                    Anuluj
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>

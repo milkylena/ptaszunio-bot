@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+
+        <title><%= seoTitle %> — Serwer Discord | Ptaszunio</title>
+        <meta name="description" content="<%= seoDescription %>" />
+          <% const _sTags = Array.isArray(tags) ? tags : (typeof tags === 'string' ? tags.split(',').map(t => t.trim()).filter(Boolean) : []);
+              const _sKeywords = ['discord serwer', namee + ' discord', 'dołącz ' + namee, 'serwer ' + namee, 'polskie serwery discord', 'katalog discord ptaszunio', ..._sTags].join(', '); %>
+        <meta name="keywords" content="<%= _sKeywords %>" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="revisit-after" content="7 days" />
+
+        <link rel="canonical" href="<%= seoUrl %>" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="<%= seoUrl %>" />
+        <meta property="og:site_name" content="Ptaszunio — Katalog Serwerów Discord" />
+        <meta property="og:title" content="<%= seoTitle %> — Serwer Discord" />
+        <meta property="og:description" content="<%= seoDescription %>" />
+        <meta property="og:image" content="<%= seoImage %>" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="<%= namee %> — baner serwera Discord" />
+        <meta property="og:locale" content="pl_PL" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@ptaszunio" />
+        <meta name="twitter:title" content="<%= seoTitle %> — Serwer Discord" />
+        <meta name="twitter:description" content="<%= seoDescription %>" />
+        <meta name="twitter:image" content="<%= seoImage %>" />
+        <meta name="twitter:image:alt" content="<%= namee %> Discord" />
+
+        <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "name": "<%= namee.replace(/"/g, '\\"') %>",
+              "description": "<%= seoDescription.replace(/"/g, '\\"') %>",
+              "url": "<%= seoUrl %>",
+              "logo": "<%= seoImage %>",
+              "image": "<%= seoImage %>",
+              "sameAs": ["<%= seoUrl %>"],
+              "memberOf": {
+                "@type": "WebSite",
+                "name": "Ptaszunio",
+                "url": "<%= instance.siteUrl %>"
+              }
+            }
+        </script>
+
+        <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Ptaszunio",
+                  "item": "<%= instance.siteUrl %>"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Katalog",
+                  "item": "<%= instance.siteUrl %>/catalog"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "name": "<%= namee.replace(/"/g, '\\"') %>",
+                  "item": "<%= seoUrl %>"
+                }
+              ]
+            }
+        </script>
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/lightgallery.min.css" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/lightgallery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/thumbnail/lg-thumbnail.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.2/plugins/zoom/lg-zoom.min.js"></script>
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+                --warning: #f59e0b;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                transition: all 0.2s ease;
+                padding: 1.5rem;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                font-size: 1rem;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .btn-secondary {
+                background: #1e1e2a;
+                color: var(--text-light);
+                border: 1px solid var(--border-color);
+            }
+
+            .btn-secondary:hover {
+                background: #2a2a3a;
+            }
+
+            .btn-favorite-active {
+                background: rgba(239, 68, 68, 0.18);
+                border: 1px solid rgba(239, 68, 68, 0.4);
+                color: #fecaca;
+            }
+
+            .btn-sm {
+                padding: 0.5rem 1rem;
+                font-size: 0.875rem;
+            }
+
+            .header-bg {
+                height: 30vh;
+                min-height: 250px;
+                max-height: 350px;
+                background-size: cover;
+                background-position: center;
+                position: relative;
+                margin-bottom: 2rem;
+            }
+
+            @media (min-width: 768px) {
+                .header-bg {
+                    height: 35vh;
+                    min-height: 300px;
+                    max-height: 400px;
+                }
+            }
+
+            .overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(to bottom, transparent, var(--dark-bg));
+            }
+
+            .server-container {
+                max-width: 1280px;
+                margin: -4rem auto 0;
+                padding: 0 1rem;
+                position: relative;
+                z-index: 10;
+            }
+
+            @media (min-width: 768px) {
+                .server-container {
+                    margin-top: -5rem;
+                }
+            }
+
+            .server-icon-wrapper {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin-bottom: 1.5rem;
+            }
+
+            .server-icon {
+                width: 6rem;
+                height: 6rem;
+                border-radius: 50%;
+                border: 4px solid var(--primary-color);
+                object-fit: cover;
+                margin-bottom: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .server-icon {
+                    width: 8rem;
+                    height: 8rem;
+                }
+            }
+
+            .premium-badge {
+                background: linear-gradient(135deg, #fbbf24, #f59e0b);
+                color: #78350f;
+                padding: 0.25rem 1rem;
+                border-radius: 2rem;
+                font-size: 0.875rem;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .similar-placeholder {
+                width: 3rem;
+                height: 3rem;
+                border-radius: 9999px;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+            }
+
+            .description-text {
+                color: var(--text-muted);
+                line-height: 1.7;
+                font-size: 0.95rem;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                hyphens: auto;
+            }
+
+            .server-hero-card,
+            .info-compact-card {
+                padding: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .server-hero-card,
+                .info-compact-card {
+                    padding: 1.2rem;
+                }
+            }
+
+            .description-shell {
+                position: relative;
+                overflow: hidden;
+                transition: max-height 0.25s ease;
+            }
+
+            @media (min-width: 768px) {
+                .description-text {
+                    font-size: 1rem;
+                }
+            }
+
+            .description-text strong {
+                color: var(--text-light);
+            }
+
+            .description-text a {
+                color: var(--primary-color);
+                text-decoration: underline;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .description-text a:hover {
+                color: #9f7aea;
+            }
+
+            .info-compact-card h3 {
+                margin-bottom: 0.95rem;
+            }
+
+            .info-compact-card h4 {
+                margin-bottom: 0.55rem;
+                font-size: 0.72rem;
+                letter-spacing: 0.06em;
+            }
+
+            .info-compact-card .stat-item {
+                padding: 0.62rem 0.72rem;
+                border-radius: 0.65rem;
+            }
+
+            .info-compact-card .owner-row {
+                padding: 0.55rem 0.7rem;
+            }
+
+            .info-compact-card .owner-avatar {
+                width: 2.35rem;
+                height: 2.35rem;
+            }
+
+            .stat-item {
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.75rem;
+                padding: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: border-color 0.2s;
+            }
+
+            .stat-item:hover {
+                border-color: var(--primary-color);
+            }
+
+            .stat-item i {
+                color: var(--primary-color);
+                width: 1.5rem;
+            }
+
+            .emoji-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 0.5rem;
+                max-height: 8rem;
+                overflow-y: auto;
+                padding: 0.25rem;
+            }
+
+            .emoji-grid.expanded {
+                max-height: 18rem;
+            }
+
+            .social-share-row {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .social-share-btn {
+                width: 2.75rem;
+                height: 2.75rem;
+                min-width: 2.75rem;
+                border-radius: 9999px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid var(--border-color);
+                background: #1e1e2a;
+                color: var(--text-light);
+                transition: all 0.2s ease;
+                text-decoration: none;
+            }
+
+            .social-share-btn:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                color: #fff;
+            }
+
+            .emoji-item {
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.5rem;
+                padding: 0.5rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .emoji-item img {
+                width: 1.5rem;
+                height: 1.5rem;
+                object-fit: contain;
+            }
+
+            .tag {
+                background-color: rgba(139, 92, 246, 0.1);
+                border: 1px solid rgba(139, 92, 246, 0.3);
+                color: var(--primary-color);
+                padding: 0.25rem 0.75rem;
+                border-radius: 2rem;
+                font-size: 0.875rem;
+            }
+
+            .review-card {
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 0.58rem 0.66rem;
+                margin-bottom: 0.45rem;
+                transition: all 0.2s;
+                position: relative;
+            }
+
+            .review-card:hover {
+                border-color: var(--primary-color);
+            }
+
+            .review-card::before {
+                content: '';
+                position: absolute;
+                left: -0.5rem;
+                top: 0.55rem;
+                width: 0.25rem;
+                height: calc(100% - 1.1rem);
+                background: linear-gradient(180deg, #8b5cf6, #6366f1);
+                border-radius: 9999px;
+                opacity: 0;
+                transition: opacity 0.2s ease;
+            }
+
+            .review-card:hover::before {
+                opacity: 0.85;
+            }
+
+            .reviews-overview {
+                background: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.9rem;
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .reviews-overview-row {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                margin-bottom: 0.45rem;
+            }
+
+            .reviews-overview-row:last-child {
+                margin-bottom: 0;
+            }
+
+            .reviews-overview-label {
+                min-width: 2rem;
+                color: #d1d5db;
+                font-size: 0.85rem;
+            }
+
+            .reviews-overview-bar {
+                flex: 1;
+                height: 0.55rem;
+                border-radius: 9999px;
+                background: #111827;
+                overflow: hidden;
+            }
+
+            .reviews-overview-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+            }
+
+            .reviews-overview-count {
+                min-width: 1.5rem;
+                text-align: right;
+                color: #9ca3af;
+                font-size: 0.85rem;
+            }
+
+            .review-avatar {
+                width: 2.05rem;
+                height: 2.05rem;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid var(--primary-color);
+            }
+
+            .review-user-info {
+                display: flex;
+                align-items: center;
+                gap: 0.38rem;
+                margin-bottom: 0.22rem;
+            }
+
+            .user-badges {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                margin-top: 0.25rem;
+            }
+
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.25rem;
+                padding: 0.125rem 0.5rem;
+                border-radius: 0.25rem;
+                font-size: 0.75rem;
+                font-weight: 600;
+            }
+
+            .badge-owner {
+                background: linear-gradient(135deg, #fbbf24, #f59e0b);
+                color: #78350f;
+            }
+
+            .badge-developer {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .badge-support {
+                background: linear-gradient(135deg, #10b981, #059669);
+                color: white;
+            }
+
+            .badge-premium {
+                background: linear-gradient(135deg, #ec4899, #db2777);
+                color: white;
+            }
+
+            .star-rating {
+                display: flex;
+                gap: 0.5rem;
+                font-size: 2rem;
+                justify-content: center;
+                margin: 1rem 0;
+            }
+
+            .star-rating i {
+                cursor: pointer;
+                color: #4b5563;
+                transition: all 0.2s;
+            }
+
+            .star-rating i:hover,
+            .star-rating i.active {
+                color: #fbbf24;
+                transform: scale(1.1);
+            }
+
+            .star-rating i.half {
+                position: relative;
+            }
+
+            .star-rating i.half::before {
+                content: '\f005';
+                position: absolute;
+                width: 50%;
+                overflow: hidden;
+                color: #fbbf24;
+            }
+
+            .review-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .review-user {
+                font-weight: 600;
+                color: var(--text-light);
+            }
+
+            .review-rating {
+                color: #fbbf24;
+            }
+
+            .review-content {
+                color: var(--text-muted);
+                line-height: 1.35;
+                margin-bottom: 0.2rem;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                font-size: 0.9rem;
+            }
+
+            .discord-emoji-inline {
+                width: 1.15em;
+                height: 1.15em;
+                vertical-align: -0.2em;
+                object-fit: contain;
+                display: inline-block;
+                margin: 0 0.03em;
+            }
+
+            .review-card .btn.btn-sm {
+                padding: 0.3rem 0.55rem;
+                font-size: 0.74rem;
+            }
+
+            .review-actions {
+                display: flex;
+                justify-content: flex-end;
+                align-items: center;
+                gap: 0.35rem;
+                margin-top: 0.18rem;
+            }
+
+            .review-action-btn {
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 0.45rem;
+                border: 1px solid var(--border-color);
+                background: #171725;
+                color: #d1d5db;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-decoration: none;
+                cursor: pointer;
+                transition: all 0.18s ease;
+                padding: 0;
+                font-size: 0.75rem;
+            }
+
+            .review-action-btn:hover {
+                border-color: var(--primary-color);
+                color: #fff;
+                transform: translateY(-1px);
+            }
+
+            .review-action-btn.is-danger {
+                color: #fca5a5;
+                border-color: rgba(239, 68, 68, 0.35);
+                background: rgba(239, 68, 68, 0.08);
+            }
+
+            .review-action-btn.is-danger:hover {
+                color: #fecaca;
+                border-color: rgba(239, 68, 68, 0.6);
+            }
+
+            .review-date {
+                font-size: 0.8rem;
+                color: var(--text-muted);
+                cursor: help;
+                border-bottom: 1px dashed rgba(156, 163, 175, 0.45);
+                display: inline-flex;
+                align-items: center;
+            }
+
+            .review-reply {
+                background-color: var(--dark-bg);
+                border-left: 3px solid var(--primary-color);
+                border-radius: 0.5rem;
+                padding: 0.55rem;
+                margin-top: 0.45rem;
+                margin-left: 0.38rem;
+            }
+
+            .reply-user-info {
+                display: flex;
+                align-items: center;
+                gap: 0.45rem;
+                margin-bottom: 0.2rem;
+            }
+
+            .reply-avatar {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 2px solid var(--primary-color);
+            }
+
+            .reply-form-container {
+                margin-top: 1rem;
+                padding: 1rem;
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.75rem;
+            }
+
+            .reply-header {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .reply-author {
+                color: var(--primary-color);
+                font-weight: 600;
+            }
+
+            .reply-content {
+                color: var(--text-muted);
+                font-size: 0.86rem;
+                line-height: 1.35;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .server-hero-card h1,
+            .review-user,
+            .reply-author,
+            .user-mini-card-name,
+            .tag {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            #successToast,
+            #errorToast {
+                max-width: min(92vw, 520px);
+            }
+
+            #successToast span,
+            #errorToast span {
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+
+            .form-input,
+            .form-select {
+                width: 100%;
+                padding: 0.75rem 1rem;
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.5rem;
+                color: var(--text-light);
+                font-size: 1rem;
+                transition: border-color 0.2s;
+            }
+
+            .form-input:focus,
+            .form-select:focus {
+                outline: none;
+                border-color: var(--primary-color);
+            }
+
+            textarea.form-input {
+                resize: vertical;
+                min-height: 100px;
+            }
+
+            .grid-2 {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            @media (min-width: 1024px) {
+                .grid-2 {
+                    grid-template-columns: 2fr 1fr;
+                }
+            }
+
+            .online-widget {
+                position: fixed;
+                bottom: 1rem;
+                right: 1rem;
+                background: var(--dark-card);
+                border: 1px solid var(--primary-color);
+                border-radius: 2rem;
+                padding: 0.5rem 1rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.875rem;
+                z-index: 40;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            }
+
+            @media (min-width: 768px) {
+                .online-widget {
+                    bottom: 2rem;
+                    right: 2rem;
+                }
+            }
+
+            .online-dot {
+                width: 0.5rem;
+                height: 0.5rem;
+                background: var(--success-color);
+                border-radius: 50%;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(90deg, #8b5cf6, #6366f1);
+                z-index: 100;
+                transition: width 0.1s;
+            }
+
+            .cookie-consent {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: var(--dark-card);
+                border-top: 1px solid var(--border-color);
+                padding: 1rem;
+                z-index: 50;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            .sort-btn,
+            .rating-filter {
+                padding: 0.5rem 0.75rem;
+                border: 1px solid var(--border-color);
+                background: #1e1e2a;
+                color: var(--text-light);
+                border-radius: 0.5rem;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+            .sort-btn:hover,
+            .rating-filter:hover {
+                border-color: var(--primary-color);
+                background: rgba(139, 92, 246, 0.1);
+            }
+
+            .sort-active,
+            .rating-filter-active {
+                background: var(--primary-color);
+                color: white;
+                border-color: var(--primary-color);
+            }
+
+            .user-mini-card {
+                position: absolute;
+                background: var(--dark-card);
+                border: 1px solid var(--primary-color);
+                border-radius: 0.75rem;
+                padding: 1rem;
+                min-width: 220px;
+                z-index: 100;
+                box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3);
+                animation: slideInMini 0.2s ease;
+            }
+
+            @keyframes slideInMini {
+                from {
+                    opacity: 0;
+                    transform: translateY(-5px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .user-mini-card-avatar {
+                width: 4rem;
+                height: 4rem;
+                border-radius: 50%;
+                border: 2px solid var(--primary-color);
+                margin-bottom: 0.5rem;
+            }
+
+            .user-mini-card-name {
+                font-weight: 600;
+                font-size: 0.95rem;
+                margin-bottom: 0.5rem;
+                color: var(--text-light);
+            }
+
+            .user-mini-card-stat {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 0.85rem;
+                color: var(--text-muted);
+                margin-bottom: 0.25rem;
+            }
+
+            .user-mini-card-stat i {
+                color: var(--primary-color);
+                width: 1rem;
+            }
+
+            .user-avatar-link {
+                text-decoration: none;
+                position: relative;
+            }
+
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+
+            :root {
+                --pt-page-0: #06080f;
+                --pt-page-1: #090c1a;
+                --pt-page-2: #0d1020;
+                --pt-accent: #6366f1;
+                --pt-border: rgba(99, 102, 241, 0.22);
+                --pt-card-bg: rgba(13, 16, 32, 0.94);
+                --pt-text-main: #e2e8f0;
+                --pt-text-dim: #64748b;
+            }
+
+            body {
+                background:
+                    conic-gradient(from 210deg at 14% 58%, rgba(99, 102, 241, 0.1) 0deg, transparent 85deg),
+                    conic-gradient(from 10deg at 86% 24%, rgba(236, 72, 153, 0.08) 0deg, transparent 90deg),
+                    linear-gradient(160deg, var(--pt-page-1) 0%, var(--pt-page-2) 48%, var(--pt-page-0) 100%);
+                color: var(--pt-text-main);
+            }
+
+            .header-bg { border-bottom: 1px solid var(--pt-border); }
+
+            .overlay {
+                background:
+                    linear-gradient(to bottom, rgba(9, 12, 26, 0.05), rgba(9, 12, 26, 0.78) 58%, rgba(6, 8, 15, 0.98) 100%),
+                    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(99, 102, 241, 0.03) 40px),
+                    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(99, 102, 241, 0.03) 40px);
+            }
+
+            .card {
+                background: var(--pt-card-bg);
+                border: 1px solid var(--pt-border);
+                border-radius: 10px;
+                box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+                backdrop-filter: blur(10px);
+            }
+
+            .card:hover {
+                border-color: rgba(99, 102, 241, 0.5);
+                box-shadow: 0 22px 55px rgba(6, 8, 20, 0.55);
+            }
+
+            .server-icon {
+                border-color: rgba(99, 102, 241, 0.9);
+                box-shadow: 0 8px 28px rgba(6, 8, 20, 0.48);
+            }
+
+            .description-text,
+            .review-content,
+            .reply-content,
+            .reviews-overview-count,
+            .review-date,
+            .reply-date {
+                color: var(--pt-text-dim);
+            }
+
+            .stat-item,
+            .reviews-overview,
+            #review-controls,
+            .review-card,
+            .review-reply,
+            .reply-form-container,
+            .owner-row,
+            .emoji-item,
+            .social-share-btn {
+                background-color: rgba(10, 13, 27, 0.92);
+                border-color: rgba(99, 102, 241, 0.2);
+            }
+
+            .stat-item:hover,
+            .review-card:hover,
+            .social-share-btn:hover,
+            .sort-btn:hover,
+            .rating-filter:hover {
+                border-color: rgba(99, 102, 241, 0.55);
+            }
+
+            .btn {
+                border-radius: 7px;
+                font-weight: 800;
+                letter-spacing: 0.01em;
+            }
+
+            .btn-primary {
+                background: #6366f1;
+                border: 1px solid #6366f1;
+                box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+            }
+
+            .btn-primary:hover {
+                background: #4f46e5;
+                opacity: 1;
+            }
+
+            .btn-secondary {
+                background: rgba(99, 102, 241, 0.1);
+                border: 1px solid rgba(99, 102, 241, 0.34);
+                color: #c7d2fe;
+            }
+
+            .btn-secondary:hover {
+                background: rgba(99, 102, 241, 0.2);
+            }
+
+            .tag,
+            .badge,
+            .sort-btn,
+            .rating-filter {
+                border-radius: 5px;
+            }
+
+            .tag {
+                background: rgba(99, 102, 241, 0.1);
+                border-color: rgba(99, 102, 241, 0.45);
+                color: #c7d2fe;
+            }
+
+            .sort-active,
+            .rating-filter-active {
+                background: #6366f1;
+                border-color: #6366f1;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <div class="scroll-progress" id="scrollProgress"></div>
+        <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <div class="header-bg" style="background-image: url('<%= background %>')">
+            <div class="overlay"></div>
+        </div>
+
+        <main class="flex-grow">
+            <% if (message) { %>
+            <div
+                style="
+                    position: fixed;
+                    top: 5rem;
+                    right: 1.5rem;
+                    z-index: 50;
+                    background: rgba(16, 185, 129, 0.95);
+                    border: 1px solid rgba(16, 185, 129, 0.5);
+                    color: #d1fae5;
+                    padding: 0.9rem 1.2rem;
+                    border-radius: 0.75rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    min-width: 220px;
+                    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+                "
+                id="successToast"
+            >
+                <span>
+                    <i class="fas fa-check-circle"></i>
+                    <%= message %>
+                </span>
+                <button
+                    onclick="document.getElementById('successToast').remove()"
+                    style="background: transparent; border: none; color: inherit; cursor: pointer; font-size: 1rem"
+                >
+                    &times;
+                </button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const toast = document.getElementById('successToast');
+                    if (toast) toast.remove();
+                }, 3500);
+            </script>
+            <% } %> <% if (error) { %>
+            <div
+                style="
+                    position: fixed;
+                    top: 5rem;
+                    right: 1.5rem;
+                    z-index: 50;
+                    background: rgba(239, 68, 68, 0.95);
+                    border: 1px solid rgba(239, 68, 68, 0.6);
+                    color: #fecaca;
+                    padding: 0.9rem 1.2rem;
+                    border-radius: 0.75rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    min-width: 220px;
+                    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+                "
+                id="errorToast"
+            >
+                <span>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <%= error %>
+                </span>
+                <button
+                    onclick="document.getElementById('errorToast').remove()"
+                    style="background: transparent; border: none; color: inherit; cursor: pointer; font-size: 1rem"
+                >
+                    &times;
+                </button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const toast = document.getElementById('errorToast');
+                    if (toast) toast.remove();
+                }, 3500);
+            </script>
+            <% } %>
+            <div class="server-container">
+                <div class="grid-2">
+                    <div class="card server-hero-card">
+                        <div class="server-icon-wrapper">
+                            <img
+                                src="<%= icon || 'Ptaszunio.ico' %>"
+                                alt="Ikona serwera <%= namee %>"
+                                class="server-icon"
+                                onerror="
+                                    this.onerror = null;
+                                    this.src =
+                                        'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22128%22%20height%3D%22128%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%2264%22%20y%3D%2280%22%20font-size%3D%2264%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%3E<%= namee.charAt(0).toUpperCase() %>%3C%2Ftext%3E%3C%2Fsvg%3E';
+                                "
+                            />
+                            <% if (isPremium) { %>
+                            <span class="premium-badge">
+                                <i class="fas fa-crown"></i>
+                                Premium
+                            </span>
+                            <% } %>
+                        </div>
+
+                        <h1 class="text-2xl md:text-3xl font-bold text-center mb-3"><%= namee %></h1>
+                        <% const rawServerDescription = content ? String(content) : ''; %>
+                        <div id="serverDescriptionShell" class="description-shell">
+                            <div class="description-text" id="serverDescriptionText">
+                                <%- rawServerDescription ? rawServerDescription.replace(/\n/g, '<br />') : 'Ten serwer Discord nie posiada jeszcze opisu. Dołącz, aby odkryć jego tajemnice!' %>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card info-compact-card">
+                        <% const reviewsCount = Array.isArray(reviews) ? reviews.length : 0; %> <% const avgRating = reviewsCount ? (reviews.reduce((sum,
+                        review) => sum + (Number(review.rating) || 0), 0) / reviewsCount).toFixed(1) : null; %>
+                        <h3 class="text-lg font-bold text-center">Informacje o Serwerze</h3>
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <div class="stat-item" style="padding: 0.75rem; flex-direction: column; align-items: flex-start; gap: 0.25rem">
+                                <span class="text-gray-400 text-xs uppercase">Ocena</span>
+                                <span class="text-white font-bold"><%= avgRating || 'Brak' %></span>
+                            </div>
+                            <div class="stat-item" style="padding: 0.75rem; flex-direction: column; align-items: flex-start; gap: 0.25rem">
+                                <span class="text-gray-400 text-xs uppercase">Recenzje</span>
+                                <span class="text-white font-bold"><%= reviewsCount %></span>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-sm font-semibold text-gray-400 uppercase">Właściciel</h4>
+                            <div class="owner-row flex items-center gap-3 bg-[#1e1e2a] rounded-lg">
+                                <% const ownerProfileUrl = ownerId ? '/profil/' + encodeURIComponent(ownerId) : null; %> <% if (ownerProfileUrl) { %>
+                                <a href="<%= ownerProfileUrl %>" class="flex items-center gap-3 w-full group">
+                                    <% } %>
+                                    <img
+                                        src="<%= ownerAvatar || 'Ptaszunio.ico' %>"
+                                        alt="Avatar Właściciela"
+                                        class="owner-avatar rounded-full border-2 border-purple-500 <%= ownerProfileUrl ? 'group-hover:border-violet-400 transition-colors' : '' %>"
+                                        onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20fill%3D%22%238b5cf6%22%2F%3E%3Ctext%20x%3D%2224%22%20y%3D%2230%22%20font-size%3D%2224%22%20text-anchor%3D%22middle%22%20fill%3D%22%23ffffff%22%20font-family%3D%22Arial%22%3E<%= ownerName ? ownerName.charAt(0).toUpperCase() : 'U' %>%3C%2Ftext%3E%3C%2Fsvg%3E';"
+                                    />
+                                    <div>
+                                        <div class="text-white font-medium <%= ownerProfileUrl ? 'group-hover:text-violet-300 transition-colors' : '' %>">
+                                            <%= ownerName || 'Nieznany' %>
+                                        </div>
+                                        <div class="text-gray-400 text-sm">Właściciel</div>
+                                    </div>
+                                    <% if (ownerProfileUrl) { %>
+                                </a>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="text-sm font-semibold text-gray-400 uppercase">Statystyki</h4>
+                            <div class="space-y-1.5">
+                                <div class="stat-item">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-users"></i>
+                                        <span class="text-gray-300">Członkowie</span>
+                                    </div>
+                                    <span class="text-white font-bold"><%= memberCount %></span>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-gem" style="color: #fbbf24"></i>
+                                        <span class="text-gray-300">Boosty</span>
+                                    </div>
+                                    <span class="text-white font-bold"><%= boostCount %></span>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-robot" style="color: #60a5fa"></i>
+                                        <span class="text-gray-300">Boty</span>
+                                    </div>
+                                    <span class="text-white font-bold"><%= botsCount %></span>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="flex items-center gap-3">
+                                        <i class="fas fa-star" style="color: #fbbf24"></i>
+                                        <span class="text-gray-300">Głosy</span>
+                                    </div>
+                                    <span class="text-white font-bold" id="voteCount"><%= item.total_votes || 0 %></span>
+                                </div>
+                            </div>
+                        </div>
+                        <% if (emojis && emojis.length > 0) { %>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-semibold text-gray-400 mb-3 uppercase">Emotki</h4>
+                            <div class="emoji-grid collapsed" id="emojiGrid">
+                                <% emojis.forEach(emoji => { %>
+                                <div class="emoji-item" title="<%= emoji.name %>">
+                                    <img src="<%= emoji.url %>" alt="<%= emoji.name %>" />
+                                </div>
+                                <% }) %>
+                            </div>
+                            <% if (emojis.length > 12) { %>
+                            <button type="button" class="btn btn-secondary btn-sm w-full mt-3" id="toggleEmojiBtn" onclick="toggleEmojiGrid()">
+                                <i class="fas fa-chevron-down"></i>
+                                Pokaż więcej emotek
+                            </button>
+                            <% } %>
+                        </div>
+                        <% } %> <% if (tags && tags.length > 0) { %>
+                        <div class="mb-6">
+                            <h4 class="text-sm font-semibold text-gray-400 mb-3 uppercase">
+                                <i class="fas"></i>
+                                Kategorie
+                            </h4>
+                            <div class="flex flex-wrap gap-2">
+                                <% const categoryIcons = { 'Gaming': 'fa-gamepad', 'Społeczność': 'fa-users', 'Muzyka': 'fa-music', 'Technologia':
+                                'fa-laptop-code', 'Edukacja': 'fa-book', 'Rozrywka': 'fa-film', 'Sport': 'fa-futbol', 'Anime/Manga': 'fa-dragon', 'Roleplaying':
+                                'fa-dungeon', 'Wirtual': 'fa-vr-cardboard', 'Inne': 'fa-star' }; tags.forEach(tag => { const icon = categoryIcons[tag] ||
+                                'fa-tag'; %>
+                                <a href="/catalog?category=serwery&subCategory=<%= encodeURIComponent(tag) %>" class="tag hover:opacity-80 transition">
+                                    <i class="fas <%= icon %>"></i>
+                                    <%= tag %>
+                                </a>
+                                <% }) %>
+                            </div>
+                        </div>
+                        <% } %>
+                        <div class="mb-6">
+                            <% if (user) { %>
+                            <button id="voteButton" onclick="vote()" class="btn btn-primary w-full" disabled>
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Sprawdzanie...
+                            </button>
+                            <div id="voteCooldown" class="text-center text-sm text-gray-400 mt-2 hidden"></div>
+                            <% } else { %>
+                            <a href="/login" class="btn btn-secondary w-full">
+                                <i class="fas fa-sign-in-alt"></i>
+                                Zaloguj się aby głosować
+                            </a>
+                            <% } %>
+                        </div>
+                        <div class="space-y-3">
+                            <a href="/out/server/<%= item.id %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-full">
+                                <i class="fab fa-discord"></i>
+                                Dołącz do Serwera
+                            </a>
+                            <% if (user) { %>
+                            <button id="favoriteButton" onclick="toggleFavorite()" class="btn btn-secondary w-full">
+                                <i class="fas fa-heart"></i>
+                                Dodaj do ulubionych
+                            </button>
+                            <% } else { %>
+                            <a href="/login" class="btn btn-secondary w-full">
+                                <i class="fas fa-heart"></i>
+                                Zaloguj się aby dodać do ulubionych
+                            </a>
+                            <% } %> <% if ((isOwner || isBotAdmin) && item && item.id) { %>
+                            <a href="/server/<%= item.id %>/edit" class="btn btn-secondary w-full">
+                                <i class="fas fa-edit"></i>
+                                Edytuj reklamę
+                            </a>
+                            <% } %>
+                            <button onclick="shareServer()" class="btn btn-secondary w-full">
+                                <i class="fas fa-share-alt"></i>
+                                Udostępnij
+                            </button>
+                            <button onclick="openReportModal('<%= item.id %>', '<%= namee %>')" class="btn btn-secondary w-full" title="Zgłoś tę reklamę">
+                                <i class="fas fa-flag"></i>
+                                Zgłoś reklamę
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (similarServers && similarServers.length > 0) { %>
+                <div class="card mt-8">
+                    <h2 class="text-2xl font-bold mb-6 text-center">Podobne Serwery</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <% similarServers.forEach(server => { %>
+                        <a href="/server/<%= server.id %>" class="block bg-[#1e1e2a] border border-[#2a2a3a] rounded-xl p-4 hover:border-purple-500 transition">
+                            <div class="flex items-center gap-3">
+                                <% if (server.icon) { %>
+                                <img
+                                    src="<%= server.icon %>"
+                                    alt="<%= server.name %>"
+                                    class="w-12 h-12 rounded-full border-2 border-purple-500"
+                                    onerror="
+                                        this.onerror = null;
+                                        this.style.display = 'none';
+                                        this.parentElement.querySelector('.server-icon-placeholder').style.display = 'flex';
+                                    "
+                                />
+                                <div class="server-icon-placeholder similar-placeholder" style="display: none"><%= server.name.charAt(0).toUpperCase() %></div>
+                                <% } else { %>
+                                <div class="server-icon-placeholder similar-placeholder"><%= server.name.charAt(0).toUpperCase() %></div>
+                                <% } %>
+                                <div class="min-w-0">
+                                    <div class="font-semibold truncate"><%= server.name %></div>
+                                    <div class="text-xs text-gray-400">
+                                        <i class="fas fa-users mr-1"></i>
+                                        <%= server.memberCount || 0 %> członków
+                                    </div>
+                                </div>
+                            </div>
+                            <% if (server.tags && server.tags.length > 0) { %>
+                            <div class="flex flex-wrap gap-1 mt-3">
+                                <% server.tags.slice(0, 3).forEach(tag => { %>
+                                <span class="tag"><%= tag %></span>
+                                <% }) %> <% if (server.tags.length > 3) { %>
+                                <span class="tag">+<%= server.tags.length - 3 %></span>
+                                <% } %>
+                            </div>
+                            <% } %>
+                        </a>
+                        <% }) %>
+                    </div>
+                </div>
+                <% } %>
+                <div class="card mt-8">
+                    <h2 class="text-2xl font-bold mb-6 text-center">Recenzje Społeczności</h2>
+                    <% const reviewStatsTotal = Array.isArray(reviews) ? reviews.length : 0; %> <% const reviewBuckets = [5, 4, 3, 2, 1].map(star => ({ star,
+                    count: (reviews || []).filter(r => Number(r.rating) === star).length })); %>
+                    <div class="reviews-overview">
+                        <% reviewBuckets.forEach(bucket => { %> <% const bucketPercent = reviewStatsTotal ? ((bucket.count / reviewStatsTotal) * 100).toFixed(1)
+                        : 0; %>
+                        <div class="reviews-overview-row">
+                            <div class="reviews-overview-label">
+                                <%= bucket.star %>
+                                <i class="fas fa-star text-yellow-400"></i>
+                            </div>
+                            <div class="reviews-overview-bar">
+                                <div class="reviews-overview-fill" data-width="<%= bucketPercent %>"></div>
+                            </div>
+                            <div class="reviews-overview-count"><%= bucket.count %></div>
+                        </div>
+                        <% }) %>
+                    </div>
+                    <div id="review-controls" class="mb-6 p-4 bg-[#1e1e2a] rounded-lg">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="flex-1">
+                                <label class="text-sm font-semibold text-gray-400 mb-2 block">Sortowanie</label>
+                                <div class="flex gap-2">
+                                    <button onclick="sortReviews('newest')" id="sort-newest" class="sort-btn sort-active flex-1" data-sort="newest">
+                                        <i class="fas fa-arrow-down"></i>
+                                        Najnowsze
+                                    </button>
+                                    <button onclick="sortReviews('rating')" id="sort-rating" class="sort-btn flex-1" data-sort="rating">
+                                        <i class="fas fa-star"></i>
+                                        Najwyżej ocenione
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <label class="text-sm font-semibold text-gray-400 mb-2 block">Filtr oceny</label>
+                                <div class="flex gap-2">
+                                    <button onclick="filterByRating('all')" id="rating-all" class="rating-filter rating-filter-active" data-rating="all">
+                                        Wszystkie
+                                    </button>
+                                    <% for(let i = 5; i >= 1; i--) { %>
+                                    <button onclick="filterByRating('<%= i %>')" id="rating-<%= i %>" class="rating-filter" data-rating="<%= i %>">
+                                        <i class="fas fa-star"></i>
+                                        <%= i %>
+                                    </button>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <% if (user) { %>
+                    <form id="review-form" class="mb-8 p-6 bg-[#1e1e2a] rounded-xl">
+                        <h3 class="text-xl font-semibold mb-4">Dodaj recenzję</h3>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-400 mb-2 text-center">Twoja Ocena</label>
+                            <div class="star-rating" id="star-rating">
+                                <i class="fas fa-star" data-rating="1"></i>
+                                <i class="fas fa-star" data-rating="2"></i>
+                                <i class="fas fa-star" data-rating="3"></i>
+                                <i class="fas fa-star" data-rating="4"></i>
+                                <i class="fas fa-star" data-rating="5"></i>
+                            </div>
+                            <input type="hidden" name="rating" id="rating-input" required />
+                            <p class="text-center text-sm text-gray-400" id="rating-text">Kliknij, aby ocenić</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-400 mb-2">Komentarz</label>
+                            <textarea
+                                name="comment"
+                                class="form-input"
+                                rows="4"
+                                placeholder="Podziel się swoimi doświadczeniami..."
+                                maxlength="500"
+                                required
+                            ></textarea>
+                            <div class="text-right text-sm text-gray-500 mt-1">
+                                <span id="char-count">0</span>
+                                /500
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full">
+                            <i class="fas fa-paper-plane"></i>
+                            Opublikuj recenzję
+                        </button>
+                    </form>
+                    <% } else { %>
+                    <div class="text-center py-8">
+                        <i class="fas fa-comments text-4xl text-gray-600 mb-4"></i>
+                        <h3 class="text-xl font-semibold mb-2">Zaloguj się, aby dodać recenzję</h3>
+                        <p class="text-gray-400 mb-4">Dołącz do dyskusji i podziel się swoją opinią</p>
+                        <a href="/login" class="btn btn-secondary w-full md:w-auto">
+                            <i class="fab fa-discord"></i>
+                            Zaloguj się przez Discord
+                        </a>
+                    </div>
+                    <% } %>
+                    <div id="reviews-list">
+                        <% if (reviews && reviews.length > 0) { %> <% reviews.forEach(review => { %>
+                        <div
+                            class="review-card"
+                            data-review-id="<%= review.reviewId %>"
+                            data-rating="<%= review.rating %>"
+                            data-created="<%= review.createdAt %>"
+                        >
+                            <% const reviewProfileUrl = review.userId ? '/profil/' + encodeURIComponent(review.userId) : null; %>
+                            <div class="review-user-info">
+                                <% if (reviewProfileUrl) { %>
+                                <a
+                                    href="<%= reviewProfileUrl %>"
+                                    title="Przejdź do profilu <%= review.userName %>"
+                                    class="user-avatar-link"
+                                    data-user-id="<%= review.userId %>"
+                                >
+                                    <% } %>
+                                    <img
+                                        src="<%= review.userAvatar || 'https://cdn.discordapp.com/embed/avatars/0.png' %>"
+                                        alt="<%= review.userName %>"
+                                        class="review-avatar user-avatar-trigger"
+                                        data-user-id="<%= review.userId %>"
+                                        data-user-name="<%= review.userName %>"
+                                        onerror="this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'"
+                                    />
+                                    <% if (reviewProfileUrl) { %>
+                                </a>
+                                <% } %>
+                                <div style="flex: 1">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+                                        <% if (reviewProfileUrl) { %>
+                                        <a href="<%= reviewProfileUrl %>" class="review-user hover:text-violet-300 transition-colors" style="margin: 0">
+                                            <%= review.userName %>
+                                        </a>
+                                        <% } else { %>
+                                        <div class="review-user" style="margin: 0"><%= review.userName %></div>
+                                        <% } %> <% if (review.badges && review.badges.length > 0) { %>
+                                        <div class="user-badges" style="margin: 0">
+                                            <% review.badges.forEach(badge => { %> <% if (badge === 'owner') { %>
+                                            <span class="badge badge-owner">
+                                                <i class="fas fa-crown"></i>
+                                                Właściciel
+                                            </span>
+                                            <% } else if (badge === 'developer') { %>
+                                            <span class="badge badge-developer">
+                                                <i class="fas fa-code"></i>
+                                                Developer
+                                            </span>
+                                            <% } else if (badge === 'support') { %>
+                                            <span class="badge badge-support">
+                                                <i class="fas fa-headset"></i>
+                                                Support
+                                            </span>
+                                            <% } else if (badge === 'premium') { %>
+                                            <span class="badge badge-premium">
+                                                <i class="fas fa-gem"></i>
+                                                Premium
+                                            </span>
+                                            <% } %> <% }) %>
+                                        </div>
+                                        <% } %>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem">
+                                        <div class="review-rating" style="margin: 0">
+                                            <% for(let i = 0; i < 5; i++) { %>
+                                            <i class="fas fa-star<%= i < review.rating ? '' : ' text-gray-600' %>"></i>
+                                            <% } %>
+                                        </div>
+                                        <div
+                                            class="review-date relative-date"
+                                            style="font-size: 0.875rem"
+                                            data-created-at="<%= review.createdAt %>"
+                                            title="<%= new Date(review.createdAt * 1000).toLocaleString('pl-PL') %>"
+                                        >
+                                            wczytywanie...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="review-content"><%= review.comment %></div>
+
+                            <div class="review-actions">
+                                <% if (user) { %>
+                                <button
+                                    class="review-action-btn"
+                                    type="button"
+                                    title="Zgłoś"
+                                    onclick="openCommentReportModal('<%= review.reviewId %>', '<%= review.userName %>')"
+                                >
+                                    <i class="fas fa-flag"></i>
+                                </button>
+                                <% } else { %>
+                                <a href="/login" class="review-action-btn" title="Zaloguj się, aby zgłosić">
+                                    <i class="fas fa-flag"></i>
+                                </a>
+                                <% } %> <% if (isBotAdmin) { %>
+                                <button type="button" class="review-action-btn" title="Odpowiedz" onclick="toggleReplyForm('<%= review.reviewId %>')">
+                                    <i class="fas fa-reply"></i>
+                                </button>
+                                <button class="review-action-btn is-danger" type="button" title="Usuń" onclick="deleteReview('<%= review.reviewId %>')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <% } %>
+                            </div>
+                            <% if (review.replies && review.replies.length > 0) { %> <% review.replies.forEach(reply => { %>
+                            <div class="review-reply">
+                                <% const replyProfileUrl = reply.userId ? '/profil/' + encodeURIComponent(reply.userId) : null; %>
+                                <div class="reply-user-info">
+                                    <div style="flex: 1">
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap">
+                                            <% if (replyProfileUrl) { %>
+                                            <a href="<%= replyProfileUrl %>" class="reply-author hover:text-violet-300 transition-colors">
+                                                <i class="fas fa-reply mr-2"></i>
+                                                <%= reply.userName %>
+                                            </a>
+                                            <% } else { %>
+                                            <div class="reply-author">
+                                                <i class="fas fa-reply mr-2"></i>
+                                                <%= reply.userName %>
+                                            </div>
+                                            <% } %> <% if (reply.badges && reply.badges.length > 0) { %>
+                                            <div class="user-badges" style="margin: 0">
+                                                <% reply.badges.forEach(badge => { %> <% if (badge === 'owner') { %>
+                                                <span class="badge badge-owner">
+                                                    <i class="fas fa-crown"></i>
+                                                    Właściciel
+                                                </span>
+                                                <% } else if (badge === 'developer') { %>
+                                                <span class="badge badge-developer">
+                                                    <i class="fas fa-code"></i>
+                                                    Developer
+                                                </span>
+                                                <% } else if (badge === 'support') { %>
+                                                <span class="badge badge-support">
+                                                    <i class="fas fa-headset"></i>
+                                                    Support
+                                                </span>
+                                                <% } else if (badge === 'premium') { %>
+                                                <span class="badge badge-premium">
+                                                    <i class="fas fa-gem"></i>
+                                                    Premium
+                                                </span>
+                                                <% } %> <% }) %>
+                                            </div>
+                                            <% } %>
+                                        </div>
+                                        <div
+                                            class="reply-date relative-date"
+                                            style="font-size: 0.8rem"
+                                            data-created-at="<%= reply.createdAt %>"
+                                            title="<%= new Date(reply.createdAt * 1000).toLocaleString('pl-PL') %>"
+                                        >
+                                            wczytywanie...
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="reply-content"><%= reply.comment %></div>
+                            </div>
+                            <% }); %> <% } %> <% if (isBotAdmin) { %>
+                            <div class="reply-form-container hidden" id="reply-form-<%= review.reviewId %>">
+                                <label class="block text-sm font-medium text-gray-400 mb-2">Odpowiedź</label>
+                                <textarea
+                                    class="form-input"
+                                    rows="3"
+                                    placeholder="Napisz odpowiedź..."
+                                    id="reply-content-<%= review.reviewId %>"
+                                    maxlength="500"
+                                ></textarea>
+                                <div class="flex justify-end gap-2 mt-3">
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleReplyForm('<%= review.reviewId %>')">Anuluj</button>
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="submitReply('<%= review.reviewId %>')">Wyślij</button>
+                                </div>
+                            </div>
+                            <% } %>
+                        </div>
+                        <% }); %> <% } else { %>
+                        <div class="text-center py-12">
+                            <i class="fas fa-comment-slash text-4xl text-gray-600 mb-4"></i>
+                            <h3 class="text-xl font-semibold mb-2">Brak recenzji</h3>
+                            <p class="text-gray-400">Bądź pierwszym, który oceni ten serwer!</p>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="cookieConsent" class="cookie-consent hidden">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-400">
+                    Strona używa plików cookies.
+                    <a href="/privacy#cookies" class="text-purple-400 hover:underline">Więcej info</a>
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="acceptCookies()" class="btn btn-primary btn-sm">Akceptuję</button>
+                    <button onclick="declineCookies()" class="btn btn-secondary btn-sm">Odrzuć</button>
+                </div>
+            </div>
+        </div>
+
+        <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+        <script>
+            function checkCookies() {
+                if (!localStorage.getItem('cookiesAccepted')) {
+                    document.getElementById('cookieConsent').classList.remove('hidden');
+                }
+            }
+
+            function acceptCookies() {
+                localStorage.setItem('cookiesAccepted', 'true');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(true);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            function declineCookies() {
+                localStorage.setItem('cookiesAccepted', 'false');
+                if (typeof window.updateGoogleConsent === 'function') {
+                    window.updateGoogleConsent(false);
+                }
+                document.getElementById('cookieConsent').classList.add('hidden');
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                checkCookies();
+                document.querySelectorAll('.reviews-overview-fill[data-width]').forEach((bar) => {
+                    const widthValue = Number(bar.getAttribute('data-width')) || 0;
+                    bar.style.width = `${Math.max(0, Math.min(100, widthValue))}%`;
+                });
+                window.addEventListener('scroll', function() {
+                    const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const progress = (scrollTop / scrollHeight) * 100;
+                    document.getElementById('scrollProgress').style.width = progress + '%';
+                });
+                const originalTitle = document.title;
+                document.addEventListener('visibilitychange', function() {
+                    document.title = document.hidden ? 'Wróć do Ptaszunio!' : originalTitle;
+                });
+                const commentTextarea = document.querySelector('textarea[name="comment"]');
+                const charCount = document.getElementById('char-count');
+
+                if (commentTextarea && charCount) {
+                    commentTextarea.addEventListener('input', function() {
+                        charCount.textContent = this.value.length;
+                    });
+                }
+                const starRating = document.getElementById('star-rating');
+                const ratingInput = document.getElementById('rating-input');
+                const ratingText = document.getElementById('rating-text');
+
+                if (starRating) {
+                    const stars = starRating.querySelectorAll('i');
+                    let selectedRating = 0;
+
+                    stars.forEach((star, index) => {
+                        star.addEventListener('click', function() {
+                            selectedRating = index + 1;
+                            ratingInput.value = selectedRating;
+                            updateStars();
+                            updateRatingText();
+                        });
+
+                        star.addEventListener('mouseenter', function() {
+                            const hoverRating = index + 1;
+                            stars.forEach((s, i) => {
+                                if (i < hoverRating) {
+                                    s.style.color = '#fbbf24';
+                                } else {
+                                    s.style.color = '#4b5563';
+                                }
+                            });
+                        });
+                    });
+
+                    starRating.addEventListener('mouseleave', function() {
+                        updateStars();
+                    });
+
+                    function updateStars() {
+                        stars.forEach((s, i) => {
+                            if (i < selectedRating) {
+                                s.classList.add('active');
+                                s.style.color = '#fbbf24';
+                            } else {
+                                s.classList.remove('active');
+                                s.style.color = '#4b5563';
+                            }
+                        });
+                    }
+
+                    function updateRatingText() {
+                        const texts = {
+                            1: 'Słabo',
+                            2: 'Poniżej oczekiwań',
+                            3: 'W porządku',
+                            4: 'Bardzo dobrze',
+                            5: 'Doskonale!'
+                        };
+                        ratingText.textContent = texts[selectedRating] || 'Kliknij, aby ocenić';
+                    }
+                }
+                const reviewForm = document.getElementById('review-form');
+                if (reviewForm) {
+                    reviewForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+
+                        const formData = new FormData(reviewForm);
+                        const data = {
+                            itemId: '<%= item.id %>',
+                            itemType: 'serwer',
+                            rating: formData.get('rating'),
+                            comment: formData.get('comment')
+                        };
+
+                        try {
+                            const response = await fetch('/review', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify(data)
+                            });
+
+                            const result = await response.json();
+
+                            if (result.success) {
+                                showToast(result.message || 'Recenzja została dodana! 📊', 'success');
+                                setTimeout(() => location.reload(), 1000);
+                            } else {
+                                showToast(result.message || 'Wystąpił błąd podczas dodawania recenzji', 'error');
+                            }
+                        } catch (error) {
+                            showToast('Wystąpił błąd podczas dodawania recenzji', 'error');
+                        }
+                    });
+                }
+                if (typeof reattachUserAvatarListeners === 'function') {
+                    reattachUserAvatarListeners();
+                }
+            });
+            function shareServer() {
+                if (navigator.share) {
+                    navigator.share({
+                        title: '<%= namee %> | Ptaszunio',
+                        text: 'Sprawdź ten serwer Discord!',
+                        url: window.location.href
+                    });
+                } else {
+                    navigator.clipboard.writeText(window.location.href)
+                        .then(() => showToast('Link skopiowany do schowka!', 'success'))
+                        .catch(() => showToast('Nie można skopiować linku: ' + window.location.href, 'error'));
+                }
+            }
+
+            function copyServerLink() {
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => showToast('Link skopiowany do schowka!', 'success'))
+                    .catch(() => showToast('Nie można skopiować linku: ' + window.location.href, 'error'));
+            }
+
+            function toggleEmojiGrid() {
+                const grid = document.getElementById('emojiGrid');
+                const button = document.getElementById('toggleEmojiBtn');
+                if (!grid || !button) return;
+
+                const expanded = grid.classList.toggle('expanded');
+                if (expanded) {
+                    button.innerHTML = '<i class="fas fa-chevron-up"></i> Pokaż mniej emotek';
+                } else {
+                    button.innerHTML = '<i class="fas fa-chevron-down"></i> Pokaż więcej emotek';
+                }
+            }
+
+            async function checkVoteCooldown() {
+                try {
+                    const response = await fetch('/api/vote/cooldown?itemId=<%= item.id %>&itemType=serwer');
+                    const data = await response.json();
+
+                    const voteButton = document.getElementById('voteButton');
+                    const voteCooldown = document.getElementById('voteCooldown');
+
+                    if (!data.success) {
+                        voteButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Błąd';
+                        voteButton.disabled = true;
+                        return;
+                    }
+
+                    if (data.canVote) {
+                        voteButton.innerHTML = '<i class="fas fa-thumbs-up"></i> Zagłosuj';
+                        voteButton.disabled = false;
+                        if (voteCooldown) voteCooldown.classList.add('hidden');
+                    } else {
+                        const remainingMs = data.cooldownRemaining;
+                        const hours = Math.floor(remainingMs / (60 * 60 * 1000));
+                        const minutes = Math.floor((remainingMs % (60 * 60 * 1000)) / (60 * 1000));
+
+                        voteButton.innerHTML = `<i class="fas fa-clock"></i> Możesz ponownie zagłosować za ${hours}h ${minutes}min`;
+                        voteButton.disabled = true;
+
+                        if (voteCooldown) voteCooldown.classList.add('hidden');
+                        if (window.voteInterval) clearInterval(window.voteInterval);
+                        window.voteInterval = setInterval(() => {
+                            checkVoteCooldown();
+                        }, 60000);
+                    }
+                } catch (error) {
+                    console.error('Błąd sprawdzania cooldownu:', error);
+                    const voteButton = document.getElementById('voteButton');
+                    voteButton.innerHTML = '<i class="fas fa-thumbs-up"></i> Zagłosuj';
+                    voteButton.disabled = false;
+                }
+            }
+
+            async function vote() {
+                const voteButton = document.getElementById('voteButton');
+                const voteCount = document.getElementById('voteCount');
+
+                voteButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Głosowanie...';
+                voteButton.disabled = true;
+
+                try {
+                    const response = await fetch('/api/vote', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            itemId: '<%= item.id %>',
+                            itemType: 'serwer'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        if (data.totalVotes) {
+                            voteCount.textContent = data.totalVotes;
+                        }
+                        showToast(data.message || 'Dziękujemy za głos! 📊', 'success');
+                        await checkVoteCooldown();
+                    } else {
+                        showToast(data.message || 'Wystąpił błąd podczas głosowania.', 'error');
+                        voteButton.innerHTML = '<i class="fas fa-thumbs-up"></i> Zagłosuj';
+                        voteButton.disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Błąd głosowania:', error);
+                    showToast('Wystąpił błąd podczas głosowania. Spróbuj ponownie.', 'error');
+                    voteButton.innerHTML = '<i class="fas fa-thumbs-up"></i> Zagłosuj';
+                    voteButton.disabled = false;
+                }
+            }
+            let isFavorite = false;
+
+            function updateFavoriteButton() {
+                const favButton = document.getElementById('favoriteButton');
+                if (!favButton) return;
+
+                if (isFavorite) {
+                    favButton.classList.add('btn-favorite-active');
+                    favButton.innerHTML = '<i class="fas fa-heart"></i> Usuń z ulubionych';
+                } else {
+                    favButton.classList.remove('btn-favorite-active');
+                    favButton.innerHTML = '<i class="far fa-heart"></i> Dodaj do ulubionych';
+                }
+            }
+
+            async function fetchFavoriteStatus() {
+                try {
+                    const response = await fetch('/api/favorite-status/<%= item.id %>', { credentials: 'include' });
+                    const data = await response.json();
+                    if (data.success) {
+                        isFavorite = !!data.isFavorite;
+                        updateFavoriteButton();
+                    }
+                } catch (error) {
+                    console.error('Błąd pobierania statusu ulubionych:', error);
+                }
+            }
+
+            async function toggleFavorite() {
+                const favButton = document.getElementById('favoriteButton');
+                if (!favButton) return;
+
+                favButton.disabled = true;
+                try {
+                    const response = await fetch('/api/favorite/<%= item.id %>', { method: 'POST', credentials: 'include' });
+                    const data = await response.json();
+                    if (data.success) {
+                        isFavorite = data.action === 'added';
+                        updateFavoriteButton();
+                        showToast(data.message || 'Zaktualizowano ulubione', 'success');
+                    } else {
+                        showToast(data.error || 'Błąd podczas zapisu ulubionych', 'error');
+                    }
+                } catch (error) {
+                    console.error('Błąd zapisu ulubionych:', error);
+                    showToast('Błąd połączenia', 'error');
+                } finally {
+                    favButton.disabled = false;
+                }
+            }
+
+            <% if (user) { %>
+            checkVoteCooldown();
+            fetchFavoriteStatus();
+            <% } %>
+
+            let currentSortType = 'newest';
+            let currentRatingFilter = 'all';
+            let currentMiniCardTimeout = null;
+            let allReviewCards = [];
+
+            function escapeHtml(text) {
+                return String(text || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function renderDiscordEmojiText(rawText, tooltipOverride = null) {
+                const source = String(rawText || '');
+                const regex = /<(a?):([a-zA-Z0-9_~.-]{1,32}):(\d{17,20})>/g;
+                let lastIndex = 0;
+                let html = '';
+                let match;
+
+                while ((match = regex.exec(source)) !== null) {
+                    const [token, animatedFlag, emojiName, emojiId] = match;
+                    const ext = animatedFlag === 'a' ? 'gif' : 'png';
+                    const emojiUrl = `https://cdn.discordapp.com/emojis/${emojiId}.${ext}?size=64&quality=lossless`;
+                    const tooltipText = tooltipOverride || token;
+                    html += escapeHtml(source.slice(lastIndex, match.index));
+                    html += `<img class="discord-emoji-inline" src="${emojiUrl}" alt=":${escapeHtml(emojiName)}:" title="${escapeHtml(tooltipText)}" loading="lazy">`;
+                    lastIndex = match.index + token.length;
+                }
+
+                html += escapeHtml(source.slice(lastIndex));
+                return html;
+            }
+
+            function renderDiscordEmojisInComments() {
+                const targets = document.querySelectorAll('.review-content, .reply-content');
+                targets.forEach((el) => {
+                    if (el.dataset.emojiProcessed === '1') return;
+                    const raw = el.textContent || '';
+                    el.innerHTML = renderDiscordEmojiText(raw);
+                    el.dataset.emojiProcessed = '1';
+                });
+            }
+
+            function pluralizePl(value, forms) {
+                const n = Math.abs(Number(value));
+                if (n === 1) return forms[0];
+                if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) return forms[1];
+                return forms[2];
+            }
+
+            function formatRelativeTimePl(unixSeconds) {
+                const nowMs = Date.now();
+                const tsMs = (Number(unixSeconds) || 0) * 1000;
+                const diffMs = Math.max(0, nowMs - tsMs);
+
+                const minute = 60 * 1000;
+                const hour = 60 * minute;
+                const day = 24 * hour;
+                const month = 30 * day;
+                const year = 365 * day;
+
+                if (diffMs < minute) return 'przed chwilą';
+
+                if (diffMs < hour) {
+                    const v = Math.floor(diffMs / minute);
+                    return `${v} ${pluralizePl(v, ['minutę', 'minuty', 'minut'])} temu`;
+                }
+
+                if (diffMs < day) {
+                    const v = Math.floor(diffMs / hour);
+                    return `${v} ${pluralizePl(v, ['godzinę', 'godziny', 'godzin'])} temu`;
+                }
+
+                if (diffMs < month) {
+                    const v = Math.floor(diffMs / day);
+                    return `${v} ${pluralizePl(v, ['dzień', 'dni', 'dni'])} temu`;
+                }
+
+                if (diffMs < year) {
+                    const v = Math.floor(diffMs / month);
+                    return `${v} ${pluralizePl(v, ['miesiąc', 'miesiące', 'miesięcy'])} temu`;
+                }
+
+                const v = Math.floor(diffMs / year);
+                return `${v} ${pluralizePl(v, ['rok', 'lata', 'lat'])} temu`;
+            }
+
+            function updateRelativeDates() {
+                document.querySelectorAll('.relative-date[data-created-at]').forEach((el) => {
+                    const ts = Number(el.getAttribute('data-created-at'));
+                    el.textContent = formatRelativeTimePl(ts);
+                });
+            }
+
+            function sortReviews(sortType) {
+                currentSortType = sortType;
+                const sortButtons = document.querySelectorAll('.sort-btn');
+                sortButtons.forEach(btn => btn.classList.remove('sort-active'));
+                const btn = document.querySelector(`[data-sort="${sortType}"]`);
+                if (btn) btn.classList.add('sort-active');
+                applyReviewFilters();
+            }
+            window.sortReviews = sortReviews;
+
+            function filterByRating(rating) {
+                currentRatingFilter = rating;
+                const filterButtons = document.querySelectorAll('.rating-filter');
+                filterButtons.forEach(btn => btn.classList.remove('rating-filter-active'));
+                const btn = document.querySelector(`[data-rating="${rating}"]`);
+                if (btn) btn.classList.add('rating-filter-active');
+                applyReviewFilters();
+            }
+            window.filterByRating = filterByRating;
+
+            function applyReviewFilters() {
+                const reviewsList = document.getElementById('reviews-list');
+                if (!reviewsList) return;
+
+                if (!allReviewCards.length) {
+                    allReviewCards = Array.from(reviewsList.querySelectorAll('.review-card'));
+                }
+
+                const allReviews = [...allReviewCards];
+
+                let filteredReviews = allReviews.filter(review => {
+                    if (currentRatingFilter === 'all') return true;
+                    const rating = parseInt(review.getAttribute('data-rating'));
+                    return rating === parseInt(currentRatingFilter);
+                });
+
+                filteredReviews.sort((a, b) => {
+                    if (currentSortType === 'newest') {
+                        const dateA = parseInt(a.getAttribute('data-created')) || 0;
+                        const dateB = parseInt(b.getAttribute('data-created')) || 0;
+                        return dateB - dateA;
+                    }
+                    if (currentSortType === 'rating') {
+                        const ratingA = parseInt(a.getAttribute('data-rating')) || 0;
+                        const ratingB = parseInt(b.getAttribute('data-rating')) || 0;
+                        return ratingB - ratingA;
+                    }
+                    return 0;
+                });
+
+                reviewsList.innerHTML = '';
+                filteredReviews.forEach(review => {
+                    reviewsList.appendChild(review);
+                });
+
+                reattachUserAvatarListeners();
+                renderDiscordEmojisInComments();
+                updateRelativeDates();
+            }
+
+            function showUserMiniCard(avatarElement) {
+                const userId = avatarElement.getAttribute('data-user-id');
+                const userName = avatarElement.getAttribute('data-user-name');
+
+                const existingCard = document.querySelector('.user-mini-card');
+                if (existingCard) existingCard.remove();
+
+                const rect = avatarElement.getBoundingClientRect();
+                const miniCard = document.createElement('div');
+                miniCard.className = 'user-mini-card';
+                miniCard.style.position = 'fixed';
+                miniCard.style.top = (rect.top + rect.height + 8) + 'px';
+                miniCard.style.left = Math.max(8, rect.left - 50) + 'px';
+                miniCard.style.zIndex = '1000';
+
+                miniCard.innerHTML = `
+                    <img src="${avatarElement.src || 'https://cdn.discordapp.com/embed/avatars/0.png'}"
+                         alt="${userName}"
+                         class="user-mini-card-avatar"
+                         onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                    <div class="user-mini-card-name">${userName}</div>
+                    <div class="user-mini-card-stat">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Poziom <strong id="user-mini-level">-</strong></span>
+                    </div>
+                    <div class="user-mini-card-stat">
+                        <i class="fas fa-pen-fancy"></i>
+                        <span id="user-mini-reviews">-</span> recenzji
+                    </div>
+                    <div id="user-mini-badges" style="margin-top: 0.75rem;"></div>
+                    <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color);">
+                        <a href="/profil/${encodeURIComponent(userId)}" class="btn btn-primary btn-sm w-full" style="text-align: center; text-decoration: none;">
+                            <i class="fas fa-user"></i> Profil
+                        </a>
+                    </div>
+                `;
+
+                document.body.appendChild(miniCard);
+                loadUserStats(userId, miniCard);
+
+                const hideCard = () => {
+                    if (currentMiniCardTimeout) clearTimeout(currentMiniCardTimeout);
+                    currentMiniCardTimeout = setTimeout(() => {
+                        miniCard.remove();
+                    }, 200);
+                };
+
+                const showCard = () => {
+                    if (currentMiniCardTimeout) clearTimeout(currentMiniCardTimeout);
+                };
+
+                miniCard.addEventListener('mouseleave', hideCard);
+                miniCard.addEventListener('mouseenter', showCard);
+                avatarElement.addEventListener('mouseleave', hideCard);
+                avatarElement.addEventListener('mouseenter', showCard);
+            }
+
+            async function loadUserStats(userId, miniCard) {
+                try {
+                    const response = await fetch(`/api/user-stats/${userId}`);
+                    const data = await response.json();
+                    if (data.success) {
+                        const levelEl = miniCard.querySelector('#user-mini-level');
+                        const reviewsEl = miniCard.querySelector('#user-mini-reviews');
+                        if (levelEl) levelEl.textContent = data.level || 0;
+                        if (reviewsEl) reviewsEl.textContent = data.reviewCount || 0;
+
+                        const badgesContainer = miniCard.querySelector('#user-mini-badges');
+                        if (data.badges && data.badges.length > 0) {
+                            const badgesHtml = data.badges.slice(0, 3).map(badge =>
+                                `<div style="display: inline-block; margin-right: 0.5rem; margin-bottom: 0.5rem;">
+                                    <span title="${escapeHtml(badge.name || '')}" style="font-size: 1.25rem; cursor: help;">${renderDiscordEmojiText(badge.emoji || '🎖️', badge.name || '')}</span>
+                                </div>`
+                            ).join('');
+                            badgesContainer.innerHTML = badgesHtml;
+                            if (data.badges.length > 3) {
+                                badgesContainer.innerHTML += `<div style="font-size: 0.75rem; color: var(--text-muted);">+${data.badges.length - 3} więcej</div>`;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Błąd pobierania statystyk użytkownika:', error);
+                }
+            }
+
+            function reattachUserAvatarListeners() {
+                const userAvatars = document.querySelectorAll('.user-avatar-trigger');
+                userAvatars.forEach(avatar => {
+                    avatar.removeEventListener('mouseenter', handleAvatarHover);
+                    avatar.addEventListener('mouseenter', handleAvatarHover);
+                });
+            }
+
+            function handleAvatarHover(event) {
+                showUserMiniCard(this);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const reviewsList = document.getElementById('reviews-list');
+                if (reviewsList) {
+                    allReviewCards = Array.from(reviewsList.querySelectorAll('.review-card'));
+                    applyReviewFilters();
+                    renderDiscordEmojisInComments();
+                    updateRelativeDates();
+                }
+            });
+
+            async function deleteReview(reviewId) {
+                if (!confirm('Czy na pewno chcesz usunąć tę recenzję?')) return;
+
+                try {
+                    const response = await fetch(`/review/${reviewId}`, { method: 'DELETE' });
+                    const result = await response.json();
+
+                    if (result.success) {
+                        document.querySelector(`[data-review-id="${reviewId}"]`).remove();
+                        showToast('Recenzja usunięta', 'success');
+                    } else {
+                        showToast(result.message || 'Błąd podczas usuwania recenzji', 'error');
+                    }
+                } catch (error) {
+                    showToast('Wystąpił błąd', 'error');
+                }
+            }
+
+            function toggleReplyForm(reviewId) {
+                const form = document.getElementById(`reply-form-${reviewId}`);
+                if (!form) return;
+                const isHidden = form.classList.contains('hidden');
+                document.querySelectorAll('[id^="reply-form-"]').forEach((el) => el.classList.add('hidden'));
+                if (isHidden) {
+                    form.classList.remove('hidden');
+                    const textarea = document.getElementById(`reply-content-${reviewId}`);
+                    if (textarea) textarea.focus();
+                }
+            }
+
+            async function submitReply(reviewId) {
+                const textarea = document.getElementById(`reply-content-${reviewId}`);
+                if (!textarea) return;
+                const content = textarea.value.trim();
+                if (!content) {
+                    showToast('Treść odpowiedzi nie może być pusta', 'error');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/review/${reviewId}/reply`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast('Odpowiedź dodana!', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(result.message || 'Błąd podczas dodawania odpowiedzi', 'error');
+                    }
+                } catch (error) {
+                    showToast('Wystąpił błąd', 'error');
+                }
+            }
+            let currentReportAdId = null;
+
+            function openReportModal(adId, adName) {
+                currentReportAdId = adId;
+                document.getElementById('reportAdName').textContent = `ZgŁaszasz: ${adName}`;
+                document.getElementById('reportReason').value = '';
+                document.getElementById('reportDescription').value = '';
+                document.getElementById('reportStatus').classList.add('hidden');
+                document.getElementById('reportStatus').textContent = '';
+                document.getElementById('reportSubmitBtn').disabled = false;
+                document.getElementById('reportModal').classList.remove('hidden');
+            }
+
+            function closeReportModal() {
+                document.getElementById('reportModal').classList.add('hidden');
+                currentReportAdId = null;
+            }
+
+            document.getElementById('reportDescription')?.addEventListener('input', function() {
+                document.getElementById('charCount').textContent = this.value.length;
+            });
+
+            async function submitReport(event) {
+                event.preventDefault();
+
+                const reason = document.getElementById('reportReason').value;
+                const description = document.getElementById('reportDescription').value;
+
+                if (!currentReportAdId || !reason) {
+                    alert('Uzupełnij wymagane pola');
+                    return;
+                }
+
+                const submitBtn = document.getElementById('reportSubmitBtn');
+                const statusDiv = document.getElementById('reportStatus');
+
+                submitBtn.disabled = true;
+                statusDiv.classList.remove('hidden');
+                statusDiv.textContent = 'Wysyłanie...';
+                statusDiv.style.color = '#9ca3af';
+
+                try {
+                    const response = await fetch('/report-ad', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            adId: currentReportAdId,
+                            reason: reason,
+                            description: description || null
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        statusDiv.textContent = 'Dziękujemy! Zgłoszenie zostało przyjęte.';
+                        statusDiv.style.color = '#10b981';
+                        setTimeout(() => {
+                            closeReportModal();
+                        }, 2000);
+                    } else {
+                        statusDiv.textContent = data.message || 'Błąd zgŁaszania';
+                        statusDiv.style.color = '#ef4444';
+                        submitBtn.disabled = false;
+                    }
+                } catch (error) {
+                    statusDiv.textContent = 'Błąd połączenia';
+                    statusDiv.style.color = '#ef4444';
+                    submitBtn.disabled = false;
+                }
+            }
+
+            document.getElementById('reportModal')?.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeReportModal();
+                }
+            });
+            let currentCommentId = null;
+
+            function openCommentReportModal(commentId, userName) {
+                currentCommentId = commentId;
+                document.getElementById('commentReportTitle').textContent = `ZgŁaszasz komentarz: ${userName}`;
+                document.getElementById('commentReportReason').value = '';
+                document.getElementById('commentReportDescription').value = '';
+                document.getElementById('commentReportStatus').classList.add('hidden');
+                document.getElementById('commentReportStatus').textContent = '';
+                document.getElementById('commentReportSubmitBtn').disabled = false;
+                document.getElementById('commentReportModal').classList.remove('hidden');
+            }
+
+            function closeCommentReportModal() {
+                document.getElementById('commentReportModal').classList.add('hidden');
+                currentCommentId = null;
+            }
+
+            document.getElementById('commentReportDescription')?.addEventListener('input', function() {
+                document.getElementById('commentCharCount').textContent = this.value.length;
+            });
+
+            async function submitCommentReport(event) {
+                event.preventDefault();
+
+                const reason = document.getElementById('commentReportReason').value;
+                const description = document.getElementById('commentReportDescription').value;
+
+                if (!currentCommentId || !reason) {
+                    alert('Uzupełnij wymagane pola');
+                    return;
+                }
+
+                const submitBtn = document.getElementById('commentReportSubmitBtn');
+                const statusDiv = document.getElementById('commentReportStatus');
+
+                submitBtn.disabled = true;
+                statusDiv.classList.remove('hidden');
+                statusDiv.textContent = 'Wysyłanie...';
+                statusDiv.style.color = '#9ca3af';
+
+                try {
+                    const response = await fetch('/report-comment', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            commentId: currentCommentId,
+                            reason: reason,
+                            description: description || null
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        statusDiv.textContent = data.message || 'Zgłoszenie zostało przyjęte.';
+                        statusDiv.style.color = '#10b981';
+                        setTimeout(() => {
+                            closeCommentReportModal();
+                        }, 2000);
+                    } else {
+                        statusDiv.textContent = data.message || 'Błąd zgŁaszania';
+                        statusDiv.style.color = '#ef4444';
+                        submitBtn.disabled = false;
+                    }
+                } catch (error) {
+                    statusDiv.textContent = 'Błąd połączenia';
+                    statusDiv.style.color = '#ef4444';
+                    submitBtn.disabled = false;
+                }
+            }
+
+            document.getElementById('commentReportModal')?.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeCommentReportModal();
+                }
+            });
+        </script>
+
+        <div id="reportModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4 border border-gray-700">
+                <h2 class="text-xl font-bold mb-4">Zgłoś reklamę</h2>
+
+                <div id="reportAdName" class="text-sm text-gray-400 mb-4"></div>
+
+                <form onsubmit="submitReport(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Powód *</label>
+                        <select id="reportReason" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+                            <option value="">-- Wybierz powód --</option>
+                            <option value="inappropriate_content">Nieodpowiednia treść</option>
+                            <option value="spam">Spam</option>
+                            <option value="misleading">Mylące informacje</option>
+                            <option value="hateful_content">Treść pełna nienawiści</option>
+                            <option value="nsfw">Treść NSFW</option>
+                            <option value="scam">Oszustwo</option>
+                            <option value="other">Inne</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Szczegóły (opcjonalnie)</label>
+                        <textarea
+                            id="reportDescription"
+                            maxlength="500"
+                            class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white resize-none"
+                            rows="3"
+                            placeholder="Opisz problem..."
+                        ></textarea>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span id="charCount">0</span>
+                            /500
+                        </div>
+                    </div>
+
+                    <div id="reportStatus" class="text-sm text-gray-400 hidden"></div>
+
+                    <div class="flex gap-2">
+                        <button type="submit" id="reportSubmitBtn" class="flex-1 btn btn-primary">Zgłoś</button>
+                        <button type="button" onclick="closeReportModal()" class="flex-1 btn" style="background: #4b5563; border: 1px solid #2a2a3a">
+                            Anuluj
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="commentReportModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4 border border-gray-700">
+                <h2 class="text-xl font-bold mb-4">Zgłoś komentarz</h2>
+
+                <div id="commentReportTitle" class="text-sm text-gray-400 mb-4"></div>
+
+                <form onsubmit="submitCommentReport(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Powód *</label>
+                        <select id="commentReportReason" required class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+                            <option value="">-- Wybierz powód --</option>
+                            <option value="spam">Spam</option>
+                            <option value="abuse">Nękanie</option>
+                            <option value="hate">Treści nienawistne</option>
+                            <option value="nsfw">Treść NSFW</option>
+                            <option value="scam">Oszustwo</option>
+                            <option value="other">Inne</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Szczegóły (opcjonalnie)</label>
+                        <textarea
+                            id="commentReportDescription"
+                            maxlength="500"
+                            class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white resize-none"
+                            rows="3"
+                            placeholder="Opisz problem..."
+                        ></textarea>
+                        <div class="text-xs text-gray-500 mt-1">
+                            <span id="commentCharCount">0</span>
+                            /500
+                        </div>
+                    </div>
+
+                    <div id="commentReportStatus" class="text-sm text-gray-400 hidden"></div>
+
+                    <div class="flex gap-2">
+                        <button type="submit" id="commentReportSubmitBtn" class="flex-1 btn btn-primary">Zgłoś</button>
+                        <button type="button" onclick="closeCommentReportModal()" class="flex-1 btn" style="background: #4b5563; border: 1px solid #2a2a3a">
+                            Anuluj
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const imageContainers = document.querySelectorAll('[data-lg-thumbnail]');
+                if (imageContainers.length > 0) {
+                    lightGallery(imageContainers[0], {
+                        plugins: [lgThumbnail, lgZoom],
+                        counter: true,
+                        showThumbByDefault: true,
+                        thumbnail: {
+                            width: 100,
+                            height: 80,
+                        },
+                    });
+                }
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

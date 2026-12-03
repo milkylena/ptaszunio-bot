@@ -1,0 +1,21 @@
+<section id="section-welcome-dm" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Powitanie DM
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="welcome-dm-form" data-api="welcome_dm" class="section-form">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="welcome_dm_enabled" id="welcome_dm_enabled" value="true" data-switch="1" <% if(settings?.welcome_dm_enabled) { %>checked<% } %>>
+                            <label for="welcome_dm_enabled" class="flex-1 cursor-pointer">
+                                <span class="font-medium">Włącz powitania DM</span>
+                                <p class="text-xs text-gray-400 mt-1">Nowi członkowie będą otrzymywać wiadomość w prywatnych wiadomościach</p>
+                            </label>
+                        </div>
+
+                    </form>
+                </section>

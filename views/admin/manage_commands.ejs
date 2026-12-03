@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <link rel="icon" type="image/png" href="<%= favicon %>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.7;
+        }
+        .main-nav { 
+            background-color: rgba(var(--dark-card-rgb), 0.8);
+            backdrop-filter: blur(12px) saturate(150%);
+            -webkit-backdrop-filter: blur(12px) saturate(150%);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-light-color);
+            position: sticky; top: 0; z-index: 1001;
+        }
+        .main-nav a { 
+            color: var(--text-muted); font-weight: 600;
+            font-size: 1rem; padding: 0.8rem 1.5rem;
+            border-radius: 10px; transition: all 0.35s ease;
+            display: inline-flex; align-items: center; position: relative;
+        }
+        .main-nav a:hover, .main-nav a.active {
+            color: white;
+            background-color: rgba(255,255,255,0.05);
+            transform: translateY(-2px);
+        }
+        .main-nav a i { margin-right: 0.7rem; font-size: 1em; }
+
+        .message-container { 
+            position: sticky; top: var(--nav-height);
+            z-index: 9999; width: 100%; display: flex; justify-content: center;
+            pointer-events: none; margin-bottom: -60px;
+        }
+        .message-flash { 
+            padding: 1rem 1.5rem; margin-top: 1rem;
+            max-width: 70%; width: auto; color: white; border-radius: 12px;
+            text-align: center; font-size: 0.95rem; pointer-events: auto;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            display: inline-flex; align-items: center;
+            border-left: 5px solid;
+            transform: translateY(-20px) scale(0.95); opacity: 0;
+            animation: slideInFlash 0.6s cubic-bezier(0.215, 0.610, 0.355, 1) forwards;
+        }
+        @keyframes slideInFlash { to { transform: translateY(0) scale(1); opacity: 1; } }
+        .message-flash.success { background-color: var(--success-color); border-left-color: color-mix(in srgb, var(--success-color) 70%, black 30%); }
+        .message-flash.error { background-color: var(--error-color); border-left-color: color-mix(in srgb, var(--error-color) 70%, black 30%); }
+        .message-flash i { margin-right: 0.7rem; font-size: 1.1em; }
+
+        .admin-panel-header {
+            background-color: var(--dark-card);
+            padding: 2.5rem;
+            border-bottom: 1px solid var(--border-light-color);
+            text-align: center;
+        }
+        .admin-panel-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+        .admin-panel-header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .admin-sections {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .admin-section {
+            background-color: var(--dark-card);
+            border: 1px solid var(--border-light-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .admin-section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .admin-section label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .admin-section input[type="text"],
+        .admin-section textarea,
+        .admin-section select,
+        .admin-section input[type="checkbox"] {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: rgba(255,255,255,0.05);
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+        .admin-section input[type="checkbox"] {
+            width: auto; 
+            margin-right: 0.5rem;
+        }
+        .admin-section input:focus,
+        .admin-section textarea:focus,
+        .admin-section select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.3);
+        }
+        .admin-section textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .admin-section .btn {
+            width: auto;
+            margin-top: 1rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: 1px solid transparent;
+            background: linear-gradient(60deg, var(--primary-color), var(--primary-light));
+        }
+        .admin-section .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            border-color: var(--primary-light);
+            background: linear-gradient(60deg, var(--primary-light), var(--primary-color));
+        }
+        .admin-section .btn.danger-btn {
+            background-color: var(--error-color);
+            border-color: var(--error-color);
+        }
+        .admin-section .btn.danger-btn:hover {
+            background-color: color-mix(in srgb, var(--error-color) 85%, black 15%);
+            box-shadow: 0 6px 20px rgba(var(--error-rgb), 0.4);
+        }
+        .admin-section .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .command-list-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .command-list-table th, .command-list-table td {
+            border: 1px solid var(--border-light-color);
+            padding: 0.75rem;
+            text-align: left;
+        }
+        .command-list-table th {
+            background-color: rgba(var(--primary-rgb), 0.1);
+            color: var(--primary-light);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .command-list-table td {
+            background-color: rgba(var(--dark-card-rgb), 0.8);
+        }
+        .command-list-table tr:hover td {
+            background-color: rgba(var(--dark-card-rgb), 0.9);
+        }
+        .command-list-table .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .command-list-table .action-buttons .btn {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            margin-top: 0; 
+        }
+        
+        @media (max-width: 768px) {
+            .admin-panel-header h1 { font-size: 2rem; }
+            .admin-sections { padding: 1rem; }
+            .admin-section { padding: 1.5rem; }
+            .admin-section h2 { font-size: 1.5rem; }
+            .admin-section .btn { width: 100%; }
+            .admin-section .button-group { flex-direction: column; }
+            .command-list-table th, .command-list-table td { padding: 0.5rem; }
+            .command-list-table .action-buttons { flex-direction: column; gap: 0.2rem; }
+            .command-list-table .action-buttons .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <%- include('../partials/admin_sidebar', { currentAdminPage: 'devtools', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+    <div class="message-container">
+        <% if (success_msg && success_msg.length > 0) { %>
+            <div class="message-flash success" role="alert">
+                <i class="fas fa-check-circle"></i> <%= success_msg %>
+            </div>
+        <% } %>
+        <% if (error_msg && error_msg.length > 0) { %>
+            <div class="message-flash error" role="alert">
+                <i class="fas fa-exclamation-triangle"></i> <%= error_msg %>
+            </div>
+        <% } %>
+    </div>
+
+    <main class="flex-grow py-8">
+        <div class="admin-panel-header">
+            <h1>Zarządzanie Komendami</h1>
+            <p>Tutaj możesz dodawać, edytować i usuwać komendy wyświetlane na stronie pomocy.</p>
+        </div>
+
+        <div class="admin-sections">
+            <div class="admin-section">
+                <h2><i class="fas fa-plus-circle mr-2"></i>Dodaj/Edytuj Komendę</h2>
+                <form action="/admin/komendy/dodaj" method="POST">
+                    <label for="commandId">ID Komendy (np. "glosuj", "admin-ban" - unikalne):</label>
+                    <input type="text" name="commandId" id="commandId" required value="<%= formData.commandId || '' %>">
+
+                    <label for="categoryId">Kategoria:</label>
+                    <select name="categoryId" id="categoryId" required>
+                        <option value="">-- Wybierz kategorię --</option>
+                        <% commandCategories.forEach(cat => { %>
+                            <option value="<%= cat.categoryId %>" <%= formData.categoryId === cat.categoryId ? 'selected' : '' %>><%= cat.name %></option>
+                        <% }) %>
+                    </select>
+
+                    <label for="description">Opis Komendy:</label>
+                    <textarea name="description" id="description" required><%= formData.description || '' %></textarea>
+
+                    <label for="usage">SposAlb Użycia (np. "/glosuj <serwer/bot> [bot]"):</label>
+                    <input type="text" name="usage" id="usage" value="<%= formData.usage || '' %>">
+
+                    <label for="permissions">Wymagane Uprawnienia (np. "Brak", "Administrator", "WŁaŁciciel Bota"):</label>
+                    <input type="text" name="permissions" id="permissions" value="<%= formData.permissions || 'Brak' %>">
+
+                    <div class="flex items-center mb-4">
+                        <input type="checkbox" name="isPremium" id="isPremium" value="true" <%= formData.isPremium ? 'checked' : '' %>>
+                        <label for="isPremium" class="mb-0 ml-2">Wymaga Premium?</label>
+                    </div>
+                    <div class="flex items-center mb-4">
+                        <input type="checkbox" name="isHidden" id="isHidden" value="true" <%= formData.isHidden ? 'checked' : '' %>>
+                        <label for="isHidden" class="mb-0 ml-2">Ukryta (tylko dla adminAlw)?</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-action">Zapisz Komendę</button>
+                </form>
+            </div>
+
+            <div class="admin-section">
+                <h2><i class="fas fa-folder-open mr-2"></i>Zarządzaj Kategoriami</h2>
+                <form action="/admin/komendy/kategorie/dodaj" method="POST">
+                    <label for="newCategoryId">ID Kategorii (unikalne):</label>
+                    <input type="text" name="categoryId" id="newCategoryId" required>
+                    <label for="newCategoryName">Nazwa Kategorii:</label>
+                    <input type="text" name="name" id="newCategoryName" required>
+                    <label for="newCategoryEmoji">Emoji (opcjonalnie):</label>
+                    <input type="text" name="emoji" id="newCategoryEmoji">
+                    <label for="newCategorySortOrder">Kolejność sortowania:</label>
+                    <input type="number" name="sortOrder" id="newCategorySortOrder" value="0">
+                    <button type="submit" class="btn btn-primary-action">Dodaj Kategorię</button>
+                </form>
+
+                <h3 class="text-xl font-semibold text-white mt-8 mb-4">Istniejące Kategorie:</h3>
+                <ul class="list-disc pl-5 text-gray-300">
+                    <% commandCategories.forEach(cat => { %>
+                        <li><%= cat.emoji %> <%= cat.name %> (<%= cat.categoryId %>) - Kolejność: <%= cat.sortOrder %>
+                            <form action="/admin/komendy/kategorie/usun/<%= cat.categoryId %>" method="POST" class="inline-block ml-4" onsubmit="return confirm('Czy na pewno usunąć kategorię <%= cat.name %>? Spowoduje to również usunięcie WSZYSTKICH komend z tej kategorii!');">
+                                <button type="submit" class="btn danger-btn text-xs px-2 py-1">UsuŁ</button>
+                            </form>
+                        </li>
+                    <% }) %>
+                </ul>
+            </div>
+
+            <div class="admin-section">
+                <h2><i class="fas fa-list-ul mr-2"></i>Lista Wszystkich Komend</h2>
+                <div class="overflow-x-auto">
+                    <table class="command-list-table">
+                        <thead>
+                            <tr>
+                                <th>Komenda ID</th>
+                                <th>Kategoria</th>
+                                <th>Opis</th>
+                                <th>Akcje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% allCommands.forEach(cmd => { %>
+                                <tr>
+                                    <td>/<%= cmd.commandId %></td>
+                                    <td><%= cmd.categoryName %></td>
+                                    <td><%= cmd.description %></td>
+                                    <td class="action-buttons">
+                                        <a href="/admin/komendy/edytuj/<%= cmd.commandId %>" class="btn btn-primary-action text-xs">Edytuj</a>
+                                        <form action="/admin/komendy/usun/<%= cmd.commandId %>" method="POST" onsubmit="return confirm('Czy na pewno usunąć komendę /<%= cmd.commandId %>?');">
+                                            <button type="submit" class="btn danger-btn text-xs">UsuŁ</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8 mb-6">
+                <a href="/terms" class="transition text-sm" aria-label="Regulamin serwisu Ptaszunio">Regulamin</a>
+                <a href="/privacy" class="transition text-sm" aria-label="Polityka prywatności Ptaszunio">Polityka Prywatności</a>
+                <a href="/catalog" class="transition text-sm" aria-label="Katalog serwerów i botów Discord">Katalog</a>
+                <a href="<%= instance.supportUrl %>" target="_blank" rel="noopener noreferrer" class="transition text-sm" aria-label="Dołącz do społeczności Ptaszunio na Discordzie">
+                    <i class="fab fa-discord mr-1"></i>Discord
+                </a>
+            </div>
+            <p class="text-sm border-t border-gray-700 pt-6 mt-6">
+                © <%= new Date().getFullYear() %> Ptaszunio. Wszystkie prawa zastrzeżone.
+            </p>
+        </div>
+    </footer>
+    <script src="https://kit.fontawesome.com/6c0757270e.js" crossorigin="anonymous"></script>
+    <script>
+        function showFlashMessage(message, type) {  }
+        document.addEventListener('DOMContentLoaded', () => {
+            <% if (success_msg && success_msg.length > 0) { %> showFlashMessage('<%= success_msg %>', 'success'); <% } %>
+            <% if (error_msg && error_msg.length > 0) { %> showFlashMessage('<%= error_msg %>', 'error'); <% } %>
+            const hamburger = document.querySelector('.hamburger');
+            const navMenu = document.querySelector('.nav-menu');
+            const body = document.body;
+            const mainNav = document.querySelector('.main-nav');
+            const navOverlay = document.createElement('div');
+            navOverlay.className = 'nav-overlay';
+            body.appendChild(navOverlay);
+
+            const updateNavHeight = () => {
+                const navHeight = mainNav ? mainNav.offsetHeight : 60;
+                document.documentElement.style.setProperty('--nav-height', `${navHeight}px`);
+            };
+            updateNavHeight();
+            window.addEventListener('resize', updateNavHeight);
+
+            if (hamburger && navMenu) {
+                hamburger.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                    hamburger.classList.toggle('active');
+                    navOverlay.classList.toggle('active');
+                    body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+                });
+                navOverlay.addEventListener('click', () => {
+                    navMenu.classList.remove('active');
+                    hamburger.classList.remove('active');
+                    navOverlay.classList.remove('active');
+                    body.style.overflow = '';
+                });
+                navMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        navMenu.classList.remove('active');
+                        hamburger.classList.remove('active');
+                        navOverlay.classList.remove('active');
+                        body.style.overflow = '';
+                    });
+                });
+            }
+        });
+    </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    const consentState = localStorage.getItem('cookiesAccepted');
+    const grantedConsent = {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+    const deniedConsent = {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted'
+    };
+
+    gtag('consent', 'default', {
+        ...deniedConsent,
+        wait_for_update: 500
+    });
+
+    if (consentState === 'true') {
+        gtag('consent', 'update', grantedConsent);
+    } else if (consentState === 'false') {
+        gtag('consent', 'update', deniedConsent);
+    }
+
+    window.updateGoogleConsent = function(accepted) {
+        gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+    };
+
+    gtag('js', new Date());
+    gtag('config', 'G-PDG576CEKL');
+</script>
+</body>
+</html>

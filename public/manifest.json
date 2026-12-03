@@ -1,0 +1,52 @@
+{
+  "name": "Ptaszunio — Katalog Discord",
+  "short_name": "Ptaszunio",
+  "description": "Przeglądaj katalog polskich serwerów i botów Discord. Odkrywaj nowe społeczności.",
+  "start_url": "/catalog",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f0f1a",
+  "theme_color": "#8b5cf6",
+  "lang": "pl",
+  "dir": "ltr",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    {
+      "src": "/Ptak.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/Ptaszunio.ico",
+      "sizes": "any",
+      "type": "image/x-icon",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/banner.png",
+      "sizes": "1280x640",
+      "type": "image/png",
+      "label": "Katalog Discord — Ptaszunio"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Katalog",
+      "short_name": "Katalog",
+      "description": "Przeglądaj serwery i boty Discord",
+      "url": "/catalog",
+      "icons": [{ "src": "/Ptak.png", "sizes": "any" }]
+    },
+    {
+      "name": "Changelog",
+      "short_name": "Changelog",
+      "description": "Historia aktualizacji bota",
+      "url": "/changelog",
+      "icons": [{ "src": "/Ptak.png", "sizes": "any" }]
+    }
+  ]
+}

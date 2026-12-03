@@ -1,0 +1,32 @@
+<section id="section-boost" class="card" style="position: relative; overflow: hidden;">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Boosty
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div>
+                        <form id="boost-form" data-api="boost" class="section-form">
+                            <div class="field-block">
+                                <label class="field-label">Kanał powiadomień</label>
+                                <select name="channelId" class="form-input channel-select">
+                                    <option value="">-- Wyłącz --</option>
+                                    <% textChannels?.forEach(channel => { %>
+                                        <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="field-block">
+      
+                                <a href="/dashboard/<%= guildId %>/compv2-editor/boost" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                    Otwórz Edytor Wiadomości
+                                </a>
+                            </div>
+
+                        </form>
+                    </div>
+                </section>

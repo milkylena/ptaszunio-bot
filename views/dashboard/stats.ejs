@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= guild.name %> – Statystyki | Dashboard</title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+        <style>
+            :root {
+                --dark-bg: #0a0a0f;
+                --dark-card: #14141f;
+                --dark-card2: #1a1a2e;
+                --border: #2a2a3a;
+                --purple: #8b5cf6;
+                --purple-dim: rgba(139, 92, 246, 0.15);
+            }
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+            }
+
+            body {
+                background: transparent;
+                color: #f3f4f6;
+                min-height: 100vh;
+                margin: 0;
+            }
+            .page-wrap {
+                max-width: 1280px;
+                margin: 0 auto;
+                padding: 1.5rem 1rem 3rem;
+                position: relative;
+                z-index: 1;
+            }
+
+            .stats-hero {
+                display: grid;
+                grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.9fr);
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .hero-card,
+            .hero-sidecard {
+                position: relative;
+                overflow: hidden;
+                border-radius: 1.25rem;
+                border: 1px solid rgba(139, 92, 246, 0.18);
+                background: linear-gradient(145deg, rgba(24, 24, 39, 0.96), rgba(15, 15, 28, 0.94));
+                box-shadow: 0 22px 52px rgba(0, 0, 0, 0.24);
+            }
+
+            .hero-card {
+                padding: 1.4rem;
+            }
+
+            .hero-card::before,
+            .hero-sidecard::before {
+                content: '';
+                position: absolute;
+                inset: auto auto 30% -10%;
+                width: 280px;
+                height: 280px;
+                background: radial-gradient(circle, rgba(139, 92, 246, 0.22), transparent 68%);
+                pointer-events: none;
+            }
+
+            .hero-card > *,
+            .hero-sidecard > * {
+                position: relative;
+                z-index: 1;
+            }
+
+            .hero-kicker {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.4rem 0.7rem;
+                border-radius: 999px;
+                border: 1px solid rgba(139, 92, 246, 0.22);
+                background: rgba(139, 92, 246, 0.08);
+                color: #c4b5fd;
+                font-size: 0.76rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .hero-title {
+                margin: 1rem 0 0;
+                font-size: 2rem;
+                line-height: 1.05;
+                font-weight: 800;
+                letter-spacing: -0.03em;
+                color: #fff;
+            }
+
+            .hero-copy {
+                margin-top: 0.75rem;
+                max-width: 44rem;
+                color: #a1a1bf;
+                font-size: 0.95rem;
+                line-height: 1.65;
+            }
+
+            .hero-meta {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.65rem;
+                margin-top: 1rem;
+            }
+
+            .hero-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.58rem 0.82rem;
+                border-radius: 0.9rem;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                color: #cbd5e1;
+                font-size: 0.83rem;
+            }
+
+            .hero-pill strong {
+                color: #fff;
+            }
+
+            .hero-sidecard {
+                padding: 1.2rem;
+                display: grid;
+                gap: 0.9rem;
+                align-content: start;
+            }
+
+            .hero-sidecard-label {
+                font-size: 0.76rem;
+                color: #a78bfa;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                font-weight: 700;
+            }
+
+            .hero-sidecard-value {
+                font-size: 1.55rem;
+                line-height: 1.1;
+                font-weight: 800;
+                color: #fff;
+            }
+
+            .hero-sidecard-copy {
+                color: #9ca3af;
+                font-size: 0.84rem;
+                line-height: 1.6;
+            }
+
+            .hero-side-list {
+                display: grid;
+                gap: 0.55rem;
+            }
+
+            .hero-side-item {
+                display: flex;
+                justify-content: space-between;
+                gap: 0.75rem;
+                padding: 0.75rem 0.85rem;
+                border-radius: 0.9rem;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                color: #d1d5db;
+                font-size: 0.82rem;
+            }
+
+            .hero-side-item strong {
+                color: #fff;
+            }
+
+            .section-heading {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+            .section-heading i {
+                color: var(--purple);
+            }
+
+            .card {
+                background: var(--dark-card);
+                border: 1px solid var(--border);
+                border-radius: 1rem;
+                padding: 1.25rem;
+                box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+            }
+
+            .stat-row {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+                margin-bottom: 1.5rem;
+            }
+            @media (min-width: 640px) {
+                .stat-row {
+                    grid-template-columns: repeat(4, 1fr);
+                }
+            }
+
+            .stat-box {
+                background: linear-gradient(160deg, rgba(29, 29, 46, 0.98), rgba(20, 20, 33, 0.98));
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 1rem;
+                padding: 1rem 1.25rem;
+                transition:
+                    border-color 0.2s,
+                    transform 0.2s,
+                    box-shadow 0.2s;
+            }
+            .stat-box:hover {
+                border-color: rgba(139, 92, 246, 0.34);
+                transform: translateY(-2px);
+                box-shadow: 0 12px 28px rgba(139, 92, 246, 0.12);
+            }
+
+            .sbox-icon {
+                width: 2.8rem;
+                height: 2.8rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 0.9rem;
+                background: rgba(139, 92, 246, 0.12);
+                font-size: 1.05rem;
+                margin-bottom: 0.85rem;
+            }
+            .sbox-value {
+                font-size: 1.75rem;
+                font-weight: 800;
+                color: #fff;
+                line-height: 1;
+                margin-bottom: 0.25rem;
+            }
+            .sbox-label {
+                font-size: 0.73rem;
+                color: #9ca3af;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .chart-wrap {
+                position: relative;
+                height: 320px;
+            }
+
+            .panel-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+            }
+
+            .panel-subcopy {
+                margin-top: 0.35rem;
+                color: #7f8498;
+                font-size: 0.82rem;
+            }
+
+            .time-selector {
+                display: flex;
+                gap: 0.25rem;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                border-radius: 0.75rem;
+                padding: 0.25rem;
+                width: fit-content;
+            }
+            .time-opt {
+                padding: 0.35rem 0.85rem;
+                border-radius: 0.4rem;
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: #9ca3af;
+                cursor: pointer;
+                border: none;
+                background: transparent;
+                transition:
+                    background 0.15s,
+                    color 0.15s;
+            }
+            .time-opt:hover {
+                color: #fff;
+            }
+            .time-opt.active {
+                background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(79, 70, 229, 0.18));
+                color: #ddd6fe;
+            }
+
+            .two-col {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            @media (min-width: 900px) {
+                .two-col {
+                    grid-template-columns: 1fr 1fr;
+                }
+            }
+
+            .lb-row {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.8rem 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .lb-row:last-child {
+                border-bottom: none;
+            }
+            .lb-rank {
+                font-size: 0.78rem;
+                font-weight: 700;
+                color: var(--purple);
+                min-width: 1.5rem;
+                text-align: center;
+            }
+            .lb-rank.gold {
+                color: #fbbf24;
+            }
+            .lb-rank.silver {
+                color: #94a3b8;
+            }
+            .lb-rank.bronze {
+                color: #b45309;
+            }
+
+            .lb-avatar {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 50%;
+                object-fit: cover;
+                flex-shrink: 0;
+            }
+            .lb-avatar-ph {
+                width: 2rem;
+                height: 2rem;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.75rem;
+                font-weight: 700;
+                color: #fff;
+                flex-shrink: 0;
+            }
+
+            .lb-bar-wrap {
+                flex: 1;
+                min-width: 0;
+            }
+            .lb-name {
+                font-size: 0.85rem;
+                color: #e5e7eb;
+                font-weight: 500;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .lb-bar-bg {
+                height: 4px;
+                background: rgba(255, 255, 255, 0.08);
+                border-radius: 2px;
+                margin-top: 0.35rem;
+            }
+            .lb-bar {
+                height: 4px;
+                background: linear-gradient(90deg, #8b5cf6, #38bdf8);
+                border-radius: 2px;
+                transition: width 0.6s ease;
+            }
+            .lb-val {
+                font-size: 0.78rem;
+                color: #9ca3af;
+                white-space: nowrap;
+            }
+
+            .country-row {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 0.72rem 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+            .country-row:last-child {
+                border-bottom: none;
+            }
+            .country-flag {
+                font-size: 1.3rem;
+                width: 2rem;
+                text-align: center;
+                flex-shrink: 0;
+            }
+            .country-name {
+                font-size: 0.85rem;
+                color: #e5e7eb;
+                flex: 1;
+            }
+            .country-val {
+                font-size: 0.8rem;
+                color: #9ca3af;
+            }
+
+            .ad-stat-mini {
+                display: flex;
+                gap: 1rem;
+                flex-wrap: wrap;
+            }
+            .adstat {
+                flex: 1;
+                min-width: 80px;
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 0.95rem;
+                padding: 0.875rem 1rem;
+                text-align: center;
+            }
+            .adstat-val {
+                font-size: 1.5rem;
+                font-weight: 800;
+                color: #fff;
+            }
+            .adstat-label {
+                font-size: 0.7rem;
+                color: #9ca3af;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            @media (max-width: 640px) {
+                .page-wrap {
+                    padding: 1rem 0.75rem 2rem;
+                }
+                .stats-hero {
+                    grid-template-columns: 1fr;
+                }
+                .hero-title {
+                    font-size: 1.6rem;
+                }
+                .card {
+                    padding: 1rem;
+                }
+                .stat-box {
+                    padding: 0.85rem 0.9rem;
+                }
+                .sbox-value {
+                    font-size: 1.3rem;
+                }
+                .chart-wrap {
+                    height: 250px;
+                }
+                .time-selector {
+                    width: 100%;
+                }
+                .time-opt {
+                    flex: 1;
+                    text-align: center;
+                }
+            }
+        </style>
+    </head>
+    <body class="dashboard">
+        <%- include('./partials/guild-nav', { guildId, guild, user, currentPage: 'stats' }) %>
+
+        <div class="page-wrap">
+            <section class="stats-hero">
+                <div class="hero-card">
+                    <h1 class="hero-title">Aktywność serwera w jednym widoku</h1>
+                    <p class="hero-copy">
+                        Masz tu szybki podgląd rozmów, głosowych, partnerstw i ruchu z katalogu. Wszystko co ci potrzeba.
+                    </p>
+                </div>
+                <aside class="hero-sidecard">
+                    <div class="hero-sidecard-label">Szybki wniosek</div>
+                    <div class="hero-sidecard-value"><%= totalProposals %> propozycji</div>
+                    <div class="hero-sidecard-copy">Jeśli propozycji jest dużo, a partnerstw mało, warto sprawdzić konwersję i ostatnie CTA w reklamie serwera.</div>
+                    <div class="hero-side-list">
+                        <div class="hero-side-item"><span>Wyświetlenia reklamy</span><strong><%= adStats.views?.toLocaleString('pl-PL') || 0 %></strong></div>
+                        <div class="hero-side-item"><span>Kliknięcia</span><strong><%= adStats.clicks?.toLocaleString('pl-PL') || 0 %></strong></div>
+                        <div class="hero-side-item"><span>Ulubione</span><strong><%= adStats.favorites?.toLocaleString('pl-PL') || 0 %></strong></div>
+                    </div>
+                </aside>
+            </section>
+
+            <div class="stat-row">
+                <div class="stat-box">
+                    <div class="sbox-icon" style="color: #60a5fa"><i class="fas fa-message"></i></div>
+                    <div class="sbox-value"><%= totalMessages.toLocaleString('pl-PL') %></div>
+                    <div class="sbox-label">Wiadomości</div>
+                </div>
+                <div class="stat-box">
+                    <div class="sbox-icon" style="color: #a78bfa"><i class="fas fa-microphone"></i></div>
+                    <div class="sbox-value"><%= totalVoiceHours %>h</div>
+                    <div class="sbox-label">Na głosowych</div>
+                </div>
+                <div class="stat-box">
+                    <div class="sbox-icon" style="color: #34d399"><i class="fas fa-handshake"></i></div>
+                    <div class="sbox-value"><%= totalPartnerships %></div>
+                    <div class="sbox-label">Partnerstwa</div>
+                </div>
+                <div class="stat-box">
+                    <div class="sbox-icon" style="color: #fbbf24"><i class="fas fa-lightbulb"></i></div>
+                    <div class="sbox-value"><%= totalProposals %></div>
+                    <div class="sbox-label">Propozycje</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 1rem">
+                <div class="panel-head">
+                    <div>
+                        <div class="section-heading" style="margin-bottom: 0">
+                            <i class="fas fa-chart-bar"></i>
+                            Wiadomości dziennie
+                        </div>
+                        <div class="panel-subcopy">Wykres pokazuje tempo rozmów i ułatwia wyłapanie martwych dni albo nagłych pików aktywności.</div>
+                    </div>
+                    <div class="time-selector">
+                        <button class="time-opt active" data-group="msg" data-range="14" onclick="setRange(this, 14, 'msg')">14 dni</button>
+                        <button class="time-opt" data-group="msg" data-range="30" onclick="setRange(this, 30, 'msg')">30 dni</button>
+                        <button class="time-opt" data-group="msg" data-range="90" onclick="setRange(this, 90, 'msg')">90 dni</button>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="msgChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 1.5rem">
+                <div class="panel-head">
+                    <div>
+                        <div class="section-heading" style="margin-bottom: 0">
+                            <i class="fas fa-microphone-lines"></i>
+                            Minuty głosowe dziennie
+                        </div>
+                        <div class="panel-subcopy">Tutaj szybko widać, czy serwer żyje tylko tekstowo, czy ludzie faktycznie siedzą też na kanałach głosowych.</div>
+                    </div>
+                    <div class="time-selector">
+                        <button class="time-opt active" data-group="voice" data-range="14" onclick="setRange(this, 14, 'voice')">14 dni</button>
+                        <button class="time-opt" data-group="voice" data-range="30" onclick="setRange(this, 30, 'voice')">30 dni</button>
+                        <button class="time-opt" data-group="voice" data-range="90" onclick="setRange(this, 90, 'voice')">90 dni</button>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="voiceChart"></canvas>
+                </div>
+            </div>
+
+            <div class="two-col" style="margin-bottom: 1.5rem">
+                <div class="card">
+                    <div class="section-heading">
+                        <i class="fas fa-message"></i>
+                        Top Wiadomości
+                    </div>
+                    <% if (topByMessages && topByMessages.length > 0) { const maxMsg = topByMessages[0].messages_count || 1; %> <% topByMessages.forEach((m,
+                    idx) => { %>
+                    <div class="lb-row">
+                        <span class="lb-rank <%= idx===0?'gold':idx===1?'silver':idx===2?'bronze':'' %>">#<%= idx+1 %></span>
+                        <% if (m.avatarURL) { %>
+                        <img
+                            src="<%= m.avatarURL %>"
+                            alt=""
+                            class="lb-avatar"
+                            onerror="
+                                this.style.display = 'none';
+                                this.nextElementSibling.style.display = 'flex';
+                            "
+                        />
+                        <div class="lb-avatar-ph" style="display: none"><%= (m.username||'?').charAt(0).toUpperCase() %></div>
+                        <% } else { %>
+                        <div class="lb-avatar-ph"><%= (m.username||'?').charAt(0).toUpperCase() %></div>
+                        <% } %>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-name" title="<%= m.username %>"><%= m.username || m.userId %></div>
+                            <div class="lb-bar-bg">
+                                <div class="lb-bar" style="width: <%= Math.round((m.messages_count/maxMsg) * 100) %>%"></div>
+                            </div>
+                        </div>
+                        <span class="lb-val"><%= (m.messages_count||0).toLocaleString('pl-PL') %></span>
+                    </div>
+                    <% }) %> <% } else { %>
+                    <p style="color: #6b7280; font-size: 0.85rem; text-align: center; padding: 1.5rem 0">Brak danych</p>
+                    <% } %>
+                </div>
+
+                <div class="card">
+                    <div class="section-heading">
+                        <i class="fas fa-microphone"></i>
+                        Top Głosowe
+                    </div>
+                    <% if (topByVoice && topByVoice.length > 0) { const maxVoice = topByVoice[0].voice_minutes || 1; %> <% topByVoice.forEach((m, idx) => { %>
+                    <div class="lb-row">
+                        <span class="lb-rank <%= idx===0?'gold':idx===1?'silver':idx===2?'bronze':'' %>">#<%= idx+1 %></span>
+                        <% if (m.avatarURL) { %>
+                        <img
+                            src="<%= m.avatarURL %>"
+                            alt=""
+                            class="lb-avatar"
+                            onerror="
+                                this.style.display = 'none';
+                                this.nextElementSibling.style.display = 'flex';
+                            "
+                        />
+                        <div class="lb-avatar-ph" style="display: none"><%= (m.username||'?').charAt(0).toUpperCase() %></div>
+                        <% } else { %>
+                        <div class="lb-avatar-ph"><%= (m.username||'?').charAt(0).toUpperCase() %></div>
+                        <% } %>
+                        <div class="lb-bar-wrap">
+                            <div class="lb-name" title="<%= m.username %>"><%= m.username || m.userId %></div>
+                            <div class="lb-bar-bg">
+                                <div class="lb-bar" style="width: <%= Math.round((m.voice_minutes/maxVoice) * 100) %>%; background: #a78bfa"></div>
+                            </div>
+                        </div>
+                        <span class="lb-val"><%= Math.round((m.voice_minutes||0)/60) %>h <%= (m.voice_minutes||0)%60 %>m</span>
+                    </div>
+                    <% }) %> <% } else { %>
+                    <p style="color: #6b7280; font-size: 0.85rem; text-align: center; padding: 1.5rem 0">Brak danych głosowych</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="section-heading">
+                        <i class="fas fa-chart-area"></i>
+                        Statystyki Reklamy
+                    </div>
+                    <div class="ad-stat-mini">
+                        <div class="adstat">
+                            <div class="adstat-val"><%= adStats.views?.toLocaleString('pl-PL') || 0 %></div>
+                            <div class="adstat-label">Wyświetlenia</div>
+                        </div>
+                        <div class="adstat">
+                            <div class="adstat-val"><%= adStats.clicks?.toLocaleString('pl-PL') || 0 %></div>
+                            <div class="adstat-label">Kliknięcia</div>
+                        </div>
+                        <div class="adstat">
+                            <div class="adstat-val"><%= adStats.favorites?.toLocaleString('pl-PL') || 0 %></div>
+                            <div class="adstat-label">Ulubione</div>
+                        </div>
+                    </div>
+                    <% if (adStats.views > 0 && adStats.clicks > 0) { %>
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: #6b7280">
+                        CTR:
+                        <span style="color: #a78bfa; font-weight: 600"><%= ((adStats.clicks/adStats.views)*100).toFixed(1) %>%</span>
+                    </p>
+                    <% } %>
+                </div>
+
+                <div class="card">
+                    <div class="section-heading">
+                        <i class="fas fa-globe"></i>
+                        Odwiedzający – kraje
+                    </div>
+                    <% if (topCountries && topCountries.length > 0) { %> <% topCountries.forEach(c => { %>
+                    <div class="country-row">
+                        <span class="country-flag"><%= c.flag || '🌍' %></span>
+                        <span class="country-name"><%= c.country %></span>
+                        <span class="country-val"><%= c.count %> wyśw.</span>
+                    </div>
+                    <% }) %> <% } else { %>
+                    <p style="color: #6b7280; font-size: 0.85rem; text-align: center; padding: 1.5rem 0">Brak danych o krajach</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <footer style="border-top: 1px solid var(--border); margin-top: 3rem; padding: 1.5rem 1rem; text-align: center; color: #6b7280; font-size: 0.8rem">
+            © 2026 Ptaszunio – Zrobione dla społeczności Discord
+        </footer>
+
+        <script>
+            const msgLabels  = <%- JSON.stringify(msgLabels)  %>;
+            const msgData90  = <%- JSON.stringify(msgData90)   %>;
+            const voiceLabels= <%- JSON.stringify(voiceLabels) %>;
+            const voiceData  = <%- JSON.stringify(voiceData)   %>;
+
+            function buildChart(canvasId, labels, data, color, fill) {
+              const ctx = document.getElementById(canvasId).getContext('2d');
+              return new Chart(ctx, {
+                type: 'line',
+                data: {
+                  labels,
+                  datasets: [{
+                    data,
+                    borderColor: color,
+                    backgroundColor: fill || color.replace(')', ', 0.1)').replace('rgb', 'rgba'),
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    pointBackgroundColor: color,
+                    fill: true,
+                    tension: 0.4,
+                  }],
+                },
+                options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                      backgroundColor: '#1a1a2e',
+                      borderColor: '#2a2a3a',
+                      borderWidth: 1,
+                      titleColor: '#fff',
+                      bodyColor: '#9ca3af',
+                    },
+                  },
+                  scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7280', font: { size: 10 }, maxTicksLimit: 10 } },
+                    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7280', font: { size: 10 } }, beginAtZero: true },
+                  },
+                },
+              });
+            }
+
+            let msgChartInst = buildChart('msgChart',   msgLabels.slice(-14),   msgData90.slice(-14),  '#8b5cf6', 'rgba(139,92,246,0.1)');
+            let voiceChartInst = buildChart('voiceChart', voiceLabels.slice(-14), voiceData.slice(-14), '#a78bfa', 'rgba(167,139,250,0.1)');
+
+            function setRange(btn, days, group) {
+              document.querySelectorAll(`.time-opt[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+
+              if (group === 'msg') {
+                const labels = msgLabels.slice(-days);
+                const data   = msgData90.slice(-days);
+
+                msgChartInst.data.labels = labels;
+                msgChartInst.data.datasets[0].data = data;
+                msgChartInst.update();
+                return;
+              }
+
+              if (group === 'voice') {
+                const labels = voiceLabels.slice(-days);
+                const data   = voiceData.slice(-days);
+
+                voiceChartInst.data.labels = labels;
+                voiceChartInst.data.datasets[0].data = data;
+                voiceChartInst.update();
+              }
+            }
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

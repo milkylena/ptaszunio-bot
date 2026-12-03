@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <title><%= guild?.name || 'Dashboard' %> – Edytor CompV2 | <%= settingTypeName %></title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=gg+sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/web/dashboard.css" />
+        <link rel="stylesheet" href="/discord-message.css?v=<%= Date.now() %>" />
+
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                            discord: ['"gg sans"', 'sans-serif'],
+                        },
+                        colors: {
+                            razor: '#6C53FF',
+                            discordBg: '#313338',
+                            discordDark: '#2b2d31',
+                            discordInput: '#1e1f22',
+                        },
+                    },
+                },
+            };
+        </script>
+
+        <style>
+            ::-webkit-scrollbar { width: 8px; }
+            ::-webkit-scrollbar-track { background: #0b0b14; }
+            ::-webkit-scrollbar-thumb { background: #2d2d3d; border-radius: 4px; }
+            ::-webkit-scrollbar-thumb:hover { background: #6c53ff; }
+
+            .block-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); }
+            .block-card:focus-within { border-color: rgba(108, 83, 255, 0.5); }
+
+            .mini-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(156, 163, 175, 0.9); font-weight: 700; }
+
+            .divider-3gKybi { border: 0; height: 1px; background: rgba(255, 255, 255, 0.08); margin: 10px 0; }
+            .cv2-switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+            .cv2-switch input { position: absolute; opacity: 0; pointer-events: none; }
+            .cv2-switch-track { width: 44px; height: 24px; border-radius: 999px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.1); transition: all .18s ease; position: relative; flex-shrink: 0; }
+            .cv2-switch-thumb { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 999px; background: #fff; transition: transform .18s ease; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+            .cv2-switch input:checked + .cv2-switch-track { background: rgba(108, 83, 255, 0.9); border-color: rgba(108, 83, 255, 0.9); }
+            .cv2-switch input:checked + .cv2-switch-track .cv2-switch-thumb { transform: translateX(20px); }
+            .cv2-switch-label { font-size: 0.875rem; color: rgb(209 213 219); }
+
+            .cv2-section { display: flex; gap: 12px; align-items: flex-start; }
+            .cv2-section-accessory { flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+            .cv2-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); }
+
+            .cv2-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+            .cv2-gallery img { width: 100%; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
+
+            .cv2-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+            .discord-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; color: #fff; background: rgba(255,255,255,0.08); text-decoration: none; border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; user-select: none; }
+            .emoji { display: inline-block; vertical-align: middle; }
+            blockquote { margin: 0; padding-left: 10px; border-left: 2px solid rgba(255,255,255,0.2); color: rgba(156,163,175,0.9); }
+            code { background: rgba(0,0,0,0.2); padding: 2px 4px; border-radius: 3px; font-family: monospace; }
+            pre { background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px; overflow-x: auto; }
+            pre code { background: none; padding: 0; }        </style>
+    </head>
+
+    <body class="dashboard font-sans">
+        <%- include('./partials/guild-nav', { guildId, guild, user, currentPage: 'settings', isAdmin }) %>
+
+        <div class="page-wrap">
+            <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight mb-1"><%= settingTypeName %></h1>
+                    <p class="text-gray-400 text-sm">
+                        <%= commandMessagesEditor ? 'Developerowy edytor command-messages.json z filtrem i edycją pojedynczych pól.' : 'Wizualny edytor CompV2, bez składni jak wcześniej.' %>
+                    </p>
+                </div>
+
+                <div class="flex gap-3">
+                    <% if (commandMessagesEditor) { %>
+                        <button type="button" id="saveBtn" onclick="saveCommandMessage()" class="flex items-center gap-2 px-4 py-2 bg-razor hover:bg-razor/90 text-white border border-white/10 rounded-xl text-sm font-bold transition-all">
+                            Zapisz pole
+                        </button>
+                    <% } else { %>
+                        <button type="button" id="saveBtn" onclick="saveVisual()" class="flex items-center gap-2 px-4 py-2 bg-razor hover:bg-razor/90 text-white border border-white/10 rounded-xl text-sm font-bold transition-all">
+                            Zapisz
+                        </button>
+                        <button type="button" id="testBtn" onclick="sendTestMessage()" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white border border-white/10 rounded-xl text-sm font-bold transition-all">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Wyślij testową wiadomość
+                        </button>
+                    <% } %>
+                </div>
+                <% if (!commandMessagesEditor) { %>
+                <script>
+                        async function sendTestMessage() {
+                            const accent = normHex(els.accentColor.value) || '#6c53ff';
+                            let content = '';
+                            try {
+                                content = blocksToCompv2Syntax(accent, state.blocks);
+                            } catch (e) {
+                                toast(String(e?.message || e), 'error');
+                                return;
+                            }
+                            if (!state.blocks.length) {
+                                toast('Dodaj chociaż jeden blok.', 'error');
+                                return;
+                            }
+                    els.saveStatus.textContent = 'Wysyłanie testowej wiadomości...';
+                            try {
+                                const res = await fetch(`/api/dashboard/${guildId}/compv2/test`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ content, settingType }),
+                                });
+                                const json = await res.json().catch(() => ({}));
+                                if (json.success) {
+                                    toast('Wysłano testową wiadomość.', 'success');
+                                    els.saveStatus.textContent = 'Wysłano testową wiadomość.';
+                                } else {
+                                    toast(json.error || 'Błąd wysyłki.', 'error');
+                                    els.saveStatus.textContent = 'Błąd wysyłki.';
+                                }
+                            } catch {
+                                toast('Błąd sieci podczas wysyłki.', 'error');
+                                els.saveStatus.textContent = 'Błąd sieci.';
+                            }
+                        }
+                    </script>
+                <% } %>
+            </div>
+
+            <% if (commandMessagesEditor) { %>
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                    <div class="xl:col-span-4 space-y-4">
+                        <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                            <div class="mini-label mb-3">Plik</div>
+                            <div class="text-sm text-gray-200 break-all"><%= commandMessagesEditor.filePath || 'config/command-messages.json' %></div>
+                            <div class="text-xs text-gray-500 mt-2">Zmiany zapisują się do pliku i wpadają do hot-reload.</div>
+                        </div>
+
+                        <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                            <div class="mini-label mb-3">Filtr</div>
+                            <input id="commandMessageSearch" type="text" placeholder="np. pomoc, głosuj.errors, title..." class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" />
+                            <div class="text-xs text-gray-500 mt-3">Kliknij wpis z listy, żeby go edytować.</div>
+                        </div>
+
+                        <div class="bg-[#1a1a2e] rounded-2xl p-3 border border-white/5 shadow-xl">
+                            <div class="flex items-center justify-between px-2 py-2">
+                                <div>
+                                    <div class="mini-label">Pola</div>
+                                    <div id="commandMessageCount" class="text-xs text-gray-500 mt-1"></div>
+                                </div>
+                            </div>
+                            <div id="commandMessageList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-8 space-y-4">
+                        <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                            <div class="flex items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <div class="mini-label">Wybrane pole</div>
+                                    <div id="selectedCommandPath" class="text-sm text-gray-300 mt-1">Wybierz wpis z listy</div>
+                                </div>
+                                <div id="saveStatus" class="text-xs text-gray-500"></div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <div>
+                                    <div class="text-xs font-semibold text-gray-400 mb-2">Ścieżka</div>
+                                    <input id="selectedCommandPathInput" type="text" readonly class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white/70 focus:outline-none" />
+                                </div>
+                                <div>
+                                    <div class="text-xs font-semibold text-gray-400 mb-2">Komenda</div>
+                                    <input id="selectedCommandCommand" type="text" readonly class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white/70 focus:outline-none" />
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <div class="text-xs font-semibold text-gray-400 mb-2">Treść</div>
+                                <textarea id="commandMessageValue" rows="16" class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" placeholder="Wybierz pole po lewej stronie..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                            <div class="mini-label mb-3">Podgląd</div>
+                            <div class="bg-[#313338] rounded-xl overflow-hidden shadow-2xl border border-[#1e1f22] font-discord">
+                                <div class="h-12 bg-[#2b2d31] border-b border-[#1f2023] flex items-center px-4 shadow-sm">
+                                    <div class="w-6 h-6 text-gray-400 mr-2">#</div>
+                                    <span class="font-bold text-white text-sm">podgląd-komendy</span>
+                                </div>
+                                <div class="p-4 group">
+                                    <div class="flex gap-4">
+                                        <div class="w-10 h-10 rounded-full bg-razor flex-shrink-0 cursor-pointer overflow-hidden">
+                                            <img src="<%= previewAvatar %>" class="w-full h-full object-cover" alt="Avatar" />
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="text-white font-semibold text-sm"><%= previewName %></span>
+                                                <span class="px-1.5 py-0.5 bg-[#5865f2] text-white text-[10px] font-bold rounded">BOT</span>
+                                                <span class="text-gray-400 text-xs">dzisiaj o <span id="commandPreviewTime"></span></span>
+                                            </div>
+                                            <div id="commandMessagePreview" class="discord-content"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-3">Podgląd jest przybliżeniem z mockowanymi danymi, żeby łatwiej dopracować styl treści.</div>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+            <% if (initialVisualError) { %>
+                <div class="mb-4 bg-red-500/10 border border-red-500/20 text-red-200 rounded-2xl p-4 text-sm">
+                    <div class="font-bold mb-1">Nie udało się przekonwertować obecnej wiadomości na tryb wizualny.</div>
+                    <div class="text-xs text-red-200/80"><%= initialVisualError %></div>
+                    <div class="text-xs text-red-200/80 mt-2">Możesz zacząć od zera (zapis nadpisze obecną treść).</div>
+                </div>
+            <% } %>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                <div class="xl:col-span-7 space-y-4">
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <div class="mini-label">Kontener</div>
+                                <div class="text-xs text-gray-500 mt-1">Accent po lewej (jak embed).</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <label class="text-xs text-gray-400 font-semibold">Kolor</label>
+                                <input id="accentColor" type="color" value="#6c53ff" class="w-11 h-10 rounded-xl border border-white/10 bg-[#14142b]" />
+                                <input id="accentColorText" type="text" value="#6c53ff" class="w-28 bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="mini-label mb-3">Dodaj blok</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="addBlock('text')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-font text-indigo-300 mr-2"></i>Tekst</div>
+                                <div class="text-xs text-gray-500 mt-1">Zwykła treść wiadomości.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('separator')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-grip-lines text-gray-300 mr-2"></i>Separator</div>
+                                <div class="text-xs text-gray-500 mt-1">Linia + odstęp.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('section')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-columns text-cyan-300 mr-2"></i>Sekcja</div>
+                                <div class="text-xs text-gray-500 mt-1">Tekst + przycisk lub miniaturka.</div>
+                            </button>
+                            <button type="button" onclick="addBlock('row')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-grip text-emerald-300 mr-2"></i>Rząd przycisków</div>
+                                <div class="text-xs text-gray-500 mt-1">Do 5 przycisków (link).</div>
+                            </button>
+                            <button type="button" onclick="addBlock('gallery')" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-regular fa-images text-amber-300 mr-2"></i>Galeria</div>
+                                <div class="text-xs text-gray-500 mt-1">1–10 obrazków.</div>
+                            </button>
+                            <button type="button" onclick="addStarter()" class="block-card rounded-xl px-4 py-3 text-left hover:bg-white/5 transition">
+                                <div class="text-sm font-semibold text-gray-100"><i class="fa-solid fa-wand-magic-sparkles text-razor mr-2"></i>Starter</div>
+                                <div class="text-xs text-gray-500 mt-1">Gotowy układ na start.</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <div class="mini-label">Bloki</div>
+                                <div class="text-xs text-gray-500 mt-1">Możesz je przestawiać.</div>
+                            </div>
+                            <button type="button" onclick="resetAll()" class="px-4 py-2 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 rounded-xl text-sm text-red-200 transition-all">
+                                Reset
+                            </button>
+                        </div>
+                        <div id="blocks" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-[#1a1a2e] rounded-2xl p-5 border border-white/5 shadow-xl">
+                        <div class="mini-label mb-3">Zmienne</div>
+                        <div class="text-xs text-gray-500 mb-3">Kliknij zmienną, aby wstawić w aktualnie edytowane pole.</div>
+                        <div class="flex flex-wrap gap-2">
+                            <% (variables || []).forEach(v => { %>
+                                <button type="button" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-gray-200 hover:bg-white/10 transition" onclick="insertVar('<%= v.code.replace(/'/g, '\\\'') %>')">
+                                    <%= v.code %>
+                                </button>
+                            <% }) %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-5">
+                    <div class="sticky top-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold">Podgląd</h3>
+                            <div id="saveStatus" class="text-xs text-gray-500"></div>
+                        </div>
+
+                        <div class="bg-[#313338] rounded-xl overflow-hidden shadow-2xl border border-[#1e1f22] font-discord">
+                            <div class="h-12 bg-[#2b2d31] border-b border-[#1f2023] flex items-center px-4 shadow-sm">
+                                <div class="w-6 h-6 text-gray-400 mr-2">#</div>
+                                <span class="font-bold text-white text-sm">podgląd</span>
+                            </div>
+
+                            <div class="p-4 group">
+                                <div class="flex gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-razor flex-shrink-0 cursor-pointer overflow-hidden">
+                                        <img src="<%= previewAvatar %>" class="w-full h-full object-cover" alt="Avatar" />
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-white font-semibold text-sm"><%= previewName %></span>
+                                            <span class="px-1.5 py-0.5 bg-[#5865f2] text-white text-[10px] font-bold rounded">BOT</span>
+                                            <span class="text-gray-400 text-xs">dzisiaj o <span id="previewTime"></span></span>
+                                        </div>
+                                        <div id="previewBody" class="discord-content"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        </div>
+
+        <% if (commandMessagesEditor) { %>
+        <script>
+            const guildId = '<%= guildId %>';
+            const commandMessageEntries = <%- JSON.stringify(commandMessagesEditor.entries || []) %>;
+            const commandMessageSource = <%- JSON.stringify(commandMessagesEditor.source || {}) %>;
+            const commandMessageEmojis = <%- JSON.stringify(commandMessagesEditor.emojis || {}) %>;
+
+            const els = {
+                saveBtn: document.getElementById('saveBtn'),
+                saveStatus: document.getElementById('saveStatus'),
+                search: document.getElementById('commandMessageSearch'),
+                count: document.getElementById('commandMessageCount'),
+                list: document.getElementById('commandMessageList'),
+                path: document.getElementById('selectedCommandPath'),
+                pathInput: document.getElementById('selectedCommandPathInput'),
+                command: document.getElementById('selectedCommandCommand'),
+                value: document.getElementById('commandMessageValue'),
+                preview: document.getElementById('commandMessagePreview'),
+                previewTime: document.getElementById('commandPreviewTime'),
+            };
+
+            const state = {
+                entries: commandMessageEntries.slice(),
+                source: commandMessageSource,
+                emojis: commandMessageEmojis,
+                filtered: commandMessageEntries.slice(),
+                selectedPath: commandMessageEntries[0]?.path || null,
+            };
+
+            function toast(msg, type = 'info') {
+                if (typeof window.showToast === 'function') return window.showToast(msg, type);
+                alert(msg);
+            }
+
+            function escapeHtml(input) {
+                return String(input || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function getSelectedEntry() {
+                return state.entries.find((entry) => entry.path === state.selectedPath) || null;
+            }
+
+            function tokenizePath(path) {
+                const tokens = [];
+                const matcher = /([^.[\]]+)|\[(\d+)\]/g;
+                let match;
+                while ((match = matcher.exec(String(path || '')))) {
+                    if (match[1] !== undefined) tokens.push(match[1]);
+                    else tokens.push(Number(match[2]));
+                }
+                return tokens;
+            }
+
+            function getByPath(source, path) {
+                return tokenizePath(path).reduce((current, token) => (current == null ? undefined : current[token]), source);
+            }
+
+            function setByPath(source, path, value) {
+                const tokens = tokenizePath(path);
+                if (!tokens.length) return;
+                let current = source;
+                for (let i = 0; i < tokens.length - 1; i += 1) {
+                    current = current?.[tokens[i]];
+                    if (current == null) return;
+                }
+                current[tokens[tokens.length - 1]] = value;
+            }
+
+            function getParentPath(path) {
+                const tokens = tokenizePath(path);
+                if (tokens.length <= 1) return '';
+                const parent = tokens.slice(0, -1);
+                return parent.map((token) => (typeof token === 'number' ? `[${token}]` : token)).join('.').replace(/\.\[/g, '[');
+            }
+
+            const previewVars = {
+                '{{user}}': '@Ptaszunio',
+                '{{userMention}}': '@Ptaszunio',
+                '{{user.name}}': 'Ptaszunio',
+                '{{user.tag}}': 'Ptaszunio#0001',
+                '{{userId}}': '123456789012345678',
+                '{{actorId}}': '123456789012345678',
+                '{{targetId}}': '234567890123456789',
+                '{{targetUser}}': '@Tester',
+                '{{targetLabel}}': 'bot',
+                '{{server}}': 'Ptaszunio Support',
+                '{{server.id}}': '345678901234567890',
+                '{{server.members}}': '1234',
+                '{{current_members}}': '1234',
+                '{{timestamp}}': '26.04.2026 22:14',
+                '{{question}}': 'Czy to będzie ładnie wyglądać?',
+                '{{answer}}': 'Zdecydowanie tak.',
+                '{{details}}': 'Przykładowe szczegóły błędu',
+                '{{errorMessage}}': 'Przykładowy błąd',
+                '{{errorId}}': 'ERR-DEMO-001',
+                '{{itemName}}': 'Ptaszunio',
+                '{{itemTypeCapitalized}}': 'Bot',
+                '{{itemLabelLower}}': 'bota',
+                '{{itemLabelCapitalized}}': 'Bot',
+                '{{itemLabelGenitive}}': 'bota',
+                '{{updatedVotes}}': '128',
+                '{{nextVoteTimestamp}}': '1777777777',
+                '{{cooldownEndTimestamp}}': '1777777777',
+                '{{alreadyVotedMessage}}': 'Już oddałeś głos.',
+                '{{successTitle}}': 'Głos na Bota',
+                '{{successDescription}}': 'Dziękujemy za oddanie głosu na **Ptaszunio**!',
+                '{{levelUpNotification}}': '\n\nAwansujesz też za aktywność.',
+                '{{botName}}': 'Ptaszunio',
+                '{{sectionName}}': 'Sekcja demonstracyjna',
+                '{{query}}': 'pomoc',
+                '{{mention}}': '/pomoc',
+                '{{description}}': 'Przykładowy opis pola lub komendy.',
+                '{{content}}': 'Przykładowa treść propozycji',
+                '{{invite}}': 'https://discord.gg/example',
+                '{{time}}': '2',
+                '{{cmd}}': '/bump',
+                '{{bot}}': '@Ptaszunio',
+                '{{role}}': '@Społeczność',
+                '{{date}}': '26.04.2026',
+                '{{leaderboard}}': '1. Ptaszunio - 999\n2. Tester - 888',
+                '{{wsPing}}': '42',
+                '{{dbPing}}': '12',
+                '{{guilds}}': '512',
+                '{{users}}': '84213',
+                '{{channels}}': '5912',
+                '{{usedMemory}}': '0.82',
+                '{{platform}}': 'linux',
+                '{{arch}}': 'x64',
+                '{{nodeJsVersion}}': 'v22.0.0',
+                '{{discordJsVersion}}': '14.x',
+                '{{shardId}}': '0',
+                '{{shardCount}}': '4',
+                '{{uptime}}': '3d 12h',
+                '{{ping}}': '37',
+            };
+
+            function getPathValue(source, path) {
+                return String(path || '')
+                    .split('.')
+                    .reduce((current, segment) => (current == null ? undefined : current[segment]), source);
+            }
+
+            function formatTemplate(text, extraVars = {}, depth = 0) {
+                return String(text || '').replace(/{{\s*([^}]+?)\s*}}/g, (_, key) => {
+                    const sharedContext = {
+                        emoji: state.emojis || {},
+                        emojis: state.emojis || {},
+                        shared: state.source?.__shared || {},
+                    };
+                    const wrappedExtraVars = Object.fromEntries(Object.entries(extraVars).map(([k, v]) => [k.replace(/^{{|}}$/g, ''), v]));
+                    const value = getPathValue(wrappedExtraVars, key) ?? getPathValue(sharedContext, key);
+                    if (value === undefined || value === null) return '';
+                    if (typeof value === 'string' && depth < 6 && value.includes('{{')) {
+                        return formatTemplate(value, extraVars, depth + 1);
+                    }
+                    return String(value);
+                });
+            }
+
+            function replacePreviewVars(text, extraVars = {}) {
+                let out = formatTemplate(String(text || ''), extraVars);
+                for (const [key, value] of Object.entries(previewVars)) {
+                    out = out.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), value);
+                }
+                return out;
+            }
+
+            function mdToHtml(text, extraVars = {}) {
+                let html = replacePreviewVars(String(text || ''), extraVars);
+                html = escapeHtml(html);
+                html = html.replace(/&lt;a?:(\w+):(\d+)&gt;/g, (match, name, id) => {
+                    const ext = match.startsWith('&lt;a:') ? 'gif' : 'png';
+                    return `<img src="https://cdn.discordapp.com/emojis/${id}.${ext}" alt=":${name}:" class="emoji" style="width: 1.2em; height: 1.2em; vertical-align: middle;">`;
+                });
+                html = html
+                    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" style="color:#00aff4;">$1</a>')
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/__(.*?)__/g, '<u>$1</u>')
+                    .replace(/~~(.*?)~~/g, '<s>$1</s>')
+                    .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                    .replace(/`([^`]+)`/g, '<code>$1</code>')
+                    .replace(/^### (.*)$/gm, '<div style="font-size:1.05rem;font-weight:700;margin:10px 0 4px;">$1</div>')
+                    .replace(/^## (.*)$/gm, '<div style="font-size:1.2rem;font-weight:800;margin:12px 0 6px;">$1</div>')
+                    .replace(/^# (.*)$/gm, '<div style="font-size:1.35rem;font-weight:800;margin:12px 0 8px;">$1</div>')
+                    .replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>')
+                    .replace(/\n/g, '<br>');
+                return html;
+            }
+
+            function normalizePreviewUrl(url, fallback = '<%= instance.siteUrl %>', extraVars = {}) {
+                const value = replacePreviewVars(url, extraVars).trim();
+                try {
+                    const parsed = new URL(value);
+                    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return fallback;
+                    return parsed.toString();
+                } catch {
+                    return fallback;
+                }
+            }
+
+            function renderButtonsFromObject(buttons, extraVars = {}) {
+                if (!buttons || typeof buttons !== 'object' || Array.isArray(buttons)) return '';
+                const pairs = [];
+                const urlByKey = {};
+                for (const [key, value] of Object.entries(buttons)) {
+                    if (key.toLowerCase().endsWith('url')) {
+                        urlByKey[key.slice(0, -3)] = value;
+                    }
+                }
+                for (const [key, value] of Object.entries(buttons)) {
+                    if (typeof value !== 'string' || key.toLowerCase().endsWith('url')) continue;
+                    const baseKey = key.toLowerCase().endsWith('label') ? key.slice(0, -5) : key;
+                    const url = urlByKey[baseKey] || '<%= instance.siteUrl %>';
+                    pairs.push(`<a class="discord-button" href="${escapeHtml(normalizePreviewUrl(url, '<%= instance.siteUrl %>', extraVars))}" target="_blank" rel="noreferrer">${mdToHtml(value, extraVars)}</a>`);
+                }
+                if (!pairs.length) return '';
+                return `<div class="cv2-row">${pairs.join('')}</div>`;
+            }
+
+            function isRenderablePreviewObject(value) {
+                if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+                const previewKeys = ['title', 'header', 'body', 'description', 'intro', 'outro', 'screen', 'stats', 'profile', 'section', 'general', 'team', 'links', 'technology', 'result', 'fields', 'buttons'];
+                if (previewKeys.some((key) => key in value)) return true;
+                const stringChildren = Object.values(value).filter((entry) => typeof entry === 'string');
+                return stringChildren.length >= 2;
+            }
+
+            function tokensToPath(tokens) {
+                return tokens
+                    .map((token, index) => (typeof token === 'number' ? `[${token}]` : index === 0 ? token : `.${token}`))
+                    .join('');
+            }
+
+            function getPreviewRootPath(path) {
+                const tokens = tokenizePath(path);
+                for (let len = tokens.length - 1; len >= 1; len -= 1) {
+                    const candidatePath = tokensToPath(tokens.slice(0, len));
+                    const candidate = getByPath(state.source, candidatePath);
+                    if (isRenderablePreviewObject(candidate)) {
+                        return candidatePath;
+                    }
+                }
+                return getParentPath(path) || path;
+            }
+
+            function buildExtraVarsForPath(path) {
+                const commandName = tokenizePath(path)[0];
+                const commandData = commandName ? state.source?.[commandName] : null;
+                const extra = {};
+
+                function collectStrings(node, prefix = '') {
+                    if (typeof node === 'string') {
+                        if (prefix) {
+                            extra[`{{${prefix}}}`] = node;
+                        }
+                        return;
+                    }
+                    if (!node || typeof node !== 'object') return;
+                    if (Array.isArray(node)) return;
+                    for (const [key, value] of Object.entries(node)) {
+                        collectStrings(value, prefix ? `${prefix}.${key}` : key);
+                    }
+                }
+
+                collectStrings(commandData);
+                return extra;
+            }
+
+            function renderObjectPreview(path) {
+                const entry = getSelectedEntry();
+                if (!entry) return '<div style="color: rgba(156,163,175,.85); font-style: italic;">Wybierz pole z listy.</div>';
+
+                const previewRootPath = getPreviewRootPath(path);
+                const parentValue = getByPath(state.source, previewRootPath);
+                const extraVars = buildExtraVarsForPath(path);
+
+                if (typeof parentValue === 'string') {
+                    return `<div>${mdToHtml(parentValue, extraVars)}</div>`;
+                }
+
+                if (Array.isArray(parentValue)) {
+                    const current = getByPath(state.source, path);
+                    return `<div>${mdToHtml(current, extraVars)}</div>`;
+                }
+
+                if (!parentValue || typeof parentValue !== 'object') {
+                    return `<div>${mdToHtml(entry.value, extraVars)}</div>`;
+                }
+
+                const chunks = [];
+                const directKeys = ['title', 'header', 'screen', 'body', 'description', 'intro', 'outro', 'stats', 'profile', 'section', 'general', 'team', 'links', 'technology', 'result'];
+                let usedStructuredKeys = false;
+                for (const key of directKeys) {
+                    if (typeof parentValue[key] === 'string') {
+                        chunks.push(`<div>${mdToHtml(parentValue[key], extraVars)}</div>`);
+                        usedStructuredKeys = true;
+                    }
+                }
+
+                for (const [key, value] of Object.entries(parentValue)) {
+                    if (directKeys.includes(key)) continue;
+                    if (key === 'buttons') continue;
+                    if (key === 'fields' && value && typeof value === 'object' && !Array.isArray(value)) {
+                        const fieldHtml = Object.entries(value)
+                            .filter(([, fieldValue]) => typeof fieldValue === 'string')
+                            .map(([fieldKey, fieldValue]) => `<div style="margin-top:8px"><div class="mini-label" style="margin-bottom:6px">${escapeHtml(fieldKey)}</div>${mdToHtml(fieldValue, extraVars)}</div>`)
+                            .join('');
+                        if (fieldHtml) chunks.push(fieldHtml);
+                        continue;
+                    }
+                    if (typeof value === 'string') {
+                        chunks.push(usedStructuredKeys ? `<div style="margin-top:8px">${mdToHtml(value, extraVars)}</div>` : `<div>${mdToHtml(value, extraVars)}</div>`);
+                    }
+                }
+
+                const buttonsHtml = renderButtonsFromObject(parentValue.buttons, extraVars);
+                if (buttonsHtml) chunks.push(buttonsHtml);
+
+                if (!chunks.length) {
+                    return `<div>${mdToHtml(entry.value, extraVars)}</div>`;
+                }
+
+                return `<div class="discord-embed" style="background: rgba(17,17,34,0.65); border-left: 4px solid #6c53ff; padding: 12px 14px; border-radius: 12px;">${chunks.join('<div style="height:10px"></div>')}</div>`;
+            }
+
+            function renderList() {
+                const query = String(els.search.value || '').trim().toLowerCase();
+                state.filtered = state.entries.filter((entry) => {
+                    if (!query) return true;
+                    return entry.path.toLowerCase().includes(query) || entry.command.toLowerCase().includes(query) || String(entry.value || '').toLowerCase().includes(query);
+                });
+
+                els.count.textContent = `${state.filtered.length} / ${state.entries.length} pól`;
+
+                if (!state.filtered.length) {
+                    els.list.innerHTML = '<div class="text-sm text-gray-500 px-2 py-4">Brak wyników.</div>';
+                    return;
+                }
+
+                if (!state.filtered.some((entry) => entry.path === state.selectedPath)) {
+                    state.selectedPath = state.filtered[0].path;
+                }
+
+                els.list.innerHTML = state.filtered.map((entry) => `
+                    <button
+                        type="button"
+                        data-command-path="${escapeHtml(entry.path)}"
+                        class="w-full text-left rounded-xl border px-3 py-3 transition ${entry.path === state.selectedPath ? 'bg-razor/15 border-razor/40' : 'bg-white/3 border-white/10 hover:bg-white/5'}"
+                    >
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="text-xs font-semibold text-gray-300">${escapeHtml(entry.command)}</div>
+                            <div class="text-[10px] text-gray-500">${String(entry.value || '').length} znaków</div>
+                        </div>
+                        <div class="text-sm text-white mt-1 break-all">${escapeHtml(entry.path)}</div>
+                        <div class="text-xs text-gray-500 mt-2 line-clamp-2">${escapeHtml(String(entry.value || '').replace(/\n/g, ' '))}</div>
+                    </button>
+                `).join('');
+
+                els.list.querySelectorAll('[data-command-path]').forEach((button) => {
+                    button.addEventListener('click', () => {
+                        selectCommandMessage(button.getAttribute('data-command-path'));
+                    });
+                });
+            }
+
+            function renderSelection() {
+                const entry = getSelectedEntry();
+                if (!entry) {
+                    els.path.textContent = 'Wybierz wpis z listy';
+                    els.pathInput.value = '';
+                    els.command.value = '';
+                    els.value.value = '';
+                    els.preview.textContent = '';
+                    return;
+                }
+
+                els.path.textContent = entry.path;
+                els.pathInput.value = entry.path;
+                els.command.value = entry.command;
+                els.value.value = entry.value || '';
+                els.previewTime.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+                els.preview.innerHTML = renderObjectPreview(entry.path);
+            }
+
+            function selectCommandMessage(path) {
+                state.selectedPath = path;
+                renderList();
+                renderSelection();
+                els.saveStatus.textContent = '';
+            }
+
+            async function refreshCommandMessageEntries(keepPath) {
+                try {
+                    const res = await fetch(`/api/dashboard/${guildId}/command-messages`);
+                    const json = await res.json().catch(() => ({}));
+                    if (!json.success || !Array.isArray(json.entries)) {
+                        throw new Error(json.error || 'Nie udało się odświeżyć listy.');
+                    }
+                    state.entries = json.entries;
+                    state.source = json.source || {};
+                    state.emojis = json.emojis || {};
+                    state.selectedPath = keepPath && state.entries.some((entry) => entry.path === keepPath) ? keepPath : state.entries[0]?.path || null;
+                    renderList();
+                    renderSelection();
+                } catch (error) {
+                    toast(String(error?.message || error), 'error');
+                }
+            }
+
+            async function saveCommandMessage() {
+                const entry = getSelectedEntry();
+                if (!entry) {
+                    toast('Najpierw wybierz pole do edycji.', 'error');
+                    return;
+                }
+
+                els.saveBtn.disabled = true;
+                els.saveStatus.textContent = 'Zapisywanie...';
+
+                try {
+                    const res = await fetch(`/api/dashboard/${guildId}/command-messages`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            path: entry.path,
+                            value: els.value.value,
+                        }),
+                    });
+                    const json = await res.json().catch(() => ({}));
+                    if (!json.success) {
+                        throw new Error(json.error || 'Błąd zapisu.');
+                    }
+
+                    const localEntry = state.entries.find((item) => item.path === entry.path);
+                    if (localEntry) {
+                        localEntry.value = els.value.value;
+                    }
+                    setByPath(state.source, entry.path, els.value.value);
+                    els.preview.innerHTML = renderObjectPreview(entry.path);
+                    els.saveStatus.textContent = 'Zapisano.';
+                    toast('Zapisano pole w command-messages.json.', 'success');
+                    await refreshCommandMessageEntries(entry.path);
+                } catch (error) {
+                    els.saveStatus.textContent = 'Błąd zapisu.';
+                    toast(String(error?.message || error), 'error');
+                } finally {
+                    els.saveBtn.disabled = false;
+                }
+            }
+
+            els.search.addEventListener('input', renderList);
+            els.value.addEventListener('input', () => {
+                const entry = getSelectedEntry();
+                if (entry) {
+                    setByPath(state.source, entry.path, els.value.value);
+                    els.preview.innerHTML = renderObjectPreview(entry.path);
+                }
+                els.saveStatus.textContent = 'Niezapisane zmiany';
+            });
+
+            renderList();
+            renderSelection();
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    saveCommandMessage();
+                }
+            });
+        </script>
+        <% } else { %>
+        <script>
+            const guildId = '<%= guildId %>';
+            const settingType = '<%= settingType %>';
+            const initialVisual = <%- JSON.stringify(initialVisual || null) %>;
+
+            const els = {
+                blocks: document.getElementById('blocks'),
+                accentColor: document.getElementById('accentColor'),
+                accentColorText: document.getElementById('accentColorText'),
+                previewBody: document.getElementById('previewBody'),
+                previewTime: document.getElementById('previewTime'),
+                saveBtn: document.getElementById('saveBtn'),
+                saveStatus: document.getElementById('saveStatus'),
+            };
+
+            const state = { blocks: [] };
+            let lastFocusedField = null;
+            const DEFAULT_PREVIEW_AVATAR = 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+            function toast(msg, type = 'info') {
+                if (typeof window.showToast === 'function') return window.showToast(msg, type);
+                alert(msg);
+            }
+
+            function escapeHtml(input) {
+                return String(input || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function normHex(hex) {
+                const raw = String(hex || '').trim();
+                const m = raw.match(/^#([0-9a-f]{6})$/i);
+                if (m) return '#' + m[1].toLowerCase();
+                return null;
+            }
+
+            function syncAccentInputs(from) {
+                const v = from === 'text' ? normHex(els.accentColorText.value) : normHex(els.accentColor.value);
+                if (!v) return;
+                els.accentColor.value = v;
+                els.accentColorText.value = v;
+                updatePreview();
+            }
+
+            els.accentColor.addEventListener('input', () => syncAccentInputs('picker'));
+            els.accentColorText.addEventListener('input', () => syncAccentInputs('text'));
+
+            function uid() {
+                return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            }
+
+            function addBlock(type, initial = {}) {
+                const id = uid();
+                const base = { id, type };
+                if (type === 'text') base.content = initial.content || '';
+                if (type === 'separator') { base.divider = initial.divider ?? true; base.spacing = initial.spacing || 'small'; }
+                if (type === 'section') {
+                    base.content = initial.content || '';
+                    base.accessoryType = initial.accessoryType || 'button';
+                    base.button = initial.button || { label: 'Otwórz', url: '<%= instance.siteUrl %>', emoji: '' };
+                    base.thumbnail = initial.thumbnail || { url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false };
+                }
+                if (type === 'row') {
+                    base.buttons = Array.isArray(initial.buttons) && initial.buttons.length ? initial.buttons : [{ label: 'Link', url: '<%= instance.siteUrl %>', emoji: '' }];
+                }
+                if (type === 'gallery') {
+                    base.items = Array.isArray(initial.items) && initial.items.length ? initial.items : [{ url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false }];
+                }
+
+                state.blocks.push(base);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function addStarter() {
+                state.blocks = [];
+                addBlock('text', { content: '# Witaj!\nTo jest wiadomość zbudowana wizualnie.' });
+                addBlock('separator', { divider: true, spacing: 'small' });
+                addBlock('section', {
+                    content: 'Kliknij przycisk, aby przejść dalej.',
+                    accessoryType: 'button',
+                    button: { label: 'Otwórz panel', url: '<%= instance.siteUrl %>', emoji: '🚀' },
+                });
+            }
+
+            function resetAll() {
+                if (!confirm('Zresetować bloki?')) return;
+                state.blocks = [];
+                renderBlocks();
+                updatePreview();
+            }
+
+            function removeBlock(id) {
+                state.blocks = state.blocks.filter((b) => b.id !== id);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function moveBlock(id, dir) {
+                const idx = state.blocks.findIndex((b) => b.id === id);
+                if (idx < 0) return;
+                const next = idx + dir;
+                if (next < 0 || next >= state.blocks.length) return;
+                const tmp = state.blocks[idx];
+                state.blocks[idx] = state.blocks[next];
+                state.blocks[next] = tmp;
+                renderBlocks();
+                updatePreview();
+            }
+
+            function updateBlock(id, key, value) {
+                const b = state.blocks.find((x) => x.id === id);
+                if (!b) return;
+                b[key] = value;
+                updatePreview();
+            }
+
+            function updateBlockNested(id, objKey, key, value) {
+                const b = state.blocks.find((x) => x.id === id);
+                if (!b || !b[objKey]) return;
+                b[objKey][key] = value;
+                updatePreview();
+            }
+
+            function addRowButton(blockId) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if ((b.buttons || []).length >= 5) return toast('Maks 5 przycisków w rzędzie.', 'warn');
+                b.buttons.push({ label: 'Link', url: '<%= instance.siteUrl %>', emoji: '' });
+                renderBlocks();
+                updatePreview();
+            }
+
+            function removeRowButton(blockId, index) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                b.buttons.splice(index, 1);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function updateRowButton(blockId, index, key, value) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if (!b.buttons[index]) return;
+                b.buttons[index][key] = value;
+                updatePreview();
+            }
+
+            function addGalleryItem(blockId) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if ((b.items || []).length >= 10) return toast('Maks 10 obrazków w galerii.', 'warn');
+                b.items.push({ url: 'https://cdn.discordapp.com/embed/avatars/0.png', description: '', spoiler: false });
+                renderBlocks();
+                updatePreview();
+            }
+
+            function removeGalleryItem(blockId, index) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                b.items.splice(index, 1);
+                renderBlocks();
+                updatePreview();
+            }
+
+            function updateGalleryItem(blockId, index, key, value) {
+                const b = state.blocks.find((x) => x.id === blockId);
+                if (!b) return;
+                if (!b.items[index]) return;
+                b.items[index][key] = value;
+                updatePreview();
+            }
+
+            function renderBlocks() {
+                if (!state.blocks.length) {
+                    els.blocks.innerHTML = `<div class="text-gray-500 text-sm italic">Dodaj pierwszy blok.</div>`;
+                    return;
+                }
+
+                const input = (label, html) => `
+                    <div class="mb-3">
+                        <div class="text-xs font-semibold text-gray-400 mb-1">${label}</div>
+                        ${html}
+                    </div>
+                `;
+                const switchInput = (checked, onChange, label) => `
+                    <label class="cv2-switch">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="${onChange}">
+                        <span class="cv2-switch-track"><span class="cv2-switch-thumb"></span></span>
+                        <span class="cv2-switch-label">${label}</span>
+                    </label>
+                `;
+
+                els.blocks.innerHTML = state.blocks.map((b, i) => {
+                    const head = `
+                        <div class="flex items-center justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-300">
+                                    <span class="text-xs font-bold">${i + 1}</span>
+                                </div>
+                                <div class="text-sm font-semibold text-gray-100">${({
+                                    text: 'Tekst',
+                                    separator: 'Separator',
+                                    section: 'Sekcja',
+                                    row: 'Rząd przycisków',
+                                    gallery: 'Galeria',
+                                }[b.type] || b.type)}</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="moveBlock('${b.id}', -1)" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 text-xs hover:bg-white/10">↑</button>
+                                <button type="button" onclick="moveBlock('${b.id}', 1)" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-gray-200 text-xs hover:bg-white/10">↓</button>
+                                <button type="button" onclick="removeBlock('${b.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs hover:bg-red-500/20"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+                    `;
+
+                    let body = '';
+                    if (b.type === 'text') {
+                        body += input('Treść', `<textarea class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" rows="4" placeholder="Tekst..." oninput="updateBlock('${b.id}','content', this.value)" onfocus="markFocus(this)">${escapeHtml(b.content)}</textarea>`);
+                    }
+                    if (b.type === 'separator') {
+                        body += `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${input('Linia', `
+                                    ${switchInput(b.divider, `updateBlock('${b.id}','divider', this.checked)`, 'Pokaż linię')}
+                                `)}
+                                ${input('Odstęp', `
+                                    <select class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" onchange="updateBlock('${b.id}','spacing', this.value)">
+                                        <option value="small" ${b.spacing === 'small' ? 'selected' : ''}>Mały</option>
+                                        <option value="large" ${b.spacing === 'large' ? 'selected' : ''}>Duży</option>
+                                    </select>
+                                `)}
+                            </div>
+                        `;
+                    }
+                    if (b.type === 'section') {
+                        body += input('Treść', `<textarea class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" rows="3" placeholder="Tekst w sekcji..." oninput="updateBlock('${b.id}','content', this.value)" onfocus="markFocus(this)">${escapeHtml(b.content)}</textarea>`);
+                        body += input('Accessory', `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button type="button" class="px-4 py-2 rounded-xl border ${b.accessoryType === 'button' ? 'border-razor bg-white/5 text-white' : 'border-white/10 bg-[#14142b] text-gray-300'}" onclick="updateBlock('${b.id}','accessoryType','button')">Przycisk</button>
+                                <button type="button" class="px-4 py-2 rounded-xl border ${b.accessoryType === 'thumbnail' ? 'border-razor bg-white/5 text-white' : 'border-white/10 bg-[#14142b] text-gray-300'}" onclick="updateBlock('${b.id}','accessoryType','thumbnail')">Miniaturka</button>
+                            </div>
+                        `);
+
+                        if (b.accessoryType === 'button') {
+                            body += `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('Etykieta', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.label)}" oninput="updateBlockNested('${b.id}','button','label', this.value)" onfocus="markFocus(this)" maxlength="80">`)}
+                                    ${input('Link', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.url)}" oninput="updateBlockNested('${b.id}','button','url', this.value)" onfocus="markFocus(this)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Emoji (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.button.emoji || '')}" oninput="updateBlockNested('${b.id}','button','emoji', this.value)" onfocus="markFocus(this)" placeholder="🚀 lub <:nazwa:id>" maxlength="64">`)}
+                                </div>
+                            `;
+                        } else {
+                            body += `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('URL obrazka', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.thumbnail.url)}" oninput="updateBlockNested('${b.id}','thumbnail','url', this.value)" onfocus="markFocus(this)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Spoiler', `
+                                        ${switchInput(b.thumbnail.spoiler, `updateBlockNested('${b.id}','thumbnail','spoiler', this.checked)`, 'Ukryj jako spoiler')}
+                                    `)}
+                                </div>
+                                ${input('Opis (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(b.thumbnail.description || '')}" oninput="updateBlockNested('${b.id}','thumbnail','description', this.value)" onfocus="markFocus(this)" maxlength="200">`)}
+                            `;
+                        }
+                    }
+                    if (b.type === 'row') {
+                        const btns = (b.buttons || []).map((btn, idx) => `
+                            <div class="block-card rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-xs font-semibold text-gray-300">Przycisk ${idx + 1}</div>
+                                    <button type="button" class="text-xs text-red-300 hover:text-red-200" onclick="removeRowButton('${b.id}', ${idx})">Usuń</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('Etykieta', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.label)}" oninput="updateRowButton('${b.id}', ${idx}, 'label', this.value)" onfocus="markFocus(this)" maxlength="80">`)}
+                                    ${input('Link', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.url)}" oninput="updateRowButton('${b.id}', ${idx}, 'url', this.value)" onfocus="markFocus(this)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Emoji (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(btn.emoji || '')}" oninput="updateRowButton('${b.id}', ${idx}, 'emoji', this.value)" onfocus="markFocus(this)" placeholder="🚀 lub <:nazwa:id>" maxlength="64">`)}
+                                </div>
+                            </div>
+                        `).join('');
+
+                        body += `${btns}
+                            <button type="button" class="mt-2 w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 border-dashed rounded-xl text-sm text-gray-300 transition-all" onclick="addRowButton('${b.id}')">
+                                <i class="fa-solid fa-plus mr-2"></i>Dodaj przycisk
+                            </button>`;
+                    }
+                    if (b.type === 'gallery') {
+                        const items = (b.items || []).map((it, idx) => `
+                            <div class="block-card rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="text-xs font-semibold text-gray-300">Obrazek ${idx + 1}</div>
+                                    <button type="button" class="text-xs text-red-300 hover:text-red-200" onclick="removeGalleryItem('${b.id}', ${idx})">Usuń</button>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${input('URL', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(it.url)}" oninput="updateGalleryItem('${b.id}', ${idx}, 'url', this.value)" onfocus="markFocus(this)" placeholder="https://..." maxlength="2048">`)}
+                                    ${input('Spoiler', `
+                                        ${switchInput(it.spoiler, `updateGalleryItem('${b.id}', ${idx}, 'spoiler', this.checked)`, 'Ukryj jako spoiler')}
+                                    `)}
+                                </div>
+                                ${input('Opis (opcjonalnie)', `<input class="w-full bg-[#14142b] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-razor" value="${escapeHtml(it.description || '')}" oninput="updateGalleryItem('${b.id}', ${idx}, 'description', this.value)" onfocus="markFocus(this)" maxlength="200">`)}
+                            </div>
+                        `).join('');
+
+                        body += `${items}
+                            <button type="button" class="mt-2 w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 border-dashed rounded-xl text-sm text-gray-300 transition-all" onclick="addGalleryItem('${b.id}')">
+                                <i class="fa-solid fa-plus mr-2"></i>Dodaj obrazek
+                            </button>`;
+                    }
+
+                    return `<div class="block-card rounded-2xl p-4">${head}${body}</div>`;
+                }).join('');
+            }
+
+            function blocksToPreviewHtml(containerHex, blocks) {
+                const color = containerHex || '#6c53ff';
+                const inner = [];
+                const previewVars = {
+                    '{{user}}': 'Ptaszunio',
+                    '{{user.name}}': 'Ptaszunio',
+                    '{{server}}': 'Ptaszunio Support',
+                    '{{current_members}}': '1234',
+                    '{{timestamp}}': '21.04.2026 21:59',
+                    '{{content}}': 'Przykładowa treść propozycji',
+                    '{{invite}}': 'https://discord.gg/example',
+                    '{{time}}': '2',
+                    '{{cmd}}': '/bump',
+                    '{{bot}}': '@Ptaszunio',
+                    '{{role}}': '@Społeczność',
+                    '{{partner}}': 'Partner Testowy',
+                    '{{date}}': '21.04.2026',
+                    '{{total_time}}': '124h',
+                    '{{total_messages}}': '8421',
+                    '{{boost_level}}': '3',
+                    '{{boost_count}}': '27',
+                    '{{leaderboard}}': '1. Ptaszunio - 999\n2. Tester - 888',
+                    '{{user.partnerships}}': '5',
+                    '{{server.partnerships}}': '28',
+                    '{{user.avatar}}': DEFAULT_PREVIEW_AVATAR,
+                    '{{user.avatar:static}}': DEFAULT_PREVIEW_AVATAR,
+                    '{{member.avatar}}': DEFAULT_PREVIEW_AVATAR,
+                    '{{member.avatar:static}}': DEFAULT_PREVIEW_AVATAR,
+                    '{{server.icon}}': DEFAULT_PREVIEW_AVATAR,
+                };
+                const replaceVars = (text) => {
+                    let out = String(text || '');
+                    for (const [key, value] of Object.entries(previewVars)) {
+                        out = out.replace(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), value);
+                    }
+                    return out;
+                };
+                const resolvePreviewUrl = (url, fallback = DEFAULT_PREVIEW_AVATAR) => {
+                    const replaced = replaceVars(url).trim();
+                    if (/\{\{[^}]+\}\}/.test(replaced)) return fallback;
+                    return safeHttpUrl(replaced) || fallback;
+                };
+                const mdToHtml = (text) => {
+                    let html = String(text || '');
+                    html = replaceVars(html);
+                    html = escapeHtml(html);
+                    html = html.replace(/&lt;a?:(\w+):(\d+)&gt;/g, (match, name, id) => {
+                        const ext = match.startsWith('&lt;a:') ? 'gif' : 'png';
+                        return `<img src="https://cdn.discordapp.com/emojis/${id}.${ext}" alt=":${name}:" class="emoji" style="width: 1.2em; height: 1.2em; vertical-align: middle;">`;
+                    });
+                    html = html
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                        .replace(/__(.*?)__/g, '<u>$1</u>')
+                        .replace(/~~(.*?)~~/g, '<s>$1</s>')
+                        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+                        .replace(/`([^`]+)`/g, '<code>$1</code>')
+                        .replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>')
+                        .replace(/\n/g, '<br>');
+                    return html;
+                };
+
+                for (const b of blocks || []) {
+                    if (b.type === 'text') {
+                        if (String(b.content || '').trim()) inner.push(`<div>${mdToHtml(b.content)}</div>`);
+                    } else if (b.type === 'separator') {
+                        const spacer = b.spacing === 'large' ? 24 : 8;
+                        inner.push(b.divider ? `<hr class="divider-3gKybi" style="margin:${spacer}px 0;">` : `<div style="height:${spacer}px;"></div>`);
+                    } else if (b.type === 'section') {
+                        const content = mdToHtml(b.content || '');
+                        let accessory = '';
+                        if (b.accessoryType === 'thumbnail') {
+                            const url = escapeHtml(resolvePreviewUrl(b.thumbnail?.url || ''));
+                            accessory = url ? `<div class="cv2-section-accessory"><img class="cv2-thumb" src="${url}" alt="" onerror="this.style.display='none'"></div>` : '';
+                        } else {
+                            const label = escapeHtml(b.button?.label || '');
+                            const url = escapeHtml(resolvePreviewUrl(b.button?.url || '<%= instance.siteUrl %>', '<%= instance.siteUrl %>'));
+                            const emoji = b.button?.emoji || '';
+                            if (label && url) accessory = `<div class="cv2-section-accessory"><a class="discord-button" href="${url}" target="_blank" rel="noreferrer">${emoji ? formatEmoji(emoji) + ' ' : ''}${label}</a></div>`;
+                        }
+                        inner.push(`<div class="cv2-section"><div style="flex:1;min-width:0;">${content || '<span style=\"color:rgba(156,163,175,.8)\">Sekcja bez tekstu</span>'}</div>${accessory}</div>`);
+                    } else if (b.type === 'row') {
+                        const btns = (b.buttons || []).filter(Boolean).slice(0, 5).map((btn) => {
+                            const label = escapeHtml(btn.label || '');
+                            const url = escapeHtml(resolvePreviewUrl(btn.url || '<%= instance.siteUrl %>', '<%= instance.siteUrl %>'));
+                            const emoji = btn.emoji || '';
+                            if (!label || !url) return '';
+                            return `<a class="discord-button" href="${url}" target="_blank" rel="noreferrer">${emoji ? formatEmoji(emoji) + ' ' : ''}${label}</a>`;
+                        }).filter(Boolean);
+                        if (btns.length) inner.push(`<div class="cv2-row">${btns.join('')}</div>`);
+                    } else if (b.type === 'gallery') {
+                        const items = (b.items || []).filter(Boolean).slice(0, 10).map((it) => escapeHtml(resolvePreviewUrl(it.url || ''))).filter(Boolean);
+                        if (items.length) {
+                            const imgs = items.map((u) => `<img src="${u}" alt="" onerror="this.style.display='none'">`).join('');
+                            inner.push(`<div class="cv2-gallery" style="grid-template-columns: repeat(${items.length === 1 ? 1 : 2}, minmax(0, 1fr));">${imgs}</div>`);
+                        }
+                    }
+                }
+
+                if (!inner.length) {
+                    return '<div style="color: rgba(156,163,175,.85); font-style: italic;">Dodaj bloki, aby zobaczyć podgląd.</div>';
+                }
+
+                return `<div class="discord-embed" style="background: rgba(17,17,34,0.65); border-left: 4px solid ${color}; padding: 12px 14px; border-radius: 12px;">${inner.join('')}</div>`;
+            }
+
+            function updatePreview() {
+                els.previewTime.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+                const accent = normHex(els.accentColor.value) || '#6c53ff';
+                els.previewBody.innerHTML = blocksToPreviewHtml(accent, state.blocks);
+            }
+
+            function markFocus(el) {
+                lastFocusedField = el || null;
+            }
+
+            window.markFocus = markFocus;
+
+            function insertVar(code) {
+                const target = lastFocusedField;
+                if (!target) return toast('Kliknij pole tekstowe, a potem wybierz zmienną.', 'warn');
+                const text = String(code || '');
+
+                const start = target.selectionStart ?? target.value?.length ?? 0;
+                const end = target.selectionEnd ?? target.value?.length ?? 0;
+                const value = String(target.value || '');
+                target.value = value.slice(0, start) + text + value.slice(end);
+                const cursor = start + text.length;
+                target.selectionStart = target.selectionEnd = cursor;
+                target.dispatchEvent(new Event('input', { bubbles: true }));
+                target.focus();
+            }
+
+            function safeHttpUrl(url) {
+                const value = String(url || '').trim();
+                if (!value) return null;
+                if (/\{\{[^}]+\}\}/.test(value)) return value;
+                try {
+                    const parsed = new URL(value);
+                    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+                    return parsed.toString();
+                } catch {
+                    return null;
+                }
+            }
+
+            function escapeArg(text) {
+                return String(text || "").replace(/\\/g, "\\\\").replace(/,/g, "\\,");
+            }
+
+            function formatEmoji(text) {
+                return String(text || "").replace(/<a?:(\w+):(\d+)/g, (match, name, id) => {
+                    const ext = match.startsWith("<a:") ? "gif" : "png";
+                    return `<img src="https://cdn.discordapp.com/emojis/${id}.${ext}" alt=":${name}:" class="emoji" style="width: 1em; height: 1em; vertical-align: middle;">`;
+                });
+            }
+            function assertArgSafe(text, label) {
+                const raw = String(text || '');
+                if (raw.includes('>') || raw.includes('<')) {
+                    toast(`${label}: usuń znaki < albo > (psują zapis).`, 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            function blocksToCompv2Syntax(accentHex, blocks) {
+                const hex = normHex(accentHex) || '#6c53ff';
+                const out = [];
+                out.push(`::container<${hex}> [`);
+
+                for (const b of blocks || []) {
+                    if (b.type === 'text') {
+                        const content = String(b.content || '');
+                        if (content.trim()) out.push(content);
+                        continue;
+                    }
+
+                    if (b.type === 'separator') {
+                        const divider = b.divider !== false ? 'true' : 'false';
+                        const spacing = String(b.spacing || 'small').toLowerCase() === 'large' ? 'large' : 'small';
+                        out.push(`::separator<${divider}, ${spacing}>`);
+                        continue;
+                    }
+
+                    if (b.type === 'section') {
+                        const sectionText = String(b.content || '');
+                        let accessory = '';
+                        if (b.accessoryType === 'thumbnail') {
+                            const url = safeHttpUrl(b.thumbnail?.url);
+                            if (!url) throw new Error('Sekcja: nieprawidłowy URL miniaturki.');
+                            const desc = String(b.thumbnail?.description || '').trim();
+                            const spoiler = b.thumbnail?.spoiler ? 'true' : '';
+                            if (desc && !assertArgSafe(desc, 'Opis miniaturki')) throw new Error('Opis miniaturki zawiera niedozwolone znaki.');
+                            const args = [escapeArg(url)];
+                            if (desc) args.push(escapeArg(desc));
+                            if (spoiler) args.push('true');
+                            accessory = `::thumbnail<${args.join(', ')}>`;
+                        } else {
+                            const label = String(b.button?.label || '').trim();
+                            const url = safeHttpUrl(b.button?.url);
+                            const emoji = String(b.button?.emoji || '').trim();
+                            if (!label || !url) throw new Error('Sekcja: przycisk wymaga etykiety i linku.');
+                            if (!assertArgSafe(label, 'Etykieta przycisku')) throw new Error('Etykieta zawiera niedozwolone znaki.');
+                            const args = [escapeArg(url), escapeArg(label)];
+                            if (emoji) args.push(escapeArg(emoji));
+                            accessory = `::button<${args.join(', ')}>`;
+                        }
+
+                        out.push(`::section<${accessory}> [`);
+                        if (sectionText.trim()) out.push(sectionText);
+                        out.push(`]`);
+                        continue;
+                    }
+
+                    if (b.type === 'row') {
+                        const btns = (b.buttons || []).slice(0, 5).map((btn) => {
+                            const label = String(btn?.label || '').trim();
+                            const url = safeHttpUrl(btn?.url);
+                            const emoji = String(btn?.emoji || '').trim();
+                            if (!label || !url) return null;
+                            if (!assertArgSafe(label, 'Etykieta przycisku')) return null;
+                            const args = [escapeArg(url), escapeArg(label)];
+                            if (emoji) args.push(escapeArg(emoji));
+                            return `::button<${args.join(', ')}>`;
+                        }).filter(Boolean);
+                        if (btns.length) out.push(`::actionrow<${btns.join(',')}>`);
+                        continue;
+                    }
+
+                    if (b.type === 'gallery') {
+                        const items = (b.items || []).slice(0, 10).map((it) => {
+                            const url = safeHttpUrl(it?.url);
+                            if (!url) return null;
+                            const desc = String(it?.description || '').trim();
+                            const spoiler = it?.spoiler ? 'true' : '';
+                            if (desc && !assertArgSafe(desc, 'Opis obrazka')) return null;
+                            const args = [escapeArg(url)];
+                            if (desc) args.push(escapeArg(desc));
+                            if (spoiler) args.push('true');
+                            return `:<${args.join(',')}>`;
+                        }).filter(Boolean);
+                        if (items.length) out.push(`::gallery<${items.join(',')}>`);
+                        continue;
+                    }
+                }
+
+                out.push(`]`);
+                return out.join('\n');
+            }
+
+            function blocksToDiscordComponents(accentHex, blocks) {
+                const hex = normHex(accentHex) || '#6c53ff';
+                const accentColor = parseInt(hex.slice(1), 16);
+                const components = [];
+
+                for (const b of blocks || []) {
+                    if (b.type === 'text') {
+                        const content = String(b.content || '').trim();
+                        if (content) {
+                            components.push({
+                                type: 10,
+                                content: content
+                            });
+                        }
+                    } else if (b.type === 'separator') {
+                        components.push({
+                            type: 14,
+                            divider: b.divider !== false,
+                            spacing: b.spacing === 'large' ? 2 : 1
+                        });
+                    } else if (b.type === 'section') {
+                        const content = String(b.content || '').trim();
+                        if (content) {
+                            components.push({
+                                type: 10,
+                                content: content
+                            });
+                        }
+                        if (b.accessoryType === 'button') {
+                            const label = String(b.button?.label || '').trim();
+                            const url = String(b.button?.url || '').trim();
+                            const emoji = String(b.button?.emoji || '').trim();
+                            if (label && url) {
+                                let emojiObj = null;
+                                if (emoji) {
+                                    if (emoji.startsWith('<:') && emoji.endsWith('>')) {
+                                        const match = emoji.match(/^<:(.+):(\d+)>$/);
+                                        if (match) {
+                                            emojiObj = { id: match[2], name: match[1] };
+                                        }
+                                    } else {
+                                        emojiObj = { id: null, name: emoji };
+                                    }
+                                }
+                                components.push({
+                                    type: 1,
+                                    components: [{
+                                        type: 2,
+                                        style: 5,
+                                        label: label,
+                                        url: url,
+                                        emoji: emojiObj,
+                                        disabled: false
+                                    }]
+                                });
+                            }
+                        } else if (b.accessoryType === 'thumbnail') {
+                            const url = String(b.thumbnail?.url || '').trim();
+                            const description = String(b.thumbnail?.description || '').trim();
+                            if (url) {
+                                const item = {
+                                    media: { url: url },
+                                    spoiler: b.thumbnail?.spoiler || false
+                                };
+                                if (description) item.description = description;
+                                components.push({
+                                    type: 12,
+                                    items: [item]
+                                });
+                            }
+                        }
+                    } else if (b.type === 'row') {
+                        const btns = (b.buttons || []).slice(0, 5).map(btn => {
+                            const label = String(btn?.label || '').trim();
+                            const url = String(btn?.url || '').trim();
+                            const emoji = String(btn?.emoji || '').trim();
+                            if (label && url) {
+                                let emojiObj = null;
+                                if (emoji) {
+                                    if (emoji.startsWith('<:') && emoji.endsWith('>')) {
+                                        const match = emoji.match(/^<:(.+):(\d+)>$/);
+                                        if (match) {
+                                            emojiObj = { id: match[2], name: match[1] };
+                                        }
+                                    } else {
+                                        emojiObj = { id: null, name: emoji };
+                                    }
+                                }
+                                return {
+                                    type: 2,
+                                    style: 5,
+                                    label: label,
+                                    url: url,
+                                    emoji: emojiObj,
+                                    disabled: false
+                                };
+                            }
+                            return null;
+                        }).filter(Boolean);
+                        if (btns.length) {
+                            components.push({
+                                type: 1,
+                                components: btns
+                            });
+                        }
+                    } else if (b.type === 'gallery') {
+                        const items = (b.items || []).slice(0, 10).map(it => {
+                            const url = String(it?.url || '').trim();
+                            const description = String(it?.description || '').trim();
+                            if (url) {
+                                const item = {
+                                    media: { url: url },
+                                    spoiler: it?.spoiler || false
+                                };
+                                if (description) item.description = description;
+                                return item;
+                            }
+                            return null;
+                        }).filter(Boolean);
+                        if (items.length) {
+                            components.push({
+                                type: 12,
+                                items: items
+                            });
+                        }
+                    }
+                }
+
+                return [{
+                    type: 17,
+                    accent_color: accentColor,
+                    spoiler: false,
+                    components: components
+                }];
+            }
+
+            async function saveVisual() {
+                if (!state.blocks.length) {
+                    toast('Dodaj chociaż jeden blok.', 'error');
+                    return;
+                }
+
+                const accentColor = normHex(els.accentColor.value) || '#6c53ff';
+                let content = '';
+                try {
+                    content = blocksToCompv2Syntax(accentColor, state.blocks);
+                } catch (e) {
+                    toast(String(e?.message || e), 'error');
+                    return;
+                }
+                els.saveStatus.textContent = 'Zapisywanie...';
+                els.saveBtn.disabled = true;
+
+                try {
+                    const res = await fetch(`/api/dashboard/${guildId}/compv2/save`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ content, settingType }),
+                    });
+                    const json = await res.json().catch(() => ({}));
+                    if (json.success) {
+                        toast('Zapisano.', 'success');
+                        els.saveStatus.textContent = 'Zapisano.';
+                    } else {
+                        toast(json.error || 'Błąd zapisu.', 'error');
+                        els.saveStatus.textContent = 'Błąd zapisu.';
+                    }
+                } catch {
+                    toast('Błąd sieci podczas zapisu.', 'error');
+                    els.saveStatus.textContent = 'Błąd sieci.';
+                } finally {
+                    els.saveBtn.disabled = false;
+                }
+            }
+
+            async function copyJSON() {
+                const components = blocksToDiscordComponents(normHex(els.accentColor.value) || '#6c53ff', state.blocks);
+                try {
+                    await navigator.clipboard.writeText(JSON.stringify(components, null, 2));
+                    toast('Skopiowano JSON komponentów Discord do schowka.', 'success');
+                } catch {
+                    toast('Nie udało się skopiować JSON.', 'error');
+                }
+            }
+
+            if (initialVisual && initialVisual.container?.accentColor) {
+                const hex = normHex(initialVisual.container.accentColor) || '#6c53ff';
+                els.accentColor.value = hex;
+                els.accentColorText.value = hex;
+            }
+
+            if (initialVisual && Array.isArray(initialVisual.blocks)) {
+                state.blocks = initialVisual.blocks.map((b) => ({ ...b, id: uid() }));
+            } else {
+                state.blocks = [];
+            }
+
+            renderBlocks();
+            updatePreview();
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    saveVisual();
+                }
+            });
+        </script>
+        <% } %>
+
+        <%- include('../partials/toast') %>
+    </body>
+</html>

@@ -1,0 +1,143 @@
+{
+    "type": ["object", "null"],
+    "properties": {
+        "name": {
+            "type": "string",
+            "pattern": "[-_'\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]",
+            "maxLength": 32,
+            "minLength": 1
+        },
+        "name_localizations": {
+            "type": "object",
+            "patternProperties": {
+                "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                    "type": "string",
+                    "pattern": "[-_'\\p{L}\\p{N}\\p{sc=Deva}\\p{sc=Thai}]",
+                    "maxLength": 32,
+                    "minLength": 1
+                }
+            },
+            "additionalProperties": false
+        },
+        "desc": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+        },
+        "desc_localizations": {
+            "type": "object",
+            "patternProperties": {
+                "^[a-z]{2,3}(-[A-Z]{2})?$": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                }
+            },
+            "additionalProperties": false
+        },
+        "context": {
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": ["BotDM", "Guild", "PrivateChannel"]
+                },
+                {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "enum": ["BotDM", "Guild", "PrivateChannel"]
+                    }
+                }
+            ]
+        },
+        "nsfw": {
+            "type": "boolean"
+        },
+        "integration_type": {
+            "oneOf": [
+                {
+                    "type": "string",
+                    "enum": ["Guild", "User"]
+                },
+                {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string",
+                        "enum": ["Guild", "User"]
+                    }
+                }
+            ]
+        },
+        "permissions": {
+            "type": ["integer", "array", "null"],
+            "minimum": 0,
+            "maximum": 1099511627775,
+            "minItems": 0,
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "enum": [
+                    "CreateInstantInvite",
+                    "KickMembers",
+                    "BanMembers",
+                    "Administrator",
+                    "ManageChannels",
+                    "ManageGuild",
+                    "AddReactions",
+                    "ViewAuditLog",
+                    "PrioritySpeaker",
+                    "Stream",
+                    "ViewChannel",
+                    "SendMessages",
+                    "SendTTSMessages",
+                    "ManageMessages",
+                    "EmbedLinks",
+                    "AttachFiles",
+                    "ReadMessageHistory",
+                    "MentionEveryone",
+                    "UseExternalEmojis",
+                    "ViewGuildInsights",
+                    "Connect",
+                    "Speak",
+                    "MuteMembers",
+                    "DeafenMembers",
+                    "MoveMembers",
+                    "UseVAD",
+                    "ChangeNickname",
+                    "ManageNicknames",
+                    "ManageRoles",
+                    "ManageWebhooks",
+                    "ManageGuildExpressions",
+                    "UseApplicationCommands",
+                    "RequestToSpeak",
+                    "ManageEvents",
+                    "ManageThreads",
+                    "CreatePublicThreads",
+                    "CreatePrivateThreads",
+                    "UseExternalStickers",
+                    "SendMessagesInThreads",
+                    "UseEmbeddedActivities",
+                    "ModerateMembers",
+                    "ViewCreatorMonetizationAnalytics",
+                    "UseSoundboard",
+                    "CreateGuildExpressions",
+                    "CreateEvents",
+                    "UseExternalSounds",
+                    "SendVoiceMessages",
+                    "SendPolls",
+                    "UseExternalApps"
+                ]
+            }
+        },
+        "devOnly": {
+            "type": "boolean"
+        }
+    }
+}

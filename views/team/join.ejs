@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" href="<%= favicon %>" type="image/png" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+
+        <%- include('../partials/support-styles') %>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <%- include('../partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow">
+            <div class="max-w-6xl mx-auto px-4 py-10">
+                <div class="text-center mb-10">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-3">
+                        <i class="fas fa-users-gear text-purple-500"></i>
+                        Rekrutacja Zespolu
+                    </h1>
+                    <p class="text-lg muted max-w-2xl mx-auto">Dołącz do zespołu Ptaszunio na jedno z dostępnych stanowisk.</p>
+                </div>
+
+                <%- include('../support/partials/toast', { message: typeof message !== 'undefined' ? message : null, error: typeof error !== 'undefined' ? error
+                : null }) %> <%- include('partials/navigation', { locals: { currentPage: 'join', isRecruiter: isRecruiter } }) %>
+
+                <div class="card mb-6">
+                    <h2 class="text-2xl font-bold mb-2">
+                        <i class="fas fa-pen-to-square text-purple-400"></i>
+                        Formularz podania
+                    </h2>
+                    <p class="muted mb-6">Prowadzimy rekrutacje na wiele stanowisk.</p>
+
+                    <% if (hasPendingApplication) { %>
+                    <div class="p-4 rounded-lg border border-yellow-500/40 bg-yellow-500/10 text-yellow-300 mb-4">
+                        <i class="fas fa-hourglass-half"></i>
+                        Masz juz aktywne podanie. Poczekaj na decyzje zespolu.
+                    </div>
+                    <% } else { %>
+                    <form action="/team/applications/submit" method="POST" class="space-y-4">
+                        <div>
+                            <label for="position" class="block text-sm mb-2">Stanowisko</label>
+                            <select id="position" name="position" class="form-input" required>
+                                <option value="Support">Support</option>
+                                <option value="Betatester">Betatester</option>
+                            </select>
+                            <p class="text-xs muted mt-1">Wybierz interesujace Cie stanowisko.</p>
+                        </div>
+
+                        <div>
+                            <label for="age" class="block text-sm mb-2">Wiek</label>
+                            <input id="age" type="number" name="age" min="13" max="99" class="form-input" required />
+                        </div>
+
+                        <div>
+                            <label for="aboutMe" class="block text-sm mb-2">Napisz cos o sobie</label>
+                            <textarea
+                                id="aboutMe"
+                                name="aboutMe"
+                                class="form-input min-h-[120px]"
+                                maxlength="3000"
+                                required
+                                placeholder="Kim jestes, czym sie zajmujesz, jak dlugo jestes na Discordzie"
+                            ></textarea>
+                        </div>
+
+                        <div>
+                            <label for="supportExperience" class="block text-sm mb-2">Doswiadczenie w supporcie</label>
+                            <textarea
+                                id="supportExperience"
+                                name="supportExperience"
+                                class="form-input min-h-[140px]"
+                                maxlength="3000"
+                                required
+                                placeholder="Czy moderowales serwery, prowadziles pomoc dla uzytkownikow, rozwiazywales konflikty"
+                            ></textarea>
+                        </div>
+
+                        <div>
+                            <label for="portfolio" class="block text-sm mb-2">Portfolio lub referencje</label>
+                            <input
+                                id="portfolio"
+                                type="text"
+                                name="portfolio"
+                                class="form-input"
+                                maxlength="500"
+                                placeholder="Link do portfolio (opcjonalnie)"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="whyJoin" class="block text-sm mb-2">Dlaczego chcesz dolaczyc do nas</label>
+                            <textarea
+                                id="whyJoin"
+                                name="whyJoin"
+                                class="form-input min-h-[140px]"
+                                maxlength="3000"
+                                required
+                                placeholder="Co Cie motywuje i co mozesz wniesc do zespolu"
+                            ></textarea>
+                        </div>
+
+                        <div>
+                            <label for="availability" class="block text-sm mb-2">Dostepnosc</label>
+                            <input id="availability" type="text" name="availability" class="form-input" maxlength="500" placeholder="Np. 3-4h dziennie" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                            Wyslij podanie
+                        </button>
+                    </form>
+                    <% } %>
+                </div>
+
+                <% if (myApplications && myApplications.length > 0) { %>
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">
+                        <i class="fas fa-clock-rotate-left text-purple-400"></i>
+                        Ostatnie podania
+                    </h2>
+                    <div class="space-y-3">
+                        <% myApplications.forEach(app => { %>
+                        <a href="/team/application/<%= app.id %>" class="card card-clickable block !p-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                    <div class="font-semibold">Podanie #<%= app.id %></div>
+                                    <div class="muted text-sm">
+                                        <%= new Date(app.createdAt).toLocaleDateString('pl-PL', { year: 'numeric', month: 'long', day: 'numeric', hour:
+                                        '2-digit', minute: '2-digit' }) %>
+                                    </div>
+                                </div>
+                                <div>
+                                    <% if (app.status === 'pending') { %>
+                                    <span class="pill pill-progress">Oczekuje</span>
+                                    <% } %> <% if (app.status === 'accepted') { %>
+                                    <span class="pill pill-closed">Zaakceptowane</span>
+                                    <% } %> <% if (app.status === 'rejected') { %>
+                                    <span class="pill pill-high">Odrzucone</span>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </a>
+                        <% }) %>
+                    </div>
+                </div>
+                <% } %>
+            </div>
+        </main>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

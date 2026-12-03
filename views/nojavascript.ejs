@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>JavaScript Wymagany - Włącz JavaScript</title>
+        <meta name="description" content="Ta strona wymaga włączonego JavaScript. Dowiedz się, jak włączyć JavaScript w swojej przeglądarce." />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0a0a0a 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #e8d4ff;
+                overflow: hidden;
+                position: relative;
+            }
+
+            .background-gradient {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(circle at 20% 50%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 50%, rgba(192, 132, 252, 0.15) 0%, transparent 50%);
+                animation: pulse 4s ease-in-out infinite;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 0.5;
+                }
+                50% {
+                    opacity: 0.8;
+                }
+            }
+
+            @keyframes bounce {
+                0%,
+                100% {
+                    transform: translateY(0);
+                }
+                50% {
+                    transform: translateY(-20px);
+                }
+            }
+
+            @keyframes loading {
+                0%,
+                100% {
+                    transform: translateX(-100%);
+                }
+                50% {
+                    transform: translateX(100%);
+                }
+            }
+
+            @keyframes gradient-shift {
+                0%,
+                100% {
+                    background-position: 0% 50%;
+                }
+                50% {
+                    background-position: 100% 50%;
+                }
+            }
+
+            .container {
+                position: relative;
+                z-index: 10;
+                text-align: center;
+                padding: 2rem;
+                max-width: 56rem;
+                width: 100%;
+            }
+
+            .icons {
+                display: flex;
+                justify-content: center;
+                gap: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .icon {
+                width: 64px;
+                height: 64px;
+                animation: bounce 2s ease-in-out infinite;
+            }
+
+            .icon:nth-child(1) {
+                animation-delay: 0s;
+            }
+            .icon:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+            .icon:nth-child(3) {
+                animation-delay: 0.4s;
+            }
+
+            h1 {
+                font-size: 4.5rem;
+                font-weight: bold;
+                margin-bottom: 1.5rem;
+                background: linear-gradient(to right, #a855f7, #c084fc, #a855f7);
+                background-size: 200% auto;
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                animation: gradient-shift 3s ease-in-out infinite;
+            }
+
+            .subtitle {
+                font-size: 1.5rem;
+                margin-bottom: 2rem;
+                font-weight: 500;
+            }
+
+            .card {
+                background: rgba(45, 20, 70, 0.5);
+                border: 1px solid rgba(168, 85, 247, 0.3);
+                border-radius: 0.5rem;
+                padding: 1.5rem;
+                margin-bottom: 2rem;
+                backdrop-filter: blur(10px);
+            }
+
+            .card p {
+                color: #c4b5d4;
+                font-size: 1.125rem;
+                margin-bottom: 1rem;
+            }
+
+            .card p:last-child {
+                margin-bottom: 0;
+            }
+
+            .instructions-title {
+                font-size: 1.5rem;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                color: #e8d4ff;
+            }
+
+            .browser-section {
+                background: rgba(60, 30, 90, 0.5);
+                border: 1px solid rgba(168, 85, 247, 0.2);
+                border-radius: 0.5rem;
+                margin-bottom: 1rem;
+                backdrop-filter: blur(10px);
+                overflow: hidden;
+                transition: border-color 0.3s ease;
+            }
+
+            .browser-section:hover {
+                border-color: rgba(168, 85, 247, 0.4);
+            }
+
+            .browser-header {
+                padding: 1rem 1.5rem;
+                cursor: pointer;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                user-select: none;
+            }
+
+            .browser-name {
+                font-size: 1.125rem;
+                font-weight: 500;
+                color: #e8d4ff;
+            }
+
+            .chevron {
+                width: 20px;
+                height: 20px;
+                stroke: #a855f7;
+                transition: transform 0.3s ease;
+            }
+
+            .browser-section.open .chevron {
+                transform: rotate(180deg);
+            }
+
+            .browser-content {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+            }
+
+            .browser-section.open .browser-content {
+                max-height: 500px;
+            }
+
+            .browser-steps {
+                padding: 0 1.5rem 1.5rem;
+                text-align: left;
+            }
+
+            .browser-steps ol {
+                list-style-position: inside;
+                color: #c4b5d4;
+            }
+
+            .browser-steps li {
+                margin-bottom: 0.5rem;
+                padding-left: 0.5rem;
+            }
+
+            .progress-bar {
+                width: 100%;
+                height: 0.25rem;
+                background: rgba(88, 28, 135, 0.5);
+                border-radius: 9999px;
+                overflow: hidden;
+                margin-bottom: 1.5rem;
+            }
+
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(to right, #a855f7, #c084fc);
+                animation: loading 2s ease-in-out infinite;
+            }
+
+            .footer-text {
+                font-size: 0.875rem;
+                color: #c4b5d4;
+            }
+
+            @media (max-width: 768px) {
+                h1 {
+                    font-size: 3rem;
+                }
+
+                .subtitle {
+                    font-size: 1.25rem;
+                }
+
+                .icons {
+                    gap: 1rem;
+                }
+
+                .icon {
+                    width: 48px;
+                    height: 48px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="background-gradient"></div>
+
+        <div class="container">
+            <div class="icons">
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#a855f7" stroke-width="2">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                    />
+                </svg>
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#c084fc" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                </svg>
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#a855f7" stroke-width="2">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M21.75 6.75a4.5 4.5 0 01-4.884 4.484c-1.076-.091-2.264.071-2.95.904l-7.152 8.684a2.548 2.548 0 11-3.586-3.586l8.684-7.152c.833-.686.995-1.874.904-2.95a4.5 4.5 0 016.336-4.486l-3.276 3.276a3.004 3.004 0 002.25 2.25l3.276-3.276c.256.565.398 1.192.398 1.852z"
+                    />
+                </svg>
+            </div>
+
+            <h1>JavaScript Wymagany</h1>
+
+            <p class="subtitle">Ta strona wymaga włączonego JavaScript</p>
+
+            <div class="card">
+                <p>Przepraszamy, ale aby korzystać z tej strony, musisz włączyć JavaScript w swojej przeglądarce.</p>
+                <p>JavaScript jest niezbędny do prawidŁowego działania wszystkich funkcji naszej aplikacji.</p>
+            </div>
+
+            <h2 class="instructions-title">Jak włączyć JavaScript?</h2>
+
+            <div class="browser-section" onclick="toggleBrowser(this)">
+                <div class="browser-header">
+                    <span class="browser-name">Google Chrome</span>
+                    <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </div>
+                <div class="browser-content">
+                    <div class="browser-steps">
+                        <ol>
+                            <li>Kliknij trzy kropki (â‹®) w prawym górnym rogu</li>
+                            <li>Wybierz 'Ustawienia'</li>
+                            <li>Kliknij 'PrywatnoŁć i bezpieczeństwo'</li>
+                            <li>Wybierz 'Ustawienia witryn'</li>
+                            <li>Kliknij 'JavaScript'</li>
+                            <li>Upewnij się, że opcja jest włączona</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="browser-section" onclick="toggleBrowser(this)">
+                <div class="browser-header">
+                    <span class="browser-name">Mozilla Firefox</span>
+                    <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </div>
+                <div class="browser-content">
+                    <div class="browser-steps">
+                        <ol>
+                            <li>W pasku adresu wpisz: about:config</li>
+                            <li>Kliknij 'Akceptuję ryzyko'</li>
+                            <li>W pasku wyszukiwania wpisz: javascript.enabled</li>
+                            <li>Kliknij dwukrotnie, aby zmienić wartoŁć na 'true'</li>
+                            <li>Uruchom ponownie przeglądarkę</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="browser-section" onclick="toggleBrowser(this)">
+                <div class="browser-header">
+                    <span class="browser-name">Safari</span>
+                    <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </div>
+                <div class="browser-content">
+                    <div class="browser-steps">
+                        <ol>
+                            <li>Otwórz menu Safari</li>
+                            <li>Wybierz 'Preferencje'</li>
+                            <li>Kliknij zakŁadkę 'Bezpieczeństwo'</li>
+                            <li>Zaznacz pole 'Włącz JavaScript'</li>
+                            <li>Zamknij okno preferencji</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="browser-section" onclick="toggleBrowser(this)">
+                <div class="browser-header">
+                    <span class="browser-name">Microsoft Edge</span>
+                    <svg class="chevron" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </div>
+                <div class="browser-content">
+                    <div class="browser-steps">
+                        <ol>
+                            <li>Kliknij trzy kropki (⋮) w prawym górnym rogu</li>
+                            <li>Wybierz 'Ustawienia'</li>
+                            <li>Kliknij 'Pliki cookie i uprawnienia witryn'</li>
+                            <li>Wybierz 'JavaScript'</li>
+                            <li>Włącz opcję 'Dozwolone'</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+
+            <p class="footer-text">Po włączeniu JavaScript wróć do strony.</p>
+        </div>
+
+        <script>
+            function toggleBrowser(element) {
+                element.classList.toggle('open');
+            }
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    <%- include('partials/toast') %>
+</body>
+</html>

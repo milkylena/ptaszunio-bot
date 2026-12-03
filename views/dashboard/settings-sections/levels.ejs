@@ -1,0 +1,98 @@
+<section id="section-levels" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                System Leveli
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="levels-form" data-api="levels" class="section-form section-form-lg">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="enabled" id="levels_enabled" value="true" data-switch="1">
+                            <label for="levels_enabled" class="flex-1 cursor-pointer">
+                                <span class="font-medium">Włącz system leveli</span>
+                                <p class="text-xs text-gray-400 mt-1">Każdy serwer ma osobne poziomy, wiadomości o awansie i rangi za poziomy.</p>
+                            </label>
+                        </div>
+
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="send_level_image" id="levels_send_level_image" value="true" data-switch="1" checked>
+                            <label for="levels_send_level_image" class="flex-1 cursor-pointer">
+                                <span class="font-medium">Dołącz grafikę do wiadomości</span>
+                                <p class="text-xs text-gray-400 mt-1">Treść wiadomości zostaje, a grafika może być dołączona lub wyłączona.</p>
+                            </label>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Kanał wiadomości level-up</label>
+                            <select name="announce_channel_id" class="form-input channel-select">
+                                <option value="">-- Wyłącz wiadomości o levelu --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                            <p class="field-description">Jeśli wybierzesz kanał, bot będzie tam wysyłał wiadomość o nowym poziomie.</p>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Treść wiadomości</label>
+                            <textarea name="message_template" class="form-input" rows="4" maxlength="1500" placeholder="🎉 {user} awansował na poziom {level}!" style="resize: vertical;"></textarea>
+                            <p class="field-description">Zmienne: <code>{user}</code>, <code>{user_tag}</code>, <code>{user_name}</code>, <code>{level}</code>, <code>{old_level}</code>, <code>{xp_gained}</code>, <code>{server}</code></p>
+                            <div class="levels-upload-row">
+                                <input type="file" name="image_background_file" id="image_background_file" accept="image/png,image/jpeg,image/gif" style="display:none;">
+                                <button type="button" id="level-bg-upload-btn" class="levels-upload-btn">Prześlij tło</button>
+                                <button type="button" class="btn btn-secondary w-full" onclick="clearBackgroundImage()" style="padding: 0.65rem 1rem;">Wyczyść</button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="image_layout_json" id="image_layout_json" value="">
+                        <input type="hidden" name="image_text_x" id="image_text_x" value="180">
+                        <input type="hidden" name="image_text_y" id="image_text_y" value="150">
+                        <input type="hidden" name="image_overlay_opacity" value="45">
+                        <input type="hidden" name="image_avatar_size" value="112">
+                        <input type="hidden" name="image_title_size" value="44">
+                        <input type="hidden" name="image_subtitle_size" value="28">
+                        <input type="hidden" name="image_overlay_color" value="#0b1020">
+                        <input type="hidden" name="image_text_color" value="#ffffff">
+                        <input type="hidden" name="image_accent_color" value="#8b5cf6">
+                        <input type="hidden" name="image_progress_color" value="#6c53ff">
+
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="block text-sm font-medium">Rangi za poziomy</label>
+                                <button type="button" class="btn btn-secondary" style="padding: 0.5rem 0.9rem;" onclick="addLevelRewardRow()">
+                                     Dodaj
+                                </button>
+                            </div>
+
+                            <div id="level-role-rewards" class="space-y-2"></div>
+                            <input type="hidden" name="roleRewardsJson" id="levels_role_rewards_json" value="[]">
+
+                            <template id="level-role-reward-row-template">
+                                <div class="grid grid-cols-12 gap-2 items-center level-reward-row">
+                                    <div class="col-span-4 sm:col-span-3">
+                                        <input type="number" class="form-input level-reward-level" min="1" max="500" placeholder="Poziom">
+                                    </div>
+                                    <div class="col-span-7 sm:col-span-8">
+                                        <select class="form-input level-reward-role">
+                                            <option value="">-- Wybierz rolę --</option>
+                                            <% roles?.forEach(role => { %>
+                                                <% if(role.id !== guild.id) { %>
+                                                    <option value="<%= role.id %>">@<%= role.name %></option>
+                                                <% } %>
+                                            <% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="col-span-1 text-right">
+                                        <button type="button" class="text-red-400 hover:text-red-300" onclick="removeLevelRewardRow(this)">
+                                            
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                    </form>
+                </section>

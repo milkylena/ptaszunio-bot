@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 1400px;
+                margin: 0 auto;
+            }
+
+            header {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 20px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            header h1 {
+                color: #333;
+                margin-bottom: 5px;
+            }
+
+            header p {
+                color: #666;
+                font-size: 14px;
+            }
+
+            .stats-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .stat-card {
+                background: rgba(255, 255, 255, 0.95);
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .stat-card h3 {
+                color: #666;
+                font-size: 12px;
+                text-transform: uppercase;
+                margin-bottom: 10px;
+                letter-spacing: 1px;
+            }
+
+            .stat-card .value {
+                font-size: 32px;
+                font-weight: bold;
+                color: #667eea;
+            }
+
+            .content-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+
+            @media (max-width: 1024px) {
+                .content-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .card {
+                background: rgba(255, 255, 255, 0.95);
+                border-radius: 10px;
+                padding: 20px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .card h2 {
+                color: #333;
+                margin-bottom: 15px;
+                font-size: 18px;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 10px;
+            }
+
+            .user-item {
+                display: flex;
+                align-items: center;
+                padding: 10px;
+                border-bottom: 1px solid #eee;
+                gap: 10px;
+            }
+
+            .user-item:last-child {
+                border-bottom: none;
+            }
+
+            .user-avatar {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: #ccc;
+                object-fit: cover;
+            }
+
+            .user-info {
+                flex: 1;
+            }
+
+            .user-name {
+                font-weight: bold;
+                color: #333;
+                font-size: 14px;
+            }
+
+            .user-page {
+                color: #666;
+                font-size: 12px;
+                margin-top: 2px;
+            }
+
+            .user-time {
+                color: #999;
+                font-size: 12px;
+                text-align: right;
+            }
+
+            .page-stat {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px 0;
+                border-bottom: 1px solid #eee;
+                font-size: 14px;
+            }
+
+            .page-stat:last-child {
+                border-bottom: none;
+            }
+
+            .page-name {
+                color: #333;
+                font-weight: 500;
+            }
+
+            .page-count {
+                background: #667eea;
+                color: white;
+                padding: 2px 8px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: bold;
+            }
+
+            .empty {
+                color: #999;
+                font-style: italic;
+                text-align: center;
+                padding: 20px;
+            }
+
+            .refresh-info {
+                font-size: 12px;
+                color: #999;
+                margin-top: 10px;
+                text-align: center;
+            }
+
+            .badge {
+                display: inline-block;
+                background: #667eea;
+                color: white;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 11px;
+                margin-left: 5px;
+            }
+
+            .badge.inactive {
+                background: #f59e0b;
+            }
+        </style>
+    </head>
+    <body>
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'blacklists', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+        <div class="container">
+            <header>
+                <h1>👥 Live Users Dashboard</h1>
+                <p>Wyświetlanie użytkowników online w czasie rzeczywistym</p>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>👥 Online Teraz</h3>
+                    <div class="value"><%= totalOnline %></div>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 Łącznie Views</h3>
+                    <div class="value"><%= hourlySummary.totalPageViews %></div>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 Top Page</h3>
+                    <div class="value"><% if (hourlySummary.topPages.length > 0) { %> <%= hourlySummary.topPages[0].count %> <% } else { %> 0 <% } %></div>
+                </div>
+                <div class="stat-card">
+                    <h3>⏰ Godzina</h3>
+                    <div class="value"><%= hourlySummary.currentHour ? hourlySummary.currentHour.substring(0, 5) : '??' %></div>
+                </div>
+            </div>
+
+            <div class="content-grid">
+                <div class="card">
+                    <h2>📊 Online Użytkownicy</h2>
+                    <% if (sessions.length > 0) { %> <% sessions.forEach(user => { %>
+                    <div class="user-item">
+                        <% if (user.avatar_url) { %>
+                        <img src="<%= user.avatar_url %>" alt="<%= user.username %>" class="user-avatar" />
+                        <% } else { %>
+                        <div class="user-avatar" style="background: #ccc"></div>
+                        <% } %>
+                        <div class="user-info">
+                            <div class="user-name"><%= user.username %></div>
+                            <div class="user-page">
+                                📊 <%= user.current_page || '/' %> <% if (user.inactive_minutes > 5) { %>
+                                <span class="badge inactive"><%= user.inactive_minutes %> min</span>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="user-time">
+                            <small><%= new Date(user.last_activity_timestamp).toLocaleTimeString('pl-PL') %></small>
+                        </div>
+                    </div>
+                    <% }); %> <% } else { %>
+                    <div class="empty">Nikt nie jest online 😊</div>
+                    <% } %>
+                    <div class="refresh-info">Odśwież stronę aby zobaczyć najnowsze dane</div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 TOP Strony (Godzina)</h2>
+                    <% if (hourlySummary.topPages.length > 0) { %> <% hourlySummary.topPages.forEach((page, index) => { %>
+                    <div class="page-stat">
+                        <div class="page-name"><%= index + 1 %>. <%= page.page %></div>
+                        <div class="page-count"><%= page.count %> views</div>
+                    </div>
+                    <% }); %> <% } else { %>
+                    <div class="empty">Brak danych 📊</div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📊⚠️ Użytkownicy po stronach</h2>
+                <% const pages = Object.keys(byPage || {}); if (pages.length > 0) { pages.forEach(page => { const users = byPage[page]; %>
+                <div style="margin-bottom: 20px">
+                    <strong><%= page %></strong>
+                    (<%= users.length %> użytkowników)
+                    <div style="margin-left: 10px; margin-top: 10px">
+                        <% users.forEach(user => { %>
+                        <div style="padding: 5px 0; font-size: 14px; color: #666">
+                            ✨
+                            <strong><%= user.username %></strong>
+                            <span style="color: #999"><%= user.inactive_minutes > 0 ? `(${user.inactive_minutes} min bez aktywności)` : '(aktywny)' %></span>
+                        </div>
+                        <% }); %>
+                    </div>
+                </div>
+                <% }); } else { %>
+                <div class="empty">Brak użytkowników 📊</div>
+                <% } %>
+            </div>
+
+            <footer style="text-align: center; color: white; margin-top: 40px; font-size: 12px">Ostatnia aktualizacja: <%= timestamp %></footer>
+        </div>
+
+        <script>
+            setTimeout(() => {
+                location.reload();
+            }, 10000);
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

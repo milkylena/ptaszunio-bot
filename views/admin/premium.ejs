@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= pageTitle %></title>
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet" />
+        <style>
+            body {
+                background-color: #1f2937;
+                color: #e5e7eb;
+                font-family: 'Montserrat', sans-serif;
+            }
+            .admin-card {
+                background-color: #374151;
+                border: 1px solid #4b5563;
+            }
+            .form-input-premium {
+                background-color: #4b5563;
+                color: white;
+                border: 1px solid #6b7280;
+                padding: 0.5rem 0.75rem;
+                border-radius: 0.25rem;
+                font-size: 0.9rem;
+            }
+            .btn-premium-action {
+                padding: 0.5rem 1rem;
+                border-radius: 0.25rem;
+                color: white;
+                font-weight: 500;
+                text-decoration: none;
+                transition: background-color 0.2s;
+                cursor: pointer;
+                border: none;
+            }
+            .btn-premium-add {
+                background-color: #10b981;
+            }
+            .btn-premium-add:hover {
+                background-color: #059669;
+            }
+            .btn-premium-remove {
+                background-color: #ef4444;
+            }
+            .btn-premium-remove:hover {
+                background-color: #dc2626;
+            }
+            .message {
+                padding: 0.75rem;
+                margin-bottom: 1rem;
+                border-radius: 0.25rem;
+                font-size: 0.9rem;
+            }
+            .message.success {
+                background-color: #10b981;
+                color: white;
+            }
+            .message.error {
+                background-color: #ef4444;
+                color: white;
+            }
+            th,
+            td {
+                border: 1px solid #4b5563;
+                padding: 0.75rem;
+                text-align: left;
+                font-size: 0.875rem;
+            }
+            th {
+                background-color: #4a5568;
+            }
+        </style>
+    </head>
+    <body class="min-h-screen">
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'premium', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+        <main class="container mx-auto px-4 py-8">
+            <% if (locals.success_msg && locals.success_msg.length > 0) { %>
+            <div class="message success max-w-3xl mx-auto">
+                <i class="fas fa-check-circle mr-2"></i>
+                <%= locals.success_msg %>
+            </div>
+            <% } %> <% if (locals.error_msg && locals.error_msg.length > 0) { %>
+            <div class="message error max-w-3xl mx-auto">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <%= locals.error_msg %>
+            </div>
+            <% } %>
+
+            <div class="admin-card p-6 rounded-lg shadow-lg mb-8">
+                <h2 class="text-xl font-semibold mb-4">Nadaj Status Premium</h2>
+                <form action="/admin/premium/add" method="POST" class="space-y-4">
+                    <div>
+                        <label for="targetId" class="block text-sm font-medium">ID Serwera lub Client ID Bota:</label>
+                        <input
+                            type="text"
+                            id="targetId"
+                            name="targetId"
+                            class="form-input-premium w-full mt-1"
+                            required
+                            value="<%= locals.formData && locals.formData.targetId ? locals.formData.targetId : '' %>"
+                        />
+                    </div>
+                    <div>
+                        <label for="premiumValue" class="block text-sm font-medium">WartoŁć Premium (np. 'true' lub data YYYY-MM-DD):</label>
+                        <input
+                            type="text"
+                            id="premiumValue"
+                            name="premiumValue"
+                            class="form-input-premium w-full mt-1"
+                            required
+                            value="<%= locals.formData && locals.formData.premiumValue ? locals.formData.premiumValue : 'true' %>"
+                        />
+                    </div>
+                    <button type="submit" class="btn-premium-action btn-premium-add">Nadaj/Zaktualizuj Premium</button>
+                </form>
+            </div>
+
+            <div class="admin-card p-6 rounded-lg shadow-lg">
+                <h2 class="text-xl font-semibold mb-4">Aktywne Statusy Premium</h2>
+                <% if (premiumEntries.length === 0) { %>
+                <p>Brak aktywnych statusAlw premium.</p>
+                <% } else { %>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr>
+                                <th>ID Celu</th>
+                                <th>Nazwa (jeśli znana)</th>
+                                <th>Typ</th>
+                                <th>WartoŁć Premium</th>
+                                <th>Akcje</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% premiumEntries.forEach(entry => { %>
+                            <tr>
+                                <td><%= entry.guildId %></td>
+                                <td><%= entry.name %></td>
+                                <td><%= entry.type %></td>
+                                <td><%= entry.premium %></td>
+                                <td>
+                                    <form
+                                        action="/admin/premium/remove/<%= entry.guildId %>"
+                                        method="POST"
+                                        onsubmit="return confirm('Czy na pewno chcesz usunąć premium dla <%= entry.guildId %>?');"
+                                    >
+                                        <button type="submit" class="btn-premium-action btn-premium-remove">UsuŁ Premium</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } %>
+            </div>
+        </main>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <title>Admin - Zarządzanie Changelogiem | Ptaszunio</title>
+        <meta name="description" content="Panel administracyjny do zarządzania changelogiem bota Ptaszunio" />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="icon" type="image/png" href="/favicon.ico" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+
+        <style>
+            body {
+                background: #000;
+                color: #f3f4f6;
+                font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            }
+
+            .admin-hero-card {
+                background: #111111;
+                border: 1px solid #242424;
+                border-radius: 1.25rem;
+                padding: 1.35rem 1.5rem;
+            }
+
+            .close-btn {
+                transition: all 0.2s;
+            }
+            .close-btn:hover {
+                background: rgba(239, 68, 68, 0.2);
+            }
+
+            .form-input,
+            .form-select,
+            .form-textarea {
+                background-color: rgba(255, 255, 255, 0.05);
+                border: 1px solid #242424;
+                color: #f3f4f6;
+                transition: all 0.3s;
+            }
+
+            .form-input:focus,
+            .form-select:focus,
+            .form-textarea:focus {
+                background-color: rgba(255, 59, 92, 0.08);
+                border-color: #ff3b5c;
+                outline: none;
+            }
+
+            .btn-add-entry {
+                background: #ff3b5c;
+                border: 1px solid #ff3b5c;
+                transition: background 0.18s ease, border-color 0.18s ease;
+            }
+
+            .btn-add-entry:hover {
+                background: #ff1f45;
+                border-color: #ff1f45;
+            }
+        </style>
+    </head>
+    <body>
+        <%- include('../partials/admin_sidebar', { currentAdminPage: 'changelog', locals: typeof locals !== 'undefined' ? locals : {}, user: locals?.user || null }) %>
+
+        <main class="min-h-screen">
+            <div class="max-w-7xl mx-auto p-8">
+                <div class="mb-8 admin-hero-card flex items-center justify-between gap-4 flex-wrap">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-clock-rotate-left text-3xl text-[#ff6b81]"></i>
+                        <div>
+                            <h1 class="text-4xl font-bold tracking-tight text-white">Changelog</h1>
+                            <p class="text-gray-400 mt-1">Historia aktualizacji i publikacji zmian systemowych.</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('addModal')" class="btn-add-entry px-6 py-3 rounded-lg text-white font-semibold">
+                        <i class="fas fa-plus mr-2"></i>
+                        Dodaj nową wersję
+                    </button>
+                </div>
+
+                <div id="addModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+                    <div class="bg-[#111111] border border-[#242424] rounded-lg p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-white">Nowy changelog</h2>
+                            <button
+                                onclick="closeModal('addModal')"
+                                class="close-btn w-8 h-8 rounded flex items-center justify-center text-red-400 hover:bg-red-500 hover:bg-opacity-20"
+                            >
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <form id="addForm" onsubmit="handleAddChangelog(event)">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Wersja</label>
+                                    <input type="text" name="version" class="form-input w-full px-4 py-2 rounded" placeholder="1.0.0" required />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">TytuŁ</label>
+                                    <input type="text" name="title" class="form-input w-full px-4 py-2 rounded" placeholder="GŁAlwne nowe funkcje" required />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Opis</label>
+                                    <textarea
+                                        name="description"
+                                        class="form-textarea w-full px-4 py-2 rounded"
+                                        rows="3"
+                                        placeholder="Szczegółowy opis zmian..."
+                                    ></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Kategoria</label>
+                                    <input type="text" name="category" class="form-input w-full px-4 py-2 rounded" placeholder="np. Feature, Patch, Hotfix" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Oznaczenie przy publikacji</label>
+                                    <select class="form-select w-full px-4 py-2 rounded" name="mention_target" onchange="toggleMentionRoleInput('add')">
+                                        <option value="none">Brak oznaczenia</option>
+                                        <option value="everyone">@everyone</option>
+                                        <option value="role">Konkretna rola</option>
+                                    </select>
+                                </div>
+
+                                <div id="addMentionRoleWrapper" class="hidden">
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">ID roli do pingowania</label>
+                                    <input type="text" name="mention_role_id" class="form-input w-full px-4 py-2 rounded" placeholder="np. 123456789012345678" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Wpisy zmian</label>
+                                    <div id="entriesList" class="space-y-3 mb-4">
+                                            <div class="entry-item p-3 bg-black bg-opacity-30 rounded border border-[#242424]">
+                                            <div class="flex gap-2 mb-2">
+                                                <select class="form-select flex-1 px-3 py-2 rounded text-sm" name="entry_type">
+                                                    <option value="feature">Nowa funkcja</option>
+                                                    <option value="bugfix">Poprawka bŁędu</option>
+                                                    <option value="improvement">Ulepszenie</option>
+                                                    <option value="security">Bezpieczeństwo</option>
+                                                    <option value="breaking">Zmiany przeŁomowe</option>
+                                                    <option value="deprecated">Wycofane</option>
+                                                </select>
+                                                <button type="button" onclick="removeEntry(this)" class="text-red-400 hover:text-red-300 px-2">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                            <input
+                                                type="text"
+                                                class="form-input w-full px-3 py-2 rounded text-sm"
+                                                name="entry_text"
+                                                placeholder="Opis wpisu..."
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="addEntryField()" class="text-rose-300 hover:text-rose-200 text-sm">
+                                        <i class="fas fa-plus mr-1"></i>
+                                        Dodaj wpis
+                                    </button>
+                                </div>
+
+                                <div class="flex gap-3 pt-4 border-t border-[#242424]">
+                                    <button
+                                        type="submit"
+                                        class="flex-1 bg-[#ff3b5c] hover:bg-[#ff234c] text-white font-semibold px-4 py-2 rounded transition"
+                                    >
+                                        <i class="fas fa-save mr-2"></i>
+                                        Zapisz Changelog
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onclick="closeModal('addModal')"
+                                        class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded transition"
+                                    >
+                                        Anuluj
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="editModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+                    <div class="bg-[#111111] border border-[#242424] rounded-lg p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-2xl font-bold text-white">Edytuj changelog</h2>
+                            <button
+                                onclick="closeModal('editModal')"
+                                class="close-btn w-8 h-8 rounded flex items-center justify-center text-red-400 hover:bg-red-500 hover:bg-opacity-20"
+                            >
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <form id="editForm" onsubmit="handleEditChangelog(event)">
+                            <input type="hidden" name="id" />
+                            <input type="hidden" name="isPublished" />
+
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Wersja</label>
+                                    <input type="text" name="version" class="form-input w-full px-4 py-2 rounded" placeholder="1.0.0" required />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Tytuł</label>
+                                    <input type="text" name="title" class="form-input w-full px-4 py-2 rounded" placeholder="Główne nowe funkcje" required />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Opis</label>
+                                    <textarea
+                                        name="description"
+                                        class="form-textarea w-full px-4 py-2 rounded"
+                                        rows="3"
+                                        placeholder="Szczegółowy opis zmian..."
+                                    ></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Kategoria</label>
+                                    <input type="text" name="category" class="form-input w-full px-4 py-2 rounded" placeholder="np. Feature, Patch, Hotfix" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Oznaczenie przy publikacji</label>
+                                    <select class="form-select w-full px-4 py-2 rounded" name="mention_target" onchange="toggleMentionRoleInput('edit')">
+                                        <option value="none">Brak oznaczenia</option>
+                                        <option value="everyone">@everyone</option>
+                                        <option value="role">Konkretna rola</option>
+                                    </select>
+                                </div>
+
+                                <div id="editMentionRoleWrapper" class="hidden">
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">ID roli do pingowania</label>
+                                    <input type="text" name="mention_role_id" class="form-input w-full px-4 py-2 rounded" placeholder="np. 123456789012345678" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-300 mb-2">Wpisy zmian</label>
+                                    <div id="editEntriesList" class="space-y-3 mb-4"></div>
+                                    <button type="button" onclick="addEntryField('editEntriesList')" class="text-rose-300 hover:text-rose-200 text-sm">
+                                        <i class="fas fa-plus mr-1"></i>
+                                        Dodaj wpis
+                                    </button>
+                                </div>
+
+                                <div class="flex gap-3 pt-4 border-t border-[#242424]">
+                                    <button
+                                        type="submit"
+                                        class="flex-1 bg-[#ff3b5c] hover:bg-[#ff234c] text-white font-semibold px-4 py-2 rounded transition"
+                                    >
+                                        <i class="fas fa-save mr-2"></i>
+                                        Zapisz zmiany
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onclick="closeModal('editModal')"
+                                        class="flex-1 bg-gray-700 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded transition"
+                                    >
+                                        Anuluj
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="changelogsList" class="space-y-6"></div>
+            </div>
+        </main>
+
+        <script>
+            let changelogCache = [];
+
+            function openModal(modalId) {
+                document.getElementById(modalId).classList.remove('hidden');
+            }
+
+            function closeModal(modalId) {
+                document.getElementById(modalId).classList.add('hidden');
+            }
+
+            function toggleMentionRoleInput(mode) {
+                const form = mode === 'edit' ? document.getElementById('editForm') : document.getElementById('addForm');
+                const target = form.querySelector('[name="mention_target"]').value;
+                const wrapper = document.getElementById(mode === 'edit' ? 'editMentionRoleWrapper' : 'addMentionRoleWrapper');
+                const input = form.querySelector('[name="mention_role_id"]');
+
+                if (target === 'role') {
+                    wrapper.classList.remove('hidden');
+                } else {
+                    wrapper.classList.add('hidden');
+                    input.value = '';
+                }
+            }
+
+            function createEntryItem(type = 'feature', text = '') {
+                const div = document.createElement('div');
+                div.className = 'entry-item p-3 bg-black bg-opacity-30 rounded border border-[#242424]';
+                div.innerHTML = `
+                <div class="flex gap-2 mb-2">
+                    <select class="form-select flex-1 px-3 py-2 rounded text-sm" name="entry_type">
+                        <option value="feature" ${type === 'feature' ? 'selected' : ''}>Nowa funkcja</option>
+                        <option value="bugfix" ${type === 'bugfix' ? 'selected' : ''}>Poprawka błędu</option>
+                        <option value="improvement" ${type === 'improvement' ? 'selected' : ''}>Ulepszenie</option>
+                        <option value="security" ${type === 'security' ? 'selected' : ''}>Bezpieczeństwo</option>
+                        <option value="breaking" ${type === 'breaking' ? 'selected' : ''}>Zmiany przełomowe</option>
+                        <option value="deprecated" ${type === 'deprecated' ? 'selected' : ''}>Wycofane</option>
+                    </select>
+                    <button type="button" onclick="removeEntry(this)" class="text-red-400 hover:text-red-300 px-2">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <input type="text" class="form-input w-full px-3 py-2 rounded text-sm" name="entry_text" placeholder="Opis wpisu..." value="${text.replace(/"/g, '&quot;')}" required>
+            `;
+                return div;
+            }
+
+            function addEntryField(containerId = 'entriesList', type = 'feature', text = '') {
+                const entriesList = document.getElementById(containerId);
+                const div = createEntryItem(type, text);
+                entriesList.appendChild(div);
+            }
+
+            function removeEntry(btn) {
+                btn.closest('.entry-item').remove();
+            }
+
+            async function handleAddChangelog(event) {
+                event.preventDefault();
+                const form = event.target;
+                const entries = [];
+
+                form.querySelectorAll('.entry-item').forEach((item) => {
+                    const type = item.querySelector('[name="entry_type"]').value;
+                    const text = item.querySelector('[name="entry_text"]').value;
+                    if (type && text) {
+                        entries.push({ type, text });
+                    }
+                });
+
+                const data = {
+                    version: form.querySelector('[name="version"]').value,
+                    title: form.querySelector('[name="title"]').value,
+                    description: form.querySelector('[name="description"]').value || '',
+                    category: form.querySelector('[name="category"]').value || '',
+                    mentionTarget: form.querySelector('[name="mention_target"]').value || 'none',
+                    mentionRoleId: form.querySelector('[name="mention_role_id"]').value || null,
+                    isPublished: true,
+                    entries,
+                };
+
+                try {
+                    const res = await fetch('/api/admin/changelog', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+
+                    if (res.ok) {
+                        const result = await res.json();
+                        console.log('Changelog created:', result);
+                        closeModal('addModal');
+                        form.reset();
+                        document.getElementById('entriesList').innerHTML = '';
+                        addEntryField('entriesList');
+                        await loadChangelogs();
+                    } else {
+                        const errorText = await res.text();
+                        console.error('Error response:', errorText);
+                        alert('Błąd: ' + errorText);
+                    }
+                } catch (err) {
+                    console.error('Fetch error:', err);
+                    alert('Błąd serwera: ' + err.message);
+                }
+            }
+
+            function openEditModal(id) {
+                const log = changelogCache.find((item) => item.id === id);
+                if (!log) {
+                    alert('Nie znaleziono changeloga do edycji.');
+                    return;
+                }
+
+                const form = document.getElementById('editForm');
+                form.querySelector('[name="id"]').value = log.id;
+                form.querySelector('[name="version"]').value = log.version || '';
+                form.querySelector('[name="title"]').value = log.title || '';
+                form.querySelector('[name="description"]').value = log.description || '';
+                form.querySelector('[name="category"]').value = log.category || '';
+                form.querySelector('[name="mention_target"]').value = log.mentionTarget || 'none';
+                form.querySelector('[name="mention_role_id"]').value = log.mentionRoleId || '';
+                form.querySelector('[name="isPublished"]').value = log.isPublished ? '1' : '0';
+                toggleMentionRoleInput('edit');
+
+                const entriesList = document.getElementById('editEntriesList');
+                entriesList.innerHTML = '';
+                if (Array.isArray(log.entries) && log.entries.length > 0) {
+                    log.entries.forEach((entry) => addEntryField('editEntriesList', entry.type || 'feature', entry.text || ''));
+                } else {
+                    addEntryField('editEntriesList');
+                }
+
+                openModal('editModal');
+            }
+
+            async function handleEditChangelog(event) {
+                event.preventDefault();
+                const form = event.target;
+                const id = form.querySelector('[name="id"]').value;
+                const entries = [];
+
+                form.querySelectorAll('.entry-item').forEach((item) => {
+                    const type = item.querySelector('[name="entry_type"]').value;
+                    const text = item.querySelector('[name="entry_text"]').value;
+                    if (type && text) {
+                        entries.push({ type, text });
+                    }
+                });
+
+                const data = {
+                    version: form.querySelector('[name="version"]').value,
+                    title: form.querySelector('[name="title"]').value,
+                    description: form.querySelector('[name="description"]').value || '',
+                    category: form.querySelector('[name="category"]').value || '',
+                    mentionTarget: form.querySelector('[name="mention_target"]').value || 'none',
+                    mentionRoleId: form.querySelector('[name="mention_role_id"]').value || null,
+                    isPublished: form.querySelector('[name="isPublished"]').value === '1',
+                    entries,
+                };
+
+                try {
+                    const res = await fetch(`/api/admin/changelog/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+
+                    if (res.ok) {
+                        closeModal('editModal');
+                        await loadChangelogs();
+                    } else {
+                        const errorText = await res.text();
+                        alert('Błąd edycji: ' + errorText);
+                    }
+                } catch (err) {
+                    console.error('Edit error:', err);
+                    alert('Błąd serwera: ' + err.message);
+                }
+            }
+
+            async function loadChangelogs() {
+                try {
+                    const res = await fetch('/api/admin/changelog');
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const result = await res.json();
+                    const changelogs = result.data || result;
+                    changelogCache = changelogs || [];
+                    const container = document.getElementById('changelogsList');
+
+                    if (!changelogs || changelogs.length === 0) {
+                        container.innerHTML = '<p class="text-center text-gray-400">Brak changelogów</p>';
+                        return;
+                    }
+
+                    container.innerHTML = changelogs
+                        .map(
+                            (log) => `
+                    <div class="bg-[#111111] border border-[#242424] rounded-lg p-6 hover:border-[#ff3b5c] transition">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i class="fas fa-archive text-[#ff6b81]"></i>
+                                    <h3 class="text-2xl font-bold text-white">v${log.version}</h3>
+                                </div>
+                                <h2 class="text-xl font-semibold text-gray-200">${log.title}</h2>
+                                <p class="text-sm text-gray-400 mt-1"><i class="fas fa-calendar"></i> ${new Date(log.releaseDate || log.createdAt).toLocaleDateString('pl-PL')}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openEditModal(${log.id})" class="text-slate-300 hover:bg-white hover:bg-opacity-10 px-3 py-2 rounded transition" title="Edytuj">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                                <button onclick="togglePublish(${log.id}, ${log.isPublished ? 0 : 1})" class="px-3 py-2 rounded transition" title="${log.isPublished ? 'Ukryj' : 'Opublikuj'}" style="color: ${log.isPublished ? '#10b981' : '#9ca3af'}">
+                                    <i class="fas fa-${log.isPublished ? 'eye-slash' : 'eye'}"></i>
+                                </button>
+                                <button onclick="deleteChangelog(${log.id})" class="text-red-400 hover:bg-red-500 hover:bg-opacity-20 px-3 py-2 rounded transition">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${log.description ? `<p class="text-gray-300 mb-4">${log.description}</p>` : ''}
+
+                        ${
+                            log.category
+                                ? `
+                            <span class="inline-block px-3 py-1 bg-[#ff3b5c] bg-opacity-15 text-[#ff9bad] rounded text-xs font-semibold mb-4">
+                                ${log.category}
+                            </span>
+                        `
+                                : ''
+                        }
+
+                        ${
+                            log.isPublished
+                                ? `
+                            <span class="inline-block ml-2 px-3 py-1 bg-green-600 bg-opacity-20 text-green-300 rounded text-xs font-semibold mb-4">
+                                <i class="fas fa-check"></i> Opublikowany
+                            </span>
+                        `
+                                : `
+                            <span class="inline-block ml-2 px-3 py-1 bg-red-600 bg-opacity-20 text-red-300 rounded text-xs font-semibold mb-4">
+                                <i class="fas fa-ban"></i> Niepublikowany
+                            </span>
+                        `
+                        }
+                    </div>
+                `,
+                        )
+                        .join('');
+                } catch (err) {
+                    console.error('Load error:', err);
+                    document.getElementById('changelogsList').innerHTML = `<p class="text-red-400">Błąd Ładowania: ${err.message}</p>`;
+                }
+            }
+
+            async function togglePublish(id, isPublished) {
+                try {
+                    const res = await fetch(`/api/admin/changelog/${id}/publish`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ isPublished }),
+                    });
+
+                    if (res.ok) {
+                        await loadChangelogs();
+                    } else {
+                        alert('Błąd: ' + (await res.text()));
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert('Błąd serwera');
+                }
+            }
+
+            async function deleteChangelog(id) {
+                if (!confirm('Czy na pewno chcesz usunąć ten changelog?')) return;
+
+                try {
+                    const res = await fetch(`/api/admin/changelog/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        await loadChangelogs();
+                    } else {
+                        alert('Błąd usuwania');
+                    }
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                toggleMentionRoleInput('add');
+                loadChangelogs();
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

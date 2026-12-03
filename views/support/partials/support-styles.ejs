@@ -1,0 +1,164 @@
+<style>
+    :root {
+        --support-bg: #0f0f1a;
+        --support-card: #171a2b;
+        --support-border: #2a2a3a;
+        --support-text: #f3f4f6;
+        --support-muted: #9ca3af;
+        --support-primary: #5b7cfa;
+    }
+
+    body {
+        background:
+            radial-gradient(circle at 10% -10%, rgba(91, 124, 250, 0.22), transparent 34%),
+            radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.2), transparent 30%),
+            var(--support-bg);
+        color: var(--support-text);
+    }
+
+    .muted {
+        color: var(--support-muted);
+    }
+
+    .card {
+        background: linear-gradient(170deg, rgba(27, 30, 48, 0.96), rgba(18, 20, 34, 0.98));
+        border: 1px solid rgba(93, 109, 165, 0.32);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        box-shadow: 0 14px 28px rgba(8, 10, 18, 0.34);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.7rem 1rem;
+        border-radius: 0.65rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #5b7cfa, #4f46e5);
+        color: #fff;
+        border-color: rgba(93, 109, 165, 0.45);
+    }
+
+    .btn-secondary {
+        background: #1e1e2a;
+        color: var(--support-text);
+        border-color: var(--support-border);
+    }
+
+    .btn-secondary:hover {
+        background: #2a2a3a;
+    }
+
+    .btn-sm {
+        padding: 0.45rem 0.75rem;
+        font-size: 0.86rem;
+    }
+
+    .form-input {
+        width: 100%;
+        background: #131528;
+        border: 1px solid var(--support-border);
+        border-radius: 0.65rem;
+        color: var(--support-text);
+        padding: 0.72rem 0.9rem;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--support-primary);
+        box-shadow: 0 0 0 2px rgba(91, 124, 250, 0.24);
+    }
+
+    .avatar {
+        border-radius: 999px;
+        object-fit: cover;
+        border: 2px solid rgba(93, 109, 165, 0.45);
+    }
+
+    .avatar-lg {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+    }
+
+    .pill-open {
+        background: rgba(91, 124, 250, 0.18);
+        color: #cdd7ff;
+        border-color: rgba(91, 124, 250, 0.35);
+    }
+
+    .pill-progress {
+        background: rgba(245, 158, 11, 0.18);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-closed {
+        background: rgba(16, 185, 129, 0.18);
+        color: #86efac;
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-high {
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .nav-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        background: rgba(17, 19, 32, 0.72);
+        border: 1px solid var(--support-border);
+        border-radius: 0.9rem;
+        padding: 0.45rem;
+    }
+
+    .nav-tab {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--support-muted);
+        border-radius: 0.6rem;
+        padding: 0.58rem 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .nav-tab.active {
+        color: #fff;
+        background: rgba(91, 124, 250, 0.2);
+        border-color: rgba(91, 124, 250, 0.45);
+    }
+
+    .badge {
+        background: rgba(91, 124, 250, 0.2);
+        border: 1px solid rgba(91, 124, 250, 0.38);
+        border-radius: 999px;
+        color: #cdd7ff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.15rem 0.4rem;
+    }
+</style>

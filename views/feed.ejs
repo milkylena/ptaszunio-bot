@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <title>Nowe Serwery Discord — Feed Najnowszych</title>
+        <meta
+            name="description"
+            content="Przeglądaj najnowsze serwery Discord dodane do katalogu Ptaszunio. Odkrywaj Łwieże społeczności i bądź wŁród pierwszych, któryrzy je poznają."
+        />
+        <meta name="keywords" content="nowe serwery discord, najnowsze serwery, feed serwerów, Łwieże społeczności discord, nowe zaproszenia discord" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="revisit-after" content="1 day" />
+        <link rel="canonical" href="<%= instance.siteUrl %>/feed" />
+        <link rel="sitemap" type="application/xml" href="<%= instance.siteUrl %>/sitemap.xml" />
+        <link rel="icon" type="image/png" href="<%= favicon %>" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Nowe Serwery Discord — Feed Najnowszych" />
+        <meta property="og:description" content="Odkrywaj najnowsze polskie serwery Discord. Bądź na bieżeąco z najŁwieLLszymi dodatkami do katalogu." />
+        <meta property="og:image" content="<%= favicon || (instance.siteUrl + '/banner.png') %>" />
+        <meta property="og:url" content="<%= instance.siteUrl %>/feed" />
+        <meta property="og:site_name" content="Ptaszunio" />
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="<%= pageTitle %>" />
+        <meta name="twitter:description" content="NajŁwieLLsze serwery w katalogu Ptaszunio." />
+        <meta name="twitter:image" content="<%= favicon %>" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.5rem;
+            }
+
+            .item-card {
+                background-color: #1e1e2a;
+                border: 1px solid var(--border-color);
+                border-radius: 0.75rem;
+                padding: 1rem;
+                transition: all 0.2s ease;
+            }
+
+            .item-card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .item-icon {
+                width: 3rem;
+                height: 3rem;
+                border-radius: 50%;
+                border: 2px solid var(--border-color);
+                object-fit: cover;
+            }
+
+            .item-icon-placeholder {
+                width: 3rem;
+                height: 3rem;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 700;
+                color: white;
+                border: 2px solid var(--border-color);
+            }
+
+            .tag {
+                padding: 0.25rem 0.6rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                background: rgba(139, 92, 246, 0.15);
+                color: #c4b5fd;
+            }
+
+            .muted {
+                color: var(--text-muted);
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <%- include('partials/header', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+
+        <main class="flex-grow">
+            <div class="max-w-6xl mx-auto px-4 py-10">
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold">Aktywność katalogu</h1>
+                    <p class="text-gray-400 mt-2">Najnowsze serwery dodane do katalogu</p>
+                </div>
+
+                <div class="card">
+                    <% if (!items || items.length === 0) { %>
+                    <div class="text-center py-8">
+                        <i class="fas fa-inbox text-4xl text-gray-600 mb-4"></i>
+                        <p class="text-gray-400">Brak nowych serwerów do wyświetlenia.</p>
+                    </div>
+                    <% } else { %>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <% items.forEach(item => { %>
+                        <a href="/server/<%= item.id %>" class="item-card block">
+                            <div class="flex items-center gap-3">
+                                <% if (item.icon) { %>
+                                <img
+                                    src="<%= item.icon %>"
+                                    alt="<%= item.name %>"
+                                    class="item-icon"
+                                    onerror="
+                                        this.onerror = null;
+                                        this.style.display = 'none';
+                                        this.parentElement.querySelector('.item-icon-placeholder').style.display = 'flex';
+                                    "
+                                />
+                                <div class="item-icon-placeholder" style="display: none"><%= item.name.charAt(0).toUpperCase() %></div>
+                                <% } else { %>
+                                <div class="item-icon-placeholder"><%= item.name.charAt(0).toUpperCase() %></div>
+                                <% } %>
+                                <div class="min-w-0">
+                                    <div class="font-semibold truncate"><%= item.name %></div>
+                                    <div class="text-xs muted">
+                                        <i class="fas fa-users mr-1"></i>
+                                        <%= item.memberCount || 0 %> członków
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-sm text-gray-400 mt-3 line-clamp-2"><%= item.short_description %></div>
+                            <div class="flex items-center justify-between mt-3">
+                                <div class="flex flex-wrap gap-1">
+                                    <% if (item.tags && item.tags.length > 0) { %> <% item.tags.slice(0, 3).forEach(tag => { %>
+                                    <span class="tag"><%= tag %></span>
+                                    <% }) %> <% if (item.tags.length > 3) { %>
+                                    <span class="tag">+<%= item.tags.length - 3 %></span>
+                                    <% } %> <% } else { %>
+                                    <span class="tag">Brak tagAlw</span>
+                                    <% } %>
+                                </div>
+                                <div class="text-xs muted">
+                                    <i class="fas fa-clock mr-1"></i>
+                                    <%= item.createdAt ? new Date(item.createdAt).toLocaleDateString('pl-PL') : 'Brak danych' %>
+                                </div>
+                            </div>
+                        </a>
+                        <% }) %>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+
+        <%- include('partials/footer', { locals: typeof locals !== 'undefined' ? locals : {} }) %>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

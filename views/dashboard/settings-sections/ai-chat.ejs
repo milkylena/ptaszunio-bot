@@ -1,0 +1,113 @@
+<section id="section-ai-chat" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                AI Chat
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="ai-chat-form" data-api="ai_chat" class="section-form section-form-lg">
+                        <div class="surface-panel">
+                            <div class="flex items-center justify-between gap-3 flex-wrap">
+                                <div>
+                                    <label class="field-label">Status AI Chat</label>
+                                    <p class="field-description">Włącz/wyłącz odpowiedzi bota z modelu AI.</p>
+                                </div>
+                                <div class="ai-toggle-wrap">
+                                    <label class="ai-switch">
+                                        <input type="checkbox" id="ai_chat_enabled" name="enabled">
+                                        <span class="ai-switch-track"></span>
+                                    </label>
+                                    <span id="ai-chat-enabled-state" class="ai-enabled-state">Wyłączony</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="ai-chat-config-wrap" class="content-stack">
+                            <div class="surface-panel">
+                                <div class="field-block">
+                                    <label class="field-label">Kanały AI Chat</label>
+                                    <p class="field-description">Wybierz kanały, w których bot ma odpowiadać.</p>
+                                    <div id="ai-channel-picker" class="flex flex-wrap gap-2">
+                                        <% textChannels?.forEach(channel => { %>
+                                            <button type="button" class="ai-channel-pill border border-[#3a3a4a] bg-[#1e1e2a] text-gray-400 rounded-lg px-3 py-1.5 text-xs" data-channel-id="<%= channel.id %>">#<%= channel.name %></button>
+                                        <% }) %>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="button" id="ai-channel-clear-btn" class="btn btn-secondary">Wyczyść wybór</button>
+                                    </div>
+                                    <select id="ai-channel-hidden-select" name="channelIds" multiple class="hidden">
+                                        <% textChannels?.forEach(channel => { %>
+                                            <option value="<%= channel.id %>"><%= channel.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="surface-panel">
+                                <div class="field-block">
+                                    <label class="field-label">Dostawca AI</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <button type="button" class="ai-provider-card border border-[#2a2a3a] bg-[#12121c] rounded-xl p-3 text-left" data-provider="gemini">
+                                            <div class="flex items-center justify-between">
+                                                <div class="font-semibold text-white">Google Gemini</div>
+                                                <span class="ai-provider-check hidden text-green-400 text-xs font-semibold">Wybrano</span>
+                                            </div>
+                                            <div class="text-xs text-gray-400 mt-1">Stabilny i szybki model do codziennych odpowiedzi.</div>
+                                        </button>
+                                        <button type="button" class="ai-provider-card border border-[#2a2a3a] bg-[#12121c] rounded-xl p-3 text-left" data-provider="groq">
+                                            <div class="flex items-center justify-between">
+                                                <div class="font-semibold text-white">Groq</div>
+                                                <span class="ai-provider-check hidden text-green-400 text-xs font-semibold">Wybrano</span>
+                                            </div>
+                                            <div class="text-xs text-gray-400 mt-1">Bardzo szybkie odpowiedzi i wiele modeli.</div>
+                                        </button>
+                                    </div>
+                                    <select id="ai-provider-select" name="providerName" class="form-input">
+                                        <option value="gemini">Gemini</option>
+                                        <option value="groq">Groq</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="surface-panel">
+                                <div class="field-block">
+                                    <label for="ai-model-input" class="field-label">Model</label>
+                                    <input id="ai-model-input" name="modelName" type="text" class="form-input" placeholder="gemini-flash-latest">
+                                    <p id="ai-model-hint" class="text-xs text-gray-400"></p>
+                                </div>
+                                <div class="field-block mt-4">
+                                    <label for="ai-api-key-input" class="field-label">Klucz API</label>
+                                    <div class="flex gap-2">
+                                        <input id="ai-api-key-input" name="aiApiKey" type="password" class="form-input" placeholder="Wklej klucz API">
+                                        <button type="button" id="ai-key-toggle-vis" class="btn btn-secondary">Pokaż</button>
+                                    </div>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" id="ai-test-key-btn" class="btn btn-secondary">Testuj klucz</button>
+                                        <div id="ai-test-key-result" class="hidden text-xs p-3 rounded-lg"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="surface-panel">
+                                <div class="field-block">
+                                    <label class="field-label">Trigger wiadomości</label>
+                                    <input
+                                        type="text"
+                                        name="triggerText"
+                                        class="form-input"
+                                        placeholder="np. Ptaszunio, Ptok, Ptaszek"
+                                    >
+                                    <p class="text-xs text-gray-400 mt-1">Możesz podać kilka wywołań, rozdzielając je przecinkami.</p>
+                                </div>
+                                <div class="field-block mt-4">
+                                    <label for="customPrompt" class="field-label">Custom Prompt <span class="text-amber-300">Premium</span></label>
+                                    <textarea id="customPrompt" name="customPrompt" class="form-textarea" rows="4" <%= !isPremium ? 'disabled' : '' %> placeholder="<%= isPremium ? 'Dodatkowe instrukcje dla AI' : 'Dostępne w Premium' %>"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </section>

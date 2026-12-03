@@ -1,0 +1,120 @@
+<footer class="bg-[#0a0a0f] border-t border-[#2a2a3a] mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="font-bold text-lg mb-4">Ptaszunio</h3>
+                <p class="text-sm text-gray-400">Polski bot discord, stworzony od 💜</p>
+            </div>
+
+            <div>
+                <h4 class="font-semibold mb-4">Nawigacja</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="/catalog" class="hover:text-white">Katalog</a></li>
+                    <li><a href="/reviews" class="hover:text-white">Opinie</a></li>
+                    <li><a href="/premium" class="hover:text-white">Premium lub Dotacja</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-semibold mb-4">Informacje</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="/terms" class="hover:text-white">Regulamin</a></li>
+                    <li><a href="/privacy" class="hover:text-white">Polityka prywatności</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-semibold mb-4">Social</h4>
+                <div class="flex gap-4">
+                    <a href="<%= instance.supportUrl %>" class="text-gray-400 hover:text-white text-xl">
+                        <i class="fab fa-discord"></i>
+                    </a>
+                    <% if (instance.githubUrl) { %>
+                    <a href="<%= instance.githubUrl %>" class="text-gray-400 hover:text-white text-xl">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <div class="border-t border-[#2a2a3a] mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>&copy; <%= new Date().getFullYear() %> Ptaszunio. Wszelkie prawa zastrzeżone.</p>
+            <% if (instance.statusUrl) { %>
+            <p class="mt-2">
+                Status usług:
+                <a href="<%= instance.statusUrl %>" target="_blank" rel="noopener noreferrer" class="text-purple-400 hover:text-white">
+                    <%= instance.statusUrl.replace(/^https?:\/\//, '') %>
+                </a>
+            </p>
+            <% } %>
+        </div>
+    </div>
+</footer>
+
+<script>
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        sessionStorage.setItem('loginReturnTo', window.location.pathname + window.location.search);
+    }
+</script>
+<%- include('./toast') %>
+
+<script>
+    (function () {
+        if (!document.querySelector('link[rel="manifest"]')) {
+            var m = document.createElement('link');
+            m.rel = 'manifest';
+            m.href = '/manifest.json';
+            document.head.appendChild(m);
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+    })();
+
+    (function () {
+        var path = window.location.pathname;
+        var title = document.title || 'Ptaszunio';
+        var detail = 'Ptaszunio — Katalog Discord';
+        var state = '';
+
+        if (path === '/' || path === '') {
+            state = 'Strona główna';
+        } else if (path.startsWith('/catalog')) {
+            state = 'Przegląda katalog';
+        } else if (path.startsWith('/changelog')) {
+            state = 'Przeglądał changelog';
+        } else if (path.startsWith('/premium')) {
+            state = 'Sprawdza ofertę Premium';
+        } else if (path.startsWith('/profil')) {
+            state = 'Przegląda profil';
+        } else if (path.startsWith('/dashboard')) {
+            state = 'Dashboard';
+        } else if (path.startsWith('/support')) {
+            state = 'Wsparcie';
+        } else if (path.startsWith('/team')) {
+            state = 'Strona zespołu';
+        } else {
+            state = title;
+        }
+
+        var setMeta = function (name, content) {
+            var el = document.querySelector('meta[name="' + name + '"]');
+            if (!el) {
+                el = document.createElement('meta');
+                el.name = name;
+                document.head.appendChild(el);
+            }
+            el.content = content;
+        };
+
+        setMeta('premid-details', detail);
+        setMeta('premid-state', state);
+        setMeta('premid-logo', window.location.origin + '/Ptak.png');
+        setMeta('premid-smallLogo', window.location.origin + '/Ptak.png');
+        setMeta('premid-smallLogoText', state);
+    })();
+</script>

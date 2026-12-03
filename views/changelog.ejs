@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <title>Changelog — Ptaszunio | Historia aktualizacji</title>
+        <meta name="description" content="Przeglądaj pełną historię zmian i aktualizacji bota Ptaszunio. Nowe features, bugfixy, ulepszenia i wiele więcej." />
+        <meta name="keywords" content="changelog, updates, ptaszunio changelog, bot updates, discord bot updates, historia zmian" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="revisit-after" content="1 week" />
+        <link rel="canonical" href="<%= instance.siteUrl %>/changelog" />
+        <link rel="icon" type="image/png" href="/favicon.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Changelog — Ptaszunio" />
+        <meta property="og:description" content="Historia aktualizacji i zmian w bocie Ptaszunio." />
+        <meta property="og:url" content="<%= instance.siteUrl %>/changelog" />
+        <meta property="og:site_name" content="Ptaszunio" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <link rel="stylesheet" href="/web/site.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171a2b;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #5b7cfa;
+            }
+
+            body {
+                background:
+                    radial-gradient(circle at 10% -10%, rgba(91, 124, 250, 0.22), transparent 34%),
+                    radial-gradient(circle at 90% 0%, rgba(79, 70, 229, 0.2), transparent 30%),
+                    var(--dark-bg);
+                color: var(--text-light);
+                font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            }
+
+            .page-hero {
+                position: relative;
+                overflow: hidden;
+                padding: 3.8rem 0 2.2rem;
+                border-bottom: 1px solid rgba(99, 120, 185, 0.24);
+            }
+
+            .page-hero::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                    conic-gradient(from 200deg at 15% 60%, rgba(99, 102, 241, 0.16) 0deg, transparent 80deg),
+                    conic-gradient(from 20deg at 85% 30%, rgba(236, 72, 153, 0.1) 0deg, transparent 90deg),
+                    linear-gradient(160deg, #090c1a 0%, #0d1020 50%, #06080f 100%);
+                z-index: 0;
+            }
+
+            .page-hero::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-image:
+                    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(99, 102, 241, 0.04) 40px),
+                    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(99, 102, 241, 0.04) 40px);
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            .page-hero-inner {
+                position: relative;
+                z-index: 1;
+                text-align: center;
+                max-width: 920px;
+                margin: 0 auto;
+                padding: 0 1rem;
+            }
+
+            .page-hero-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                background: rgba(99, 102, 241, 0.12);
+                border: 1px solid rgba(99, 102, 241, 0.35);
+                border-radius: 8px;
+                padding: 0.32rem 0.85rem;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #a5b4fc;
+                margin-bottom: 0.9rem;
+            }
+
+            .page-hero-pill-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #6366f1;
+                animation: pillBlink 2s ease infinite;
+            }
+
+            @keyframes pillBlink {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.3;
+                }
+            }
+
+            .page-hero-title {
+                font-size: 2rem;
+                font-weight: 900;
+                line-height: 1.1;
+                color: #f1f5ff;
+                letter-spacing: -0.02em;
+                margin-bottom: 0.8rem;
+            }
+
+            .page-hero-title em {
+                font-style: normal;
+                background: linear-gradient(90deg, #818cf8, #c084fc);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+            .page-hero-sub {
+                font-size: 0.97rem;
+                color: #93a2bd;
+                max-width: 680px;
+                margin: 0 auto 1.1rem;
+                line-height: 1.6;
+            }
+
+            .page-hero-actions {
+                display: flex;
+                justify-content: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+                margin-bottom: 1.15rem;
+            }
+
+            .hero-cta {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                padding: 0.62rem 1.22rem;
+                border-radius: 8px;
+                font-weight: 800;
+                font-size: 0.85rem;
+                letter-spacing: 0.01em;
+                text-decoration: none;
+                transition: transform 0.18s, box-shadow 0.18s, background-color 0.18s;
+            }
+
+            .hero-cta:hover {
+                transform: translateY(-2px);
+            }
+
+            .hero-cta-primary {
+                background: #6366f1;
+                color: #fff;
+                box-shadow: 0 4px 18px rgba(99, 102, 241, 0.38);
+            }
+
+            .hero-cta-secondary {
+                background: transparent;
+                color: #b8c4db;
+                border: 1px solid rgba(99, 102, 241, 0.35);
+            }
+
+            .hero-cta-secondary:hover {
+                background: rgba(99, 102, 241, 0.1);
+                color: #d8e1f5;
+            }
+
+            .hero-stats-strip {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 0.8rem;
+                width: min(100%, 900px);
+                margin: 0 auto;
+            }
+
+            .hero-stat-card {
+                background: linear-gradient(170deg, rgba(20, 24, 38, 0.9), rgba(14, 17, 28, 0.94));
+                border: 1px solid rgba(99, 120, 185, 0.26);
+                border-radius: 1rem;
+                padding: 0.95rem 1rem;
+                text-align: left;
+                box-shadow: 0 14px 26px rgba(8, 10, 18, 0.24);
+            }
+
+            .hero-stat-value {
+                display: block;
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: #f4f7ff;
+            }
+
+            .hero-stat-label {
+                display: block;
+                margin-top: 0.2rem;
+                color: #93a2bd;
+                font-size: 0.77rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            @media (min-width: 768px) {
+                .page-hero {
+                    padding: 4.4rem 0 2.7rem;
+                }
+
+                .page-hero-title {
+                    font-size: 2.65rem;
+                }
+
+                .page-hero-sub {
+                    font-size: 1.06rem;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .page-hero-actions {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .hero-cta {
+                    width: 100%;
+                    justify-content: center;
+                }
+
+                .hero-stats-strip {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .release-toolbar {
+                display: grid;
+                gap: 1rem;
+                margin-bottom: 1.4rem;
+            }
+
+            .release-toolbar-card {
+                background: linear-gradient(170deg, rgba(22, 24, 40, 0.95), rgba(16, 18, 30, 0.98));
+                border: 1px solid rgba(99, 120, 185, 0.28);
+                border-radius: 1rem;
+                padding: 1rem;
+                box-shadow: 0 14px 30px rgba(7, 9, 16, 0.32);
+            }
+
+            .release-kicker {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #a5b4fc;
+                margin-bottom: 0.4rem;
+            }
+
+            .release-title {
+                font-size: 1.45rem;
+                font-weight: 900;
+                color: #f4f7ff;
+                letter-spacing: -0.02em;
+            }
+
+            .release-meta {
+                color: #95a4c0;
+                font-size: 0.92rem;
+                margin-top: 0.35rem;
+            }
+
+            .release-chip-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.55rem;
+                margin-top: 0.85rem;
+            }
+
+            .release-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                padding: 0.45rem 0.75rem;
+                border-radius: 999px;
+                border: 1px solid rgba(115, 140, 247, 0.45);
+                background: rgba(91, 124, 250, 0.16);
+                color: #dbe5ff;
+                text-decoration: none;
+                font-size: 0.76rem;
+                font-weight: 800;
+                transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+            }
+
+            .release-chip:hover {
+                transform: translateY(-1px);
+                border-color: rgba(128, 151, 255, 0.82);
+                background: rgba(91, 124, 250, 0.24);
+            }
+
+            .changelog-item {
+                animation: fadeInUp 0.6s ease-out forwards;
+                opacity: 0;
+            }
+
+            .changelog-item:nth-child(1) {
+                animation-delay: 0.1s;
+            }
+            .changelog-item:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+            .changelog-item:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+            .changelog-item:nth-child(4) {
+                animation-delay: 0.4s;
+            }
+            .changelog-item:nth-child(5) {
+                animation-delay: 0.5s;
+            }
+
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .changelog-card {
+                background: linear-gradient(170deg, rgba(27, 30, 48, 0.96), rgba(18, 20, 34, 0.98));
+                border: 1px solid rgba(93, 109, 165, 0.32);
+                border-radius: 1.1rem;
+                box-shadow: 0 14px 28px rgba(8, 10, 18, 0.28);
+            }
+
+            .changelog-card:hover {
+                border-color: rgba(110, 137, 255, 0.82);
+                box-shadow: 0 14px 28px rgba(58, 79, 177, 0.28);
+            }
+
+            .changelog-card.is-highlighted {
+                border-color: rgba(129, 151, 255, 0.7);
+                box-shadow: 0 18px 36px rgba(67, 86, 177, 0.26);
+            }
+
+            .release-version {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                padding: 0.38rem 0.72rem;
+                border-radius: 999px;
+                background: rgba(91, 124, 250, 0.18);
+                border: 1px solid rgba(115, 140, 247, 0.38);
+                color: #dce5ff;
+                font-size: 0.8rem;
+                font-weight: 900;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+
+            .release-flags {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.45rem;
+                margin: 0.75rem 0 0.9rem;
+            }
+
+            .release-flag {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.28rem 0.58rem;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                color: #d8e1f5;
+                font-size: 0.72rem;
+                font-weight: 800;
+            }
+
+            .release-flag.highlight {
+                color: #fcd34d;
+                border-color: rgba(251, 191, 36, 0.35);
+                background: rgba(251, 191, 36, 0.12);
+            }
+
+            .release-flag.category {
+                color: #c7d2fe;
+                border-color: rgba(129, 151, 255, 0.3);
+                background: rgba(91, 124, 250, 0.12);
+            }
+
+            .entry-type {
+                display: inline-block;
+                font-size: 0.65rem;
+                font-weight: 700;
+                padding: 4px 8px;
+                border-radius: 4px;
+                text-transform: uppercase;
+                margin-right: 6px;
+            }
+
+            .entry-type.feature {
+                background: rgba(139, 92, 246, 0.2);
+                color: #a78bfa;
+            }
+
+            .entry-type.bugfix {
+                background: rgba(239, 68, 68, 0.2);
+                color: #fca5a5;
+            }
+
+            .entry-type.improvement {
+                background: rgba(34, 197, 94, 0.2);
+                color: #86efac;
+            }
+
+            .entry-type.security {
+                background: rgba(59, 130, 246, 0.2);
+                color: #93c5fd;
+            }
+
+            .entry-type.breaking {
+                background: rgba(239, 68, 68, 0.3);
+                color: #fca5a5;
+            }
+
+            .entry-type.deprecated {
+                background: rgba(168, 85, 247, 0.2);
+                color: #d8b4fe;
+            }
+
+            .toggle-btn {
+                transition: transform 0.3s ease;
+            }
+
+            .toggle-btn.rotate-180 {
+                transform: rotate(180deg);
+            }
+
+            .changelog-entries {
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+            }
+
+            .changelog-entries.open {
+                max-height: 1000px;
+            }
+
+            .changelog-card {
+                transition: all 0.3s ease;
+            }
+
+            .changelog-card:hover {
+                transform: translateY(-2px);
+            }
+
+            @media (max-width: 640px) {
+                .timeline-entry {
+                    padding-left: 1.2rem !important;
+                    padding-bottom: 1.25rem !important;
+                }
+
+                .timeline-dot {
+                    width: 0.72rem !important;
+                    height: 0.72rem !important;
+                    left: -0.05rem !important;
+                }
+
+                .timeline-line {
+                    left: 0.2rem !important;
+                }
+
+                .changelog-card {
+                    padding: 0.95rem !important;
+                }
+            }
+
+            .changelog-entries .fa-star {
+                color: #a78bfa;
+            }
+            .changelog-entries .fa-bug {
+                color: #fca5a5;
+            }
+            .changelog-entries .fa-arrow-up {
+                color: #86efac;
+            }
+            .changelog-entries .fa-shield-alt {
+                color: #93c5fd;
+            }
+            .changelog-entries .fa-exclamation-triangle {
+                color: #fca5a5;
+            }
+            .changelog-entries .fa-hourglass-end {
+                color: #d8b4fe;
+            }
+        </style>
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <%- include('partials/header.ejs') %>
+
+        <header class="page-hero">
+            <div class="page-hero-inner">
+                <% const _releaseCount = Array.isArray(changelogs) ? changelogs.length : 0; %>
+                <% const _entryCount = Array.isArray(changelogs) ? changelogs.reduce((acc, log) => acc + ((log.entries && log.entries.length) || 0), 0) : 0; %>
+                <% const _highlightedCount = Array.isArray(changelogs) ? changelogs.filter((log) => log.isHighlighted).length : 0; %>
+                <h1 class="page-hero-title">Changelog <em>Ptaszunio</em></h1>
+                <p class="page-hero-sub">Pełna historia aktualizacji, poprawek błędów i nowych funkcji.</p>
+                <div class="page-hero-actions">
+                    <a href="#releaseList" class="hero-cta hero-cta-primary">Zobacz wersje</a>
+                    <a href="/catalog" class="hero-cta hero-cta-secondary">Wróć do katalogu</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow">
+            <div class="max-w-4xl mx-auto px-4 py-12">
+                <% if (changelogs && changelogs.length > 0) { %>
+                <div class="release-toolbar" id="releaseList">
+                </div>
+
+                <div class="space-y-0">
+                    <% changelogs.forEach((log, index) => { %>
+                    <% const _releaseId = `release-${String(log.version || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '-')}`; %>
+
+                    <div id="<%= _releaseId %>" class="timeline-entry relative pl-8 pb-12" onclick="toggleEntries(this)" style="cursor: pointer">
+                        <div class="timeline-dot absolute left-0 top-2 w-4 h-4 bg-purple-500 border-4 border-[#0a0a0f] rounded-full" style="z-index: 10"></div>
+                        <% if (index < changelogs.length - 1) { %>
+                        <div class="timeline-line absolute left-[0.375rem] top-6 w-0.5 h-[calc(100%-2rem)] bg-purple-500 opacity-30"></div>
+                        <% } %>
+
+                        <div class="changelog-card <%= log.isHighlighted ? 'is-highlighted' : '' %> px-6 py-5 bg-[#171725] border border-[#2a2a3a] transition hover:border-purple-600">
+                            <div class="flex items-start justify-between gap-4 mb-3">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-3 flex-wrap">
+                                        <span class="release-version">v<%= log.version %></span>
+                                        <% if (log.isHighlighted) { %>
+                                        <span class="release-flag highlight"><i class="fas fa-star"></i>Ważne wydanie</span>
+                                        <% } %>
+                                        <% if (log.category) { %>
+                                        <span class="release-flag category"><%= log.category %></span>
+                                        <% } %>
+                                    </div>
+                                    <p class="text-xl font-semibold text-gray-100"><%= log.title %></p>
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        <%= log.releaseDateFormatted %>
+                                    </p>
+                                </div>
+                                <button class="text-gray-400 hover:text-purple-400 transition toggle-btn" onclick="event.stopPropagation()">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+
+                            <% if (log.description) { %>
+                            <p class="text-gray-300 text-sm mb-3 leading-7"><%= log.description %></p>
+                            <% } %>
+                            <div class="release-flags">
+                                <span class="release-flag"><%= (log.entries && log.entries.length) || 0 %> zmian</span>
+                                <% if (log.isHighlighted) { %><span class="release-flag highlight"><i class="fas fa-bolt"></i>Wydanie wyróżnione</span><% } %>
+                            </div>
+                            <% if (log.entries && log.entries.length > 0) { %>
+                            <div class="changelog-entries mt-4 max-h-0 overflow-hidden transition-all duration-300">
+                                <div class="space-y-2 pl-4 border-l-2 border-purple-600 border-opacity-30">
+                                    <% log.entries.forEach((entry, entryIndex) => { %>
+                                    <div class="flex gap-3 py-2">
+                                        <div class="flex-shrink-0 pt-1">
+                                            <% if (entry.type === 'feature') { %>
+                                            <i class="fas fa-plus-circle text-sm" style="color: #a78bfa"></i>
+                                            <% } else if (entry.type === 'bugfix') { %>
+                                            <i class="fas fa-bug text-sm" style="color: #fca5a5"></i>
+                                            <% } else if (entry.type === 'improvement') { %>
+                                            <i class="fas fa-arrow-up text-sm" style="color: #86efac"></i>
+                                            <% } else if (entry.type === 'security') { %>
+                                            <i class="fas fa-shield-alt text-sm" style="color: #93c5fd"></i>
+                                            <% } else if (entry.type === 'breaking') { %>
+                                            <i class="fas fa-exclamation-circle text-sm" style="color: #fca5a5"></i>
+                                            <% } else if (entry.type === 'deprecated') { %>
+                                            <i class="fas fa-ban text-sm" style="color: #d8b4fe"></i>
+                                            <% } else { %>
+                                            <i class="fas fa-circle text-sm"></i>
+                                            <% } %>
+                                        </div>
+                                        <div class="flex-1">
+                                            <% if (entry.type === 'feature') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(139, 92, 246, 0.2); color: #a78bfa"
+                                            >
+                                                Nowa funkcja
+                                            </span>
+                                            <% } else if (entry.type === 'bugfix') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(239, 68, 68, 0.2); color: #fca5a5"
+                                            >
+                                                Poprawka błędu
+                                            </span>
+                                            <% } else if (entry.type === 'improvement') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(34, 197, 94, 0.2); color: #86efac"
+                                            >
+                                                Ulepszenie
+                                            </span>
+                                            <% } else if (entry.type === 'security') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(59, 130, 246, 0.2); color: #93c5fd"
+                                            >
+                                                Bezpieczeństwo
+                                            </span>
+                                            <% } else if (entry.type === 'breaking') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(239, 68, 68, 0.3); color: #fca5a5"
+                                            >
+                                                Zmiany przełomowe
+                                            </span>
+                                            <% } else if (entry.type === 'deprecated') { %>
+                                            <span
+                                                class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1"
+                                                style="background: rgba(168, 85, 247, 0.2); color: #d8b4fe"
+                                            >
+                                                Wycofane
+                                            </span>
+                                            <% } else { %>
+                                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold mb-1" style="color: #888"><%= entry.type %></span>
+                                            <% } %>
+                                            <p class="text-gray-200 text-sm"><%= entry.text %></p>
+                                        </div>
+                                    </div>
+                                    <% }); %>
+                                </div>
+                            </div>
+                            <% } %>
+                        </div>
+                    </div>
+                    <% }); %>
+                </div>
+                <% } else { %>
+                <div class="text-center py-16">
+                    <i class="fas fa-inbox text-6xl text-gray-600 mb-4 block"></i>
+                    <h2 class="text-2xl font-semibold mb-2">Brak changelogów</h2>
+                    <p class="text-gray-400">Wkrótce pojawią się informacje o aktualizacjach</p>
+                </div>
+                <% } %>
+            </div>
+        </main>
+
+        <%- include('partials/footer.ejs') %>
+
+        <script>
+            function toggleEntries(element) {
+                const entries = element.querySelector('.changelog-entries');
+                const btn = element.querySelector('.toggle-btn');
+
+                if (entries) {
+                    entries.style.maxHeight = entries.style.maxHeight === '0px' ? entries.scrollHeight + 'px' : '0px';
+                    btn.classList.toggle('rotate-180');
+                }
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                const firstItem = document.querySelector('[onclick="toggleEntries(this)"]');
+                if (firstItem) {
+                    toggleEntries(firstItem);
+                }
+            });
+        </script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    </body>
+</html>

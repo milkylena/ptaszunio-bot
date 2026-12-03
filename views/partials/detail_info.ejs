@@ -1,0 +1,22 @@
+<header class="bg-gray-800 shadow-md">
+    <div class="container mx-auto px-4 py-4 flex flex-wrap justify-between items-center">
+        <div class="flex items-center mb-2 sm:mb-0">
+            <a href="/admin"><img src="<%= favicon %>" alt="Logo" class="h-10 w-10 mr-3 rounded-full" /></a>
+            <h1 class="text-lg sm:text-xl font-semibold text-white"><%= pageTitle || 'Panel Admina Ptaszunio' %></h1>
+        </div>
+        <nav class="space-x-2 sm:space-x-4 text-sm sm:text-base flex-wrap">
+            <a href="/admin" class="text-gray-300 hover:text-white transition">Dashboard</a>
+            <a href="/admin/pending/servers" class="text-gray-300 hover:text-white transition">Oczek. Serwery</a>
+            <a href="/admin/pending/bots" class="text-gray-300 hover:text-white transition">Oczek. Boty</a>
+            <a href="/admin/live/servers" class="text-gray-300 hover:text-white transition">Aktywne Serwery</a>
+            <a href="/admin/live/bots" class="text-gray-300 hover:text-white transition">Aktywne Boty</a>
+            <a href="/admin/premium" class="text-yellow-400 hover:text-yellow-300 transition">Premium</a>
+            <a href="/admin/stats" class="text-cyan-400 hover:text-cyan-300 transition">📊 Stats</a>
+            <a href="/admin/devtools" class="text-green-400 hover:text-green-300 transition">DevTools</a>
+            <a href="/" class="text-indigo-400 hover:text-indigo-300 transition">Wróć na stronę</a>
+            <% if (locals.user) { %>
+            <a href="/logout" class="text-red-400 hover:text-red-300 transition">Wyloguj (<%= locals.user.username %>)</a>
+            <% } %>
+        </nav>
+    </div>
+</header>

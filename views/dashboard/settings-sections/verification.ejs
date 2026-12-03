@@ -1,0 +1,85 @@
+<section id="section-verification" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Weryfikacja
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div class="section-form section-form-lg">
+                        <form id="verification-form" data-api="verification" class="section-form subtle-panel">
+                            <div class="flex items-center gap-3 mb-1">
+                                <div>
+                                    <h3 class="text-white font-semibold">System weryfikacji</h3>
+                                    <p class="text-xs text-gray-400">Konfiguracja kanału, ról i wiadomości startowej.</p>
+                                </div>
+                            </div>
+
+                            <div class="field-block">
+                                <label class="switch-line">
+                                    <input type="checkbox" name="enabled" data-switch="1">
+                                    Włącz system weryfikacji
+                                </label>
+                                <p class="field-description">Po zapisaniu bot opublikuje albo zaktualizuje wiadomość weryfikacyjną na wskazanym kanale.</p>
+                            </div>
+
+                            <div class="field-grid field-grid-2">
+                                <div class="field-block">
+                                    <label class="field-label">Kanał weryfikacji</label>
+                                    <select name="channelId" class="form-input channel-select">
+                                        <option value="">-- Wybierz kanał --</option>
+                                        <% textChannels?.forEach(channel => { %>
+                                            <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="field-block">
+                                    <label class="field-label">Metoda weryfikacji</label>
+                                    <select name="method" class="form-input">
+                                        <option value="captcha">CAPTCHA</option>
+                                        <option value="math">Matematyka</option>
+                                        <option value="logic">Logika</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="field-grid field-grid-2">
+                                <div class="field-block">
+                                    <label class="field-label">Rola po weryfikacji</label>
+                                    <select name="roleId" class="form-input">
+                                        <option value="">-- Wybierz rolę --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if (role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+
+                                <div class="field-block">
+                                    <label class="field-label">Rola do usunięcia <span class="text-gray-500 font-normal">(opcjonalnie)</span></label>
+                                    <select name="removeRoleId" class="form-input">
+                                        <option value="">-- Brak --</option>
+                                        <% roles?.forEach(role => { %>
+                                            <% if (role.id !== guild.id) { %>
+                                                <option value="<%= role.id %>">@<%= role.name %></option>
+                                            <% } %>
+                                        <% }) %>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap gap-3 mt-4">
+                                <button type="submit" class="btn btn-primary">Zapisz weryfikację</button>
+                                <div class="btn btn-primary">
+                                    <a href="/dashboard/<%= guildId %>/compv2-editor/verification">
+                                        Otwórz Edytor Wiadomości
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>

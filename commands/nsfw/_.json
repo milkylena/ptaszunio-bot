@@ -1,0 +1,7 @@
+{
+    "name": "nsfw",
+    "desc": "Komendy NSFW dostępne tylko na kanałach NSFW.",
+    "context": ["Guild"],
+    "integration_type": ["Guild"],
+    "nsfw": true
+}

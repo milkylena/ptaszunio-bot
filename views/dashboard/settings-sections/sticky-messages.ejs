@@ -1,0 +1,44 @@
+<section id="section-sticky-messages" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Przyczepione wiadomości
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="sticky-messages-form" data-api="sticky_messages" class="section-form">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="enabled" id="sticky_enabled" value="true" data-switch="1">
+                            <label for="sticky_enabled" class="flex-1 cursor-pointer">
+                                <span class="font-medium">Włącz Przyczepione Wiadomości</span>
+                                <p class="text-xs text-gray-400 mt-1">Po każdej aktywności na kanale bot odświeży komunikat, żeby został na dole czatu.</p>
+                            </label>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Kanał</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wybierz kanał --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Treść przyczepionej wiadomości</label>
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/sticky_messages" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                            <p class="field-description">Obsługiwane zmienne: <code>{{server}}</code>, <code>{{user}}</code>, <code>{{user.name}}</code>, <code>{{user.tag}}</code>, <code>{{channel}}</code>.</p>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Minimalny odstęp odświeżania (sekundy)</label>
+                            <input type="number" name="cooldownSeconds" class="form-input" min="5" max="300" step="1" value="20">
+                        </div>
+
+                    </form>
+                </section>

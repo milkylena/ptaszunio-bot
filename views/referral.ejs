@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+        <meta name="robots" content="noindex, nofollow" />
+
+        <title>Program Referralny — Ptaszunio</title>
+        <meta name="description" content="Dołącz do programu referralnego Ptaszunio i zarabiaj. Zapraszaj znajomych i odbieraj nagrody." />
+
+        <link rel="canonical" href="<%= instance.siteUrl %>/referral" />
+        <link rel="icon" type="image/png" href="Ptaszunio.ico" />
+        <meta name="theme-color" content="#8b5cf6" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+        <link rel="stylesheet" href="<%= instance.siteUrl %>/responsive-global.css" />
+        <style>
+            :root {
+                --dark-bg: #0f0f1a;
+                --dark-card: #171725;
+                --text-light: #f3f4f6;
+                --text-muted: #9ca3af;
+                --border-color: #2a2a3a;
+                --primary-color: #8b5cf6;
+                --success-color: #10b981;
+                --error-color: #ef4444;
+            }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-light);
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.05) 0%, transparent 50%);
+                z-index: -1;
+            }
+
+            .card {
+                background-color: var(--dark-card);
+                border: 1px solid var(--border-color);
+                border-radius: 1rem;
+                padding: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: var(--primary-color);
+                box-shadow: 0 8px 20px rgba(139, 92, 246, 0.2);
+            }
+
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                padding: 0.75rem 1.5rem;
+                border-radius: 0.5rem;
+                font-weight: 600;
+                transition: opacity 0.2s;
+                cursor: pointer;
+                border: none;
+                font-size: 1rem;
+                text-decoration: none;
+                white-space: nowrap;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                color: white;
+            }
+
+            .btn-primary:hover {
+                opacity: 0.9;
+            }
+
+            .gradient-text {
+                background: linear-gradient(135deg, #8b5cf6, #6366f1);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .error-code {
+                font-size: 6rem;
+                font-weight: 800;
+                line-height: 1;
+                margin-bottom: 1rem;
+            }
+
+            @media (min-width: 768px) {
+                .error-code {
+                    font-size: 8rem;
+                }
+            }
+
+            .icon {
+                width: 3rem;
+                height: 3rem;
+                color: var(--primary-color);
+            }
+
+            @media (min-width: 768px) {
+                .icon {
+                    width: 4rem;
+                    height: 4rem;
+                }
+            }
+
+            .container {
+                width: 100%;
+                max-width: 48rem;
+                margin-left: auto;
+                margin-right: auto;
+                padding-left: 1rem;
+                padding-right: 1rem;
+                text-align: center;
+                position: relative;
+                z-index: 10;
+            }
+
+            .suggestions {
+                text-align: left;
+                margin-top: 1.5rem;
+            }
+
+            .suggestions ul {
+                list-style: none;
+                color: var(--text-muted);
+                margin-top: 0.5rem;
+            }
+
+            .suggestions li {
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .suggestions li i {
+                color: var(--primary-color);
+                width: 1.25rem;
+                font-size: 0.875rem;
+            }
+
+            .divider {
+                width: 100%;
+                height: 2px;
+                background: linear-gradient(to right, transparent, var(--primary-color), var(--border-color), var(--primary-color), transparent);
+                margin: 2rem 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="error-code gradient-text">404</div>
+
+            <div class="flex justify-center gap-4 mb-6">
+                <i class="fas fa-circle-question icon"></i>
+                <i class="fas fa-face-frown icon"></i>
+            </div>
+
+            <h1 class="text-2xl md:text-3xl font-bold mb-2">Strona Nie Znaleziona</h1>
+
+            <p class="text-lg text-[#9ca3af] mb-8">Ups! Nie możemy znajdźć tej strony</p>
+
+            <div class="card">
+                <p class="text-[#9ca3af] mb-4">Przepraszamy, ale strona której szukasz nie istnieje lub została przeniesiona.</p>
+
+                <div class="suggestions">
+                    <p class="font-semibold text-white mb-2">Co możesz zrobić?</p>
+                    <ul>
+                        <li>
+                            <i class="fas fa-check-circle"></i>
+                            Sprawdź, czy adres URL jest poprawny
+                        </li>
+                        <li>
+                            <i class="fas fa-arrow-left"></i>
+                            Wróć do strony głównej i spróbuj ponownie
+                        </li>
+                        <li>
+                            <i class="fas fa-search"></i>
+                            Skorzystaj z wyszukiwarki w katalogu
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            Skontaktuj się z nami, jeśli problem się powtarza
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i>
+                Wróć do Strony Głównej
+            </a>
+        </div>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-PDG576CEKL"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+                dataLayer.push(arguments);
+            }
+
+            const consentState = localStorage.getItem('cookiesAccepted');
+            const grantedConsent = {
+                ad_storage: 'granted',
+                ad_user_data: 'granted',
+                ad_personalization: 'granted',
+                analytics_storage: 'granted',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+            const deniedConsent = {
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied',
+                analytics_storage: 'denied',
+                functionality_storage: 'granted',
+                security_storage: 'granted',
+            };
+
+            gtag('consent', 'default', {
+                ...deniedConsent,
+                wait_for_update: 500,
+            });
+
+            if (consentState === 'true') {
+                gtag('consent', 'update', grantedConsent);
+            } else if (consentState === 'false') {
+                gtag('consent', 'update', deniedConsent);
+            }
+
+            window.updateGoogleConsent = function (accepted) {
+                gtag('consent', 'update', accepted ? grantedConsent : deniedConsent);
+            };
+
+            gtag('js', new Date());
+            gtag('config', 'G-PDG576CEKL');
+        </script>
+    <%- include('partials/toast') %>
+</body>
+</html>

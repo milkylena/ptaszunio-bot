@@ -1,0 +1,30 @@
+<section id="section-proposals" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                
+                                Propozycje
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="proposals-form" data-api="proposals" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał propozycji</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz propozycje --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>">#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+  
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/proposals" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                        </div>
+
+                    </form>
+                </section>

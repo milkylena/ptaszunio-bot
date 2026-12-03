@@ -1,0 +1,28 @@
+<section id="section-welcome" class="card">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">
+                                Powitania
+                            </h2>
+                        </div>
+                    </div>
+
+                    <form id="welcome-form" data-api="welcome" class="section-form">
+                        <div class="field-block">
+                            <label class="field-label">Kanał powitań</label>
+                            <select name="channelId" class="form-input channel-select">
+                                <option value="">-- Wyłącz powitania --</option>
+                                <% textChannels?.forEach(channel => { %>
+                                    <option value="<%= channel.id %>" <% if(settings?.welcomeChannel === channel.id) { %>selected<% } %>>#<%= channel.name %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <a href="/dashboard/<%= guildId %>/compv2-editor/welcome" class="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors">
+                                Otwórz Edytor Wiadomości
+                            </a>
+                        </div>
+
+                    </form>
+                </section>
