@@ -183,6 +183,15 @@ ptaszunio-bot/
 
 W `commands/nsfw/` są komendy 18+. Działają tylko na kanałach oznaczonych jako NSFW. Jeśli ich nie chcesz, po prostu usuń ten katalog.
 
+## 💜 Autorzy
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/milkylena"><img src="https://github.com/milkylena.png" width="80" alt="milkylena"><br><sub><b>milkylena</b></sub></a></td>
+    <td align="center"><a href="https://github.com/patYczakus"><img src="https://github.com/patYczakus.png" width="80" alt="patYczakus"><br><sub><b>patYczakus</b></sub></a></td>
+  </tr>
+</table>
+
 ## 📜 Licencja
 
 [MIT](LICENSE). Rób z tym kodem co chcesz, tylko zostaw plik licencji.

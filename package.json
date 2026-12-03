@@ -7,7 +7,7 @@
         "test": "echo \"Error: no test specified\" && exit 1"
     },
     "keywords": [],
-    "author": "",
+    "author": "milkylena",
     "description": "Polski bot Discord do reklamowania serwerów, moderacji i zabawy, z panelem WWW.",
     "dependencies": {
         "@discordjs/opus": "^0.10.0",
@@ -91,5 +91,8 @@
         "zod": "^4.3.6",
         "zydenmusiccard": "github:Pappu100code/zydenmusiccard"
     },
-    "license": "MIT"
+    "license": "MIT",
+    "contributors": [
+        "patYczakus (https://github.com/patYczakus)"
+    ]
 }
